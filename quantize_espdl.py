@@ -341,6 +341,16 @@ print("[Worker] ESP-DL Quantization finished successfully!")
         print(f"❌ Export FAILED: {espdl_path} not found")
         sys.exit(1)
 
+def has_quantized_div(tflite_model):
+    """True if the model has a DIV that runs on integer tensors."""
+    interpreter = tf.lite.Interpreter(model_content=tflite_model)
+    dtypes = {t["index"]: t["dtype"] for t in interpreter.get_tensor_details()}
+    return any(
+        op["op_name"] == "DIV"
+        and any(np.issubdtype(dtypes[i], np.integer) for i in op["inputs"] if i in dtypes)
+        for op in interpreter._get_ops_details()
+    )
+
 def keep_div_in_float(converter, rep_gen, tflite_model):
     """Re-quantize a uint8 model with DIV left in float, if it contains a DIV.
 
@@ -468,7 +478,11 @@ def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
                 uint8_base = uint8_base[: -len(chip)]
                 break
         uint8_target = os.path.join(output_dir, f"{uint8_base}_quantized_integer_quant_uint8.tflite")
-        if not os.path.exists(uint8_target):
+        # An export made before DIV was kept in float must be rebuilt
+        stale = os.path.exists(uint8_target) and has_quantized_div(Path(uint8_target).read_bytes())
+        if stale:
+            print(f"   ♻️  Rebuilding (quantized DIV): {os.path.basename(uint8_target)}")
+        if stale or not os.path.exists(uint8_target):
             print(f"   🚀 Exporting: {os.path.basename(uint8_target)} (uint8 I/O)")
             try:
                 converter = tf.lite.TFLiteConverter.from_saved_model(str(saved_model_dir))
