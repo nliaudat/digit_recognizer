@@ -49,7 +49,7 @@ Then replace the figures on the card.
 - **Open:** the licence of `haverland/Tenth-of-step-of-a-meter-digit`, the main real data source,
   is unconfirmed (the repository returns 404). Published anyway, author's decision.
 - **Open:** origin and licence of `real_integra` and `GWF_watermeter` are not recorded.
-- Weights only, no datasets.
+- The dataset is published too, see section 6.
 
 ## 4. Not tested
 
@@ -66,6 +66,20 @@ hf upload nliaudat/digit-recognizer D:\hf_digit_recognizer .
 ```
 
 `hf upload` adds and overwrites files. It does not remove files deleted locally.
+
+## 6. Dataset
+
+Published 2026-12-22, public: https://huggingface.co/datasets/nliaudat/digit-meter-dataset
+
+- The six real sources, 32,573 files (32,149 distinct images), one Parquet file per source.
+  Augmented and mixup images are left out.
+- All six were included, author's decision, haverland images and copies of them among them.
+- The card declares the licence `unknown` and grants no reuse rights.
+- **Open:** one picture is labelled 8.6 in `real_integra` and 4.0 in
+  `real_integra_bad_predictions` (it shows a 4). Some files have no label.
+
+The upload folder is `D:\hf_digit_dataset`. It was built from `datasets/` and checked against it,
+image by image and label by label.
 
 ## Sources
 
