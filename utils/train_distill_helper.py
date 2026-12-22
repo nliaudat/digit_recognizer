@@ -591,14 +591,19 @@ def train_student_distillation(
 # Auto-discover teachers from exported_models/ + model_comparison.csv
 # ---------------------------------------------------------------------------
 
+def _canonical_model_name(name: str) -> str:
+    """``digit_recognizer_v16`` and ``v16`` are the same model."""
+    return name[len("digit_recognizer_"):] if name.startswith("digit_recognizer_") else name
+
+
 def _parse_model_name(dirname: str) -> str:
     """Extract model name from a directory like
     ``digit_recognizer_v37_teacher_10cls_RGB_TQT_SOFTMAX_0709_1625`` → ``v37_teacher``
     """
-    # Strip 'digit_recognizer_' prefix
-    name = dirname
-    if name.startswith("digit_recognizer_"):
-        name = name[len("digit_recognizer_"):]
+    name = _canonical_model_name(dirname)
+    # Folders written by --phase teacher are named teacher_<model>_<N>cls_...
+    if name.startswith("teacher_"):
+        name = _canonical_model_name(name[len("teacher_"):])
     # The model name ends at the first _<N>cls_ pattern
     m = re.match(r"^(.+?)_\d+cls_", name)
     if m:
@@ -610,6 +615,7 @@ def discover_teachers(
     num_classes: int,
     color_mode: str,
     exclude_model: str = "",
+    student_model: str = "",
 ) -> Tuple[List[str], List[str], List[float]]:
     """Auto-discover teacher .keras checkpoints + proportional accuracy weights
     from ``exported_models/{n}cls_{color}/`` and its ``model_comparison.csv``.
@@ -617,6 +623,8 @@ def discover_teachers(
     Returns:
         (teacher_names, checkpoint_paths, teacher_weights)
     """
+    exclude_model = _canonical_model_name(exclude_model)
+    student_model = _canonical_model_name(student_model) or exclude_model
     color_label = color_mode.upper()
     models_dir = os.path.join("exported_models", f"{num_classes}cls_{color_label}")
     csv_path = os.path.join(models_dir, "test_results", "model_comparison.csv")
@@ -626,10 +634,13 @@ def discover_teachers(
     if os.path.isdir(models_dir):
         for entry in os.listdir(models_dir):
             full = os.path.join(models_dir, entry)
+            # train.py saves at the run root, --phase teacher saves under model/
             ckpt = os.path.join(full, "best_model.keras")
+            if not os.path.isfile(ckpt):
+                ckpt = os.path.join(full, "model", "best_model.keras")
             if os.path.isdir(full) and os.path.isfile(ckpt):
                 # Exclude student model itself
-                if exclude_model and exclude_model in entry:
+                if exclude_model and _parse_model_name(entry) == exclude_model:
                     continue
                 # Skip previous distillation outputs (students, never valid teachers)
                 if entry.startswith("distilled_"):
@@ -658,7 +669,7 @@ def discover_teachers(
 
     # ── 3. Look up student's own baseline accuracy from the CSV ────────────
     student_acc: Optional[float] = None
-    if exclude_model and os.path.isfile(csv_path):
+    if student_model and os.path.isfile(csv_path):
         import csv
         with open(csv_path, newline="") as f:
             reader = csv.DictReader(f)
@@ -668,13 +679,13 @@ def discover_teachers(
                     acc = float(row.get("Float32_Accuracy", "0"))
                 except ValueError:
                     acc = 0.0
-                if dname and _parse_model_name(dname) == exclude_model and acc > 0:
+                if dname and _parse_model_name(dname) == student_model and acc > 0:
                     if student_acc is None or acc > student_acc:
                         student_acc = acc
 
-    # ── 4. Filter candidates: only keep teachers better than the student ───
+    # ── 4. Optional accuracy filter (off when the margin is 0) ─────────────
     margin = getattr(dist_cfg, 'AUTO_TEACHER_MIN_ACCURACY_MARGIN', 0.001)
-    min_threshold = (student_acc + margin) if student_acc is not None else 0.0
+    min_threshold = (student_acc + margin) if student_acc is not None and margin > 0 else 0.0
 
     raw: List[Tuple[float, str, str]] = []  # (acc, dirname, ckpt_path)
     for dname, ckpt_path in candidates.items():
@@ -709,7 +720,7 @@ def discover_teachers(
     logger.info("─" * 60)
     logger.info("📡  Auto-discovered teachers (filtered + dedup'd, weighted by Float32_Accuracy)")
     logger.info("  Student baseline: %s (acc=%.4f, threshold=%.4f)",
-                exclude_model or "?",
+                student_model or "?",
                 student_acc if student_acc is not None else 0.0,
                 min_threshold)
     logger.info("─" * 60)
@@ -782,6 +793,7 @@ def run_distillation_pipeline(
             num_classes=num_classes,
             color_mode=color_mode,
             exclude_model=_exclude,
+            student_model=student_variant,
         )
         if discovered_names:
             teacher_types = discovered_names
@@ -790,7 +802,7 @@ def run_distillation_pipeline(
             logger.info("Using auto-discovered teachers with proportional accuracy weights.")
             
             # If self-distillation is enabled, look for student's own checkpoint
-            if not exclude_self and student_variant not in discovered_names:
+            if not exclude_self and _canonical_model_name(student_variant) not in discovered_names:
                 try:
                     from utils.retrain_with_teacher import find_best_checkpoint
                     student_ckpt = find_best_checkpoint(student_variant, num_classes, color_mode)
@@ -811,6 +823,25 @@ def run_distillation_pipeline(
                     teacher_weights = [w / total_w for w in teacher_weights]
         else:
             logger.warning("auto_teachers enabled but no teachers found — falling back to --teacher list.")
+
+    # ── Apply --exclude-self to the final list, however it was built ───────
+    if exclude_self:
+        keep = [
+            i for i, t in enumerate(teacher_types)
+            if _canonical_model_name(t) != _canonical_model_name(student_variant)
+        ]
+        if not keep:
+            raise ValueError("--exclude-self removed every teacher; name at least one other model.")
+        if len(keep) < len(teacher_types):
+            logger.info(f"--exclude-self: removing {student_variant} from the teachers.")
+            if teacher_checkpoints:
+                teacher_checkpoints = [teacher_checkpoints[i] for i in keep if i < len(teacher_checkpoints)]
+            if teacher_weights:
+                teacher_weights = [teacher_weights[i] for i in keep if i < len(teacher_weights)]
+                total_w = sum(teacher_weights)
+                if total_w > 0:
+                    teacher_weights = [w / total_w for w in teacher_weights]
+            teacher_types = [teacher_types[i] for i in keep]
 
     # ── Output directory ───────────────────────────────────────────────────
     teacher_type_str = "+".join(teacher_types)
@@ -923,7 +954,7 @@ def run_distillation_pipeline(
         loaded_teachers.append(t_model)
 
         # ── Check if this teacher matches the student (self-distillation) ──
-        if t_type == student_variant or student_variant in t_type or t_type in student_variant:
+        if _canonical_model_name(t_type) == _canonical_model_name(student_variant):
             if self_teacher_idx is None:
                 self_teacher_idx = len(loaded_teachers) - 1
                 logger.info(f"🔁 Self-distillation detected: teacher {t_type} (idx={self_teacher_idx}) matches student {student_variant}")

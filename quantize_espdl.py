@@ -341,6 +341,33 @@ print("[Worker] ESP-DL Quantization finished successfully!")
         print(f"❌ Export FAILED: {espdl_path} not found")
         sys.exit(1)
 
+def keep_div_in_float(converter, rep_gen, tflite_model):
+    """Re-quantize a uint8 model with DIV left in float, if it contains a DIV.
+
+    TFLite's int8 DIV raises "divide by zero" when the divisor is stored as raw 0,
+    which is a non-zero real value whenever the zero point is not 0. v24 divides by
+    each image's intensity range, so some ordinary images hit it.
+    """
+    interpreter = tf.lite.Interpreter(model_content=tflite_model)
+    if not any(op["op_name"] == "DIV" for op in interpreter._get_ops_details()):
+        return tflite_model
+
+    from tensorflow.lite.python import convert as tflite_convert
+    print("   🔧 DIV found: keeping it in float")
+    debugger = tf.lite.experimental.QuantizationDebugger(
+        converter=converter,
+        debug_dataset=rep_gen,
+        debug_options=tf.lite.experimental.QuantizationDebugOptions(denylisted_ops=["DIV"]),
+    )
+    # debugger.get_nondebug_quantized_model() would give float input/output
+    return tflite_convert.mlir_quantize(
+        debugger.calibrated_model,
+        fully_quantize=False,
+        input_data_type=tf.uint8,
+        output_data_type=tf.uint8,
+        denylisted_ops=["DIV"],
+    )
+
 def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
     """Generates the full suite of TFLite variants.
     
@@ -455,6 +482,7 @@ def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
                 converter.inference_output_type = tf.uint8
                 converter.experimental_new_quantizer = True
                 uint8_tflite = converter.convert()
+                uint8_tflite = keep_div_in_float(converter, rep_gen, uint8_tflite)
                 with open(uint8_target, "wb") as f:
                     f.write(uint8_tflite)
                 print(f"   ✅ Saved: {os.path.basename(uint8_target)} ({len(uint8_tflite)/1024:.1f} KB)")

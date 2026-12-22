@@ -443,8 +443,14 @@ def load_teacher_from_checkpoint(
     Returns:
         A Keras model with the teacher architecture and loaded weights.
     """
+    # v28/v29 custom layers can abort the whole process (free(): invalid pointer)
+    # when loaded here. That is not a Python exception, so never try it.
+    short_name = model_name.replace("digit_recognizer_", "")
+
     # ── Fast path: load_model from .keras (architecture + weights atomically) ──
     try:
+        if short_name in ("v28", "v29"):
+            raise RuntimeError("direct load is unsafe for this model")
         logger.info(f"Attempting direct load_model from {checkpoint_path}")
         t_model = tf.keras.models.load_model(checkpoint_path, compile=False)
         # Quick sanity: verify output shape matches expected number of classes

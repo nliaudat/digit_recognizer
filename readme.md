@@ -34,7 +34,7 @@ The primary use case remains 10-class recognition. The models perform exceptiona
 | digit_recognizer_v40_10cls_RGB | 105800     | 51.5      | 99.05%               | 4385           |
 | digit_recognizer_v3_10cls_RGB  | 95300      | 37.0      | 97.23%               | 3346           |
 
-Figures are for the logits exports, from the [benchmark report](exported_models/10cls_RGB/test_results/readme.md) of 2026-07-15. Inferences/sec is measured on PC, not on an ESP32.
+Figures are for the logits exports, from the [10-class benchmark results](exported_models/10cls_RGB/test_results/model_comparison.csv) of 2026-07-15. Inferences/sec is measured on PC, not on an ESP32.
 
 ### Recommended Choices: `v16`, `v40` and `v3`
 
