@@ -528,15 +528,33 @@ class AdaptiveEnsembleDistiller(Distiller):
             **kwargs
         )
         self.adaptive_teacher = adaptive_teacher
+        # A variable, so the compiled train step reads each epoch's value
+        self._progress_var = tf.Variable(0.0, trainable=False, dtype=tf.float32)
         self.total_epochs = 1  # updated by caller or schedule callback
+
+    @property
+    def current_epoch(self) -> int:
+        return self._epoch
+
+    @current_epoch.setter
+    def current_epoch(self, epoch: int):
+        self._epoch = epoch
+        self._update_progress()
+
+    def _update_progress(self):
+        # The base __init__ sets current_epoch before the variable exists
+        var = getattr(self, "_progress_var", None)
+        if var is not None:
+            var.assign(min(1.0, self._epoch / max(1, self.total_epochs - 1)))
 
     def set_total_epochs(self, epochs: int):
         """Set total epochs for self-teacher weight ramp calculation."""
         self.total_epochs = max(1, epochs)
+        self._update_progress()
 
-    def _get_progress(self) -> float:
+    def _get_progress(self) -> tf.Tensor:
         """Training progress [0, 1] for the self-teacher weight ramp."""
-        return min(1.0, self.current_epoch / max(1, self.total_epochs - 1))
+        return tf.convert_to_tensor(self._progress_var)
 
     def train_step(self, data: Tuple[tf.Tensor, tf.Tensor]) -> Dict[str, tf.Tensor]:
         """Single training step with adaptive ensemble teacher."""

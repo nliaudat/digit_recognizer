@@ -131,8 +131,9 @@ def parse_args() -> argparse.Namespace:
         dest="teachers",
         type=str,
         nargs="+",
-        default=["v30"],
-        help="Teacher backbone(s) (default: ['v30'])"
+        default=None,
+        help="Teacher backbone(s). Without this, --load-teachers or --teacher-weights,\n"
+             "teachers are auto-discovered (fallback: v30)"
     )
     parser.add_argument(
         "--teacher-color",
@@ -363,6 +364,13 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+
+    # Remember whether the user chose teachers before filling in the default
+    explicit_teachers = any(
+        v is not None for v in (args.teachers, args.load_teachers, args.teacher_weights)
+    )
+    if args.teachers is None:
+        args.teachers = ["v30"]
     
     # ── Param sync ──────────────────────────────────────────────────────────
     # Ensure parameters.py reflects CLI args before any models are created
@@ -426,15 +434,14 @@ def main() -> None:
 
     # Quantization overrides
     # ── Auto-teachers resolution ───────────────────────────────────────────
-    # --auto-teachers/--no-auto-teachers override; default is True when no
-    # explicit --load-teachers is given.
+    # --auto-teachers/--no-auto-teachers override; default is True only when no
+    # teachers, checkpoints or weights were given.
     if args.no_auto_teachers:
         auto_teachers = False
     elif args.auto_teachers is not None:
         auto_teachers = True
     else:
-        # Default: enable auto-discovery when no explicit paths provided
-        auto_teachers = args.load_teachers is None
+        auto_teachers = not explicit_teachers
 
     if args.tqt:
         params.USE_TQT_PIPELINE = True

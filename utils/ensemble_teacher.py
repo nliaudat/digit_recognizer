@@ -348,7 +348,8 @@ class AdaptiveEnsembleTeacher(tf.keras.Model):
 
     def _get_self_weight(self, progress: float) -> float:
         """Linear ramp from start to end weight."""
-        progress = float(np.clip(progress, 0.0, 1.0))
+        # May be a tensor inside a compiled training step
+        progress = tf.clip_by_value(tf.cast(progress, tf.float32), 0.0, 1.0)
         return (
             self._self_weight_start * (1.0 - progress)
             + self._self_weight_end * progress
@@ -401,7 +402,7 @@ class AdaptiveEnsembleTeacher(tf.keras.Model):
             other_count = self.num_teachers - 1
             if other_count > 0:
                 # Redistribute: self gets `w`, the rest share (1 - w) proportionally
-                self_w = tf.constant(w, dtype=tf.float32)
+                self_w = tf.cast(w, tf.float32)
                 # Use numpy array self.teacher_weights (not tf.Tensor weights) to avoid
                 # "Scalar tensor has no len()" in graph mode.
                 other_weights = tf.constant(

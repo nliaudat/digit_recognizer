@@ -11,6 +11,7 @@ Provides:
 
 import logging
 import os
+import re
 from pathlib import Path
 
 import numpy as np
@@ -93,17 +94,13 @@ class TFLiteDigitPredictor:
                 det_dec = _head_by_substr(head_map, 'units_probs')
             is_v42_12 = False
             if det_int is None or det_dec is None:
-                # Fallback: generic names (e.g. Identity, Identity_1) from converter.
-                # Use positional: output[0] = integer/tens, output[1] = decimal/units.
-                found = [od['name'] for od in self.output_details]
-                logger.warning(
-                    f"Multi-head TFLite model has unrecognized output names: {found}. "
-                    "Using positional fallback (output 0 = integer, output 1 = decimal)."
-                )
-                det_int = self.output_details[0]
-                det_dec = self.output_details[1]
-                # Generic names → cannot detect v42 12-output, skip that path.
-                is_v42_12 = False
+                # Generic converter names: recover each output's Keras position.
+                # v41: [tens, units]; v42: [integer, decimal, decimal_head_0..9]
+                by_pos = self._outputs_by_keras_position()
+                det_int, det_dec = by_pos[0], by_pos[1]
+                if len(by_pos) == 12:
+                    is_v42_12 = True
+                    head_map = {f'decimal_head_{i}_probs': by_pos[i + 2] for i in range(10)}
             elif len(self.output_details) >= 12:
                 # v42 12-output detection: check for decimal_head_0_probs in output names
                 det_0 = _head_by_substr(head_map, 'decimal_head_0_probs')
@@ -143,6 +140,39 @@ class TFLiteDigitPredictor:
                 logger.info(f"🔀 Multi-head model detected: integer@{self.idx_int} decimal@{self.idx_dec} ({stem})")
         else:
             self.multi_head = False
+
+    def _outputs_by_keras_position(self):
+        """Return output details ordered as the Keras model's outputs.
+
+        Uses the signature keys (``output_N``) or ``Identity_N`` names. The
+        ``PartitionedCall:N`` suffix and the list order are not reliable.
+        """
+        expected = list(range(len(self.output_details)))
+        by_index = {od['index']: od for od in self.output_details}
+
+        signatures = getattr(self.interpreter, 'get_signature_list', dict)()
+        for key in signatures:
+            details = self.interpreter.get_signature_runner(key).get_output_details()
+            found = {}
+            for name, detail in details.items():
+                match = re.fullmatch(r'output_(\d+)', name)
+                if match and detail['index'] in by_index:
+                    found[int(match.group(1))] = by_index[detail['index']]
+            if sorted(found) == expected:
+                return [found[i] for i in expected]
+
+        found = {}
+        for od in self.output_details:
+            match = re.fullmatch(r'Identity(?:_(\d+))?', od['name'])
+            if match:
+                found[int(match.group(1) or 0)] = od
+        if sorted(found) == expected:
+            return [found[i] for i in expected]
+
+        raise ValueError(
+            "Cannot tell which multi-head output is which from names "
+            f"{[od['name'] for od in self.output_details]} in {self.model_path}"
+        )
 
     def predict(self, image, debug=False):
         """Predict digit from image using TFLite, returns (prediction, confidence, output_vector)."""
