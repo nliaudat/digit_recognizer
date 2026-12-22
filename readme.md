@@ -24,32 +24,37 @@ The exported models in the `exported_models/` directory are organized by classif
 
 ## Benchmark on 10 Classes (Standard Digits [0-9]) — TQT RGB Models
 
-The RGB models now use **Trainable Quantization Thresholds (TQT)** for ESP32 deployment. Only three architectures proved significant for RGB: `v16` (maximum accuracy), `v24` (best balance), and `v3` (maximum throughput).
+The RGB models now use **Trainable Quantization Thresholds (TQT)** for ESP32 deployment. Three architectures stand out for RGB: `v16` (maximum accuracy), `v40` (best balance), and `v3` (smallest).
 
 The primary use case remains 10-class recognition. The models perform exceptionally well on grayscale images, offering high accuracy for IoT deployment.
 
-| Model                          | Parameters | Size (KB) | Accuracy (TQT) | Inferences/sec |
-| ------------------------------ | ---------- | --------- | -------------- | -------------- |
-| digit_recognizer_v16_10cls_RGB | 262500     | 128.1     | 0.995          | 1087           |
-| digit_recognizer_v24_10cls_RGB | 158100     | 69.0      | 0.989          | 3404           |
-| digit_recognizer_v3_10cls_RGB  | 95300      | 37.4      | 0.980          | 4557           |
+| Model                          | Parameters | Size (KB) | Accuracy (TQT uint8) | Inferences/sec |
+| ------------------------------ | ---------- | --------- | -------------------- | -------------- |
+| digit_recognizer_v16_10cls_RGB | 262500     | 127.7     | 99.41%               | 2175           |
+| digit_recognizer_v40_10cls_RGB | 105800     | 51.5      | 99.05%               | 4385           |
+| digit_recognizer_v3_10cls_RGB  | 95300      | 37.0      | 97.23%               | 3346           |
 
-### Pareto-Optimal Choices: `v16`, `v24` and `v3`
+Figures are for the logits exports, from the [benchmark report](exported_models/10cls_RGB/test_results/readme.md) of 2026-07-15. Inferences/sec is measured on PC, not on an ESP32.
+
+### Recommended Choices: `v16`, `v40` and `v3`
 
 **For Maximum Accuracy (`v16`):**
-1.  **Robust Accuracy**: `v16` achieves **99.5%** TQT accuracy, making it the most accurate quantized model in the repository.
-2.  **Stable Quantization**: The gap between float32 (0.995) and uint8 (0.995) is negligible — excellent for real hardware deployment.
-3.  **Trade-off**: At **128.1 KB** and **1087 inf/s**, it's the largest and slowest of the three, suited for accuracy-critical applications where memory permits.
+1.  **Robust Accuracy**: `v16` achieves **99.41%** TQT accuracy, the highest of the three.
+2.  **Stable Quantization**: The gap between float32 (99.42%) and uint8 (99.41%) is negligible — excellent for real hardware deployment.
+3.  **Trade-off**: At **127.7 KB** and **2175 inf/s**, it's the largest and slowest of the three, suited for accuracy-critical applications where memory permits.
 
-**For Best All-Round Balance (`v24`):**
-1.  **High Accuracy**: `v24` achieves **98.9%** TQT accuracy — within 0.6% of `v16` while being nearly half the size.
-2.  **Compact Footprint**: At only **69.0 KB**, it fits comfortably in constrained ESP32-S3 boards.
-3.  **Fast Inference**: Processes **3404 inferences/second**, making it an excellent default choice for most deployments.
+**For Best All-Round Balance (`v40`):**
+1.  **High Accuracy**: `v40` achieves **99.05%** TQT accuracy — within 0.4 points of `v16` at about 40% of the size.
+2.  **Compact Footprint**: At only **51.5 KB**, it fits comfortably in constrained ESP32-S3 boards.
+3.  **Fast Inference**: Processes **4385 inferences/second**, the fastest of the three.
+4.  **Learned Preprocessing**: A trainable soft-binarization frontend (learnable luminance, threshold and sharpness) precedes the CNN. See [`digit_recognizer_v40.py`](models/digit_recognizer_v40.py).
 
-**For Maximum Throughput (`v3`):**
-1.  **Smallest & Fastest**: At just **37.4 KB** and **4557 inf/s**, `v3` is the speed king.
-2.  **Solid Accuracy**: **98.0%** TQT accuracy is still well above the original baseline (96.0%).
-3.  **Ultra-Light IoT**: Perfect for memory-constrained ESP32 boards where every KB counts.
+`v40` replaces `v24` (98.73%, 68.7 KB, 2295 inf/s) as the default choice: it is more accurate, smaller and faster.
+
+**For the Smallest Footprint (`v3`):**
+1.  **Smallest**: At just **37.0 KB** and **3346 inf/s**, `v3` is the lightest option.
+2.  **Solid Accuracy**: **97.23%** TQT accuracy is still above the original baseline (96.0%).
+3.  **Ultra-Light IoT**: Suited to memory-constrained ESP32 boards where every KB counts.
 
 ## Usage
 
@@ -180,23 +185,35 @@ For detailed guides analyzing how to train, benchmark, and debug the models with
 
 The table below summarizes the trade-offs between accuracy and model size across different classification complexities (10 vs 100 classes) and color spaces (Grayscale vs RGB). It highlights the most notable models to help you choose the best fit for your specific IoT application.
 
-> **RGB columns now reflect TQT-quantized models** — only v3, v16, and v24 proved significant for RGB deployment. Other architectures are not shown for RGB.
+> **RGB TQT columns reflect TQT-quantized models** — their figures are uint8 accuracy of the logits exports. v3, v16 and v40 are the recommended RGB choices; architectures without a figure are not shown.
 
 | Model Name | 10 cls Gray | 10 cls RGB (TQT) | 100 cls Gray | 100 cls RGB | Application / Comment |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **v6** | 96.5% / 36.5KB | — | 84.0% / 132.5KB | 89.5% / 160.8KB | Best balanced IoT model for 10cls Gray, extremely small memory footprint. |
-| **v3** | 98.0% / 69.4KB | **98.0% / 37.4KB** | 76.5% / 74.6KB | 82.5% / 45.1KB | Fastest TQT RGB model (4557 inf/s) and smallest TQT footprint. |
-| **v7** | 96.6% / 46.7KB | — | 75.4% / 55.5KB | 79.7% / 56.0KB | Fastest inference speed under 100KB, optimal for speed-critical IoT. |
-| **v4** | 98.5% / 61.4KB | — | 82.9% / 69.5KB | 90.7% / 87.1KB | Excellent accuracy while remaining under 100KB, great all-rounder. |
-| **v15** | 99.1% / 79.3KB | — | 85.4% / 86.0KB | 90.5% / 107.4KB | Best accuracy for models under 100KB in 10-class scenarios. |
-| **v17** | 99.0% / 70.7KB | — | 82.6% / 80.2KB | 87.5% / 80.5KB | Ultra-efficient GhostNet-inspired alternative with solid accuracy. |
-| **v16** | 99.2% / 128.6KB | **99.5% / 128.1KB** | 88.4% / 139.5KB | 93.4% / 139.7KB | Highest accuracy TQT RGB model, excellent under stress. |
-| **v18** | 98.9% / 97.1KB | — | 90.2% / 109.4KB | 89.4% / 109.7KB | New variant with very strong performance hovering around 100KB. |
-| **v19** | 98.9% / 131.9KB | — | 91.6% / 145.6KB | 91.4% / 146.0KB | New high-capacity variant built for challenging 100-class scenarios. |
-| **v24** | — | **98.9% / 69.0KB** | — | — | Best all-round TQT RGB model: near-v16 accuracy at half the size. |
-| **v41** | — | — | **TBD** / ~135KB | **TBD** / ~135KB | Multi-head (tens+units) based on v16 backbone. Decomposes 100-class into two 10-class heads. |
-| **v42** | — | — | **TBD** / ~165KB | **TBD** / ~165KB | Full soft conditioning hierarchical model. 10 decimal heads weighted by integer classifier probabilities. |
-| **original_haverland** | 98.2% / 203.3KB | — | 81.7% / 228.2KB | 83.8% / 228.8KB | Legacy baseline, superseded by v16 and newer variants. |
+| **v6** | 96.5% / 36.5KB | — | 84.0% / 132.5KB | 89.5% / 160.8KB † | Best balanced IoT model for 10cls Gray, extremely small memory footprint. |
+| **v3** | 98.0% / 69.4KB | **97.23% / 37.0KB** | 76.5% / 74.6KB | 82.5% / 45.1KB † | Smallest TQT RGB model. |
+| **v7** | 96.6% / 46.7KB | — | 75.4% / 55.5KB | 79.7% / 56.0KB † | Fastest inference speed under 100KB, optimal for speed-critical IoT. |
+| **v4** | 98.5% / 61.4KB | — | 82.9% / 69.5KB | 90.7% / 87.1KB † | Excellent accuracy while remaining under 100KB, great all-rounder. |
+| **v15** | 99.1% / 79.3KB | — | 85.4% / 86.0KB | 90.5% / 107.4KB † | Best accuracy for models under 100KB in 10-class scenarios. |
+| **v17** | 99.0% / 70.7KB | — | 82.6% / 80.2KB | 87.5% / 80.5KB † | Ultra-efficient GhostNet-inspired alternative with solid accuracy. |
+| **v16** | 99.2% / 128.6KB | **99.41% / 127.7KB** | 88.4% / 139.5KB | **96.05% / 138.6KB** | Highest accuracy TQT RGB model of the three, excellent under stress. |
+| **v18** | 98.9% / 97.1KB | — | 90.2% / 109.4KB | 89.4% / 109.7KB † | New variant with very strong performance hovering around 100KB. |
+| **v19** | 98.9% / 131.9KB | — | 91.6% / 145.6KB | 91.4% / 146.0KB † | New high-capacity variant built for challenging 100-class scenarios. |
+| **v24** | — | 98.73% / 68.7KB | — | **96.95% / 434.2KB** | Superseded by v40 for 10-class RGB. |
+| **v35** | — | 99.26% / 372.9KB § | — | 97.16% / 386.4KB | MobileNetV2 with Squeeze-and-Excitation. Most accurate of the listed 100-class RGB models, but large. |
+| **v38** | — | 99.11% / 121.0KB | — | 95.09% / 131.9KB | RepVGG-style: multi-branch training, single-branch inference. Smallest of the unmarked 100-class figures. |
+| **v39** | — | 99.17% / 134.1KB | — | 95.63% / 145.0KB | Gated multi-scale depthwise fusion. Close to v16, which is slightly more accurate and smaller. |
+| **v40** | — | **99.05% / 51.5KB** | — | 95.14% / 428.1KB | Best all-round TQT RGB model for 10 classes. The 100-class export is much larger. |
+| **v41** | — | — | **TBD** / ~135KB | 93.12% float32 / 137.4KB ‡ | Multi-head (tens+units) based on v16 backbone. Decomposes 100-class into two 10-class heads. |
+| **v42** | — | — | **TBD** / ~165KB | 94.20% float32 / 195.8KB ‡ | Full soft conditioning hierarchical model. 10 decimal heads weighted by integer classifier probabilities. |
+| **original_haverland** | 98.2% / 203.3KB | — | 81.7% / 228.2KB | 83.8% / 228.8KB † | Legacy baseline, superseded by v16 and newer variants. |
+
+100-class RGB figures without a mark are uint8 accuracy of the logits exports in the [100-class benchmark results](exported_models/100cls_RGB/test_results/model_comparison.csv).
+
+§ Softmax export: the latest 10-class benchmark has no logits export of v35.
+
+† Older result with no export in the latest benchmark; not directly comparable with the unmarked figures.
+
+‡ Float32 accuracy of the softmax export. The uint8 export does not work yet: 11.26% for v41 and 7.01% for v42.
 
 ## Multi-Head Hierarchical Models (v41 & v42)
 
@@ -223,7 +240,7 @@ An integer classifier (10-class) produces probabilities over the tens digit. A s
 | Config | `V42_INTEGER_DENSE_UNITS`, `V42_SHARED_DECIMAL_DENSE_UNITS`, `V42_HEAD_DENSE_UNITS`, `V42_DROPOUT`, `V42_LOSS_WEIGHT_SCHEDULE` in `config/models.py` |
 | Custom Layer | `SoftConditioningCombine` — QAT-compatible with `NoOpQuantizeConfig` |
 
-> **Note**: Accuracy figures for v41 and v42 are marked TBD until baseline training completes. The INT8 size estimates are based on parameter counts.
+> **Note**: v41 and v42 reach 93.12% and 94.20% in float32 on 100-class RGB, but their uint8 exports do not work yet (11.26% and 7.01%). Grayscale figures are still TBD. The INT8 size estimates above are based on parameter counts.
 
 ## Related Projects
 
