@@ -2,6 +2,11 @@
 
 A deep learning project for rotating digit recognition using various neural network architectures.
 
+![Water meter with a box, reading and confidence on each digit](documentations/images/water_meter_example.jpg)
+
+Example of digit regions on a water meter, with a reading and a confidence for each.
+Published models: [nliaudat/digit-recognizer on Hugging Face](https://huggingface.co/nliaudat/digit-recognizer).
+
 ## Overview
 
 This project implements and compares different neural network models for recognizing rotating digits from the haverland dataset (repository no longer available as of 20.06.2026). 
