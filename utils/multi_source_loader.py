@@ -1,11 +1,13 @@
 # multi_source_loader.py
+import hashlib
 import os
+import zlib
 import cv2
 import time
 import numpy as np
 import tensorflow as tf
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from sklearn.model_selection import train_test_split
+from collections import namedtuple
+from concurrent.futures import ThreadPoolExecutor
 
 import config as params
 from utils.cache import (
@@ -13,20 +15,33 @@ from utils.cache import (
     load_disk_cache, save_disk_cache, dataset_cache_path,
 )
 from utils.custom_logger import log_print
+from utils.grouped_split import group_key, is_augmented, rows_from_source, split_indices
+
+# One array per field, row for row with the images
+RowMeta = namedtuple("RowMeta", "groups augmented names sources")
+
+_meta = None         # RowMeta of the last loaded dataset
+_last_split = None   # {split: (images, labels, names, sources, rows)} of the last get_data_splits()
 
 class MultiSourceDataLoader:
     def __init__(self):
         self.all_images = []
         self.all_labels = []
         self.source_stats = {}
+        self.all_groups = []
+        self.all_augmented = []
+        self.all_names = []
+        self.all_sources = []
+        self.last_names = None   # file names of the last _parallel_load, row for row
     
     def load_all_sources(self):
         """
         Load and combine all data sources
         """
+        global _meta
         # Return cached data if available
         cached = get_cached_in_memory()
-        if cached is not None:
+        if cached is not None and _meta is not None:
             print("📊 Using cached dataset...")
             return cached
         
@@ -40,6 +55,7 @@ class MultiSourceDataLoader:
             source_weight = source_config.get('weight', 1.0)
             
             log_print(f"Loading source: {source_name} (type: {source_type})", level=2)
+            self.last_names = None
             
             if source_type == 'builtin':
                 images, labels = self.load_builtin_dataset(source_name)
@@ -57,23 +73,37 @@ class MultiSourceDataLoader:
                 log_print(f"  No data loaded from {source_name}, skipping...", level=1)
                 continue
             
+            # Which original each row comes from, so that the split can keep them together
+            names = self.last_names
+            if names is None:      # no file names (builtin set): every row is its own original
+                names = [f"{source_name}-{i}" for i in range(len(images))]
+            groups = np.array([group_key(n) for n in names])
+            synthetic = source_config.get('is_synthetic', False)
+            augmented = np.array([synthetic or is_augmented(n) for n in names], dtype=bool)
+            names = np.array(names)
+
             # Apply sampling weight:
             #   weight < 1.0 → downsample (undersample)
             #   weight > 1.0 → upsample (repeat with replacement)
             #   weight = 1.0 → no change
+            # The choice depends only on SHUFFLE_SEED and the source name, so it is the same
+            # in every run and does not follow the training seed.
+            rng = np.random.default_rng([params.SHUFFLE_SEED, zlib.crc32(source_name.encode())])
             if source_weight != 1.0 and len(images) > 0:
                 sample_size = int(len(images) * source_weight)
                 if sample_size < len(images):
                     # Downsample
-                    indices = np.random.choice(len(images), sample_size, replace=False)
+                    indices = rng.choice(len(images), sample_size, replace=False)
                     images = images[indices]
                     labels = labels[indices]
+                    groups, augmented, names = groups[indices], augmented[indices], names[indices]
                     log_print(f"  Downsampled to {sample_size} images (weight: {source_weight})", level=2)
                 elif sample_size > len(images):
                     # Upsample with replacement
-                    indices = np.random.choice(len(images), sample_size, replace=True)
+                    indices = rng.choice(len(images), sample_size, replace=True)
                     images = images[indices]
                     labels = labels[indices]
+                    groups, augmented, names = groups[indices], augmented[indices], names[indices]
                     log_print(f"  Upsampled to {sample_size} images (weight: {source_weight})", level=2)
                 else:
                     log_print(f"  Weight {source_weight} results in same count {sample_size}, no change", level=2)
@@ -87,6 +117,10 @@ class MultiSourceDataLoader:
             # Add to combined dataset
             self.all_images.append(images)
             self.all_labels.append(labels)
+            self.all_groups.append(groups)
+            self.all_augmented.append(augmented)
+            self.all_names.append(names)
+            self.all_sources.append(np.full(len(images), source_name))
             
             log_print(f"  Loaded {len(images)} images", level=2)
             log_print(f"  Class distribution: {self.source_stats[source_name]['class_distribution']}", level=2)
@@ -95,12 +129,18 @@ class MultiSourceDataLoader:
         if len(self.all_images) == 0:
             log_print("No data sources could be loaded.", level=1)
             images, labels = self.load_mnist_fallback()
+            self.all_groups = [np.array([f"mnist-{i}" for i in range(len(images))])]
+            self.all_names = self.all_groups
+            self.all_sources = [np.full(len(images), "mnist")]
+            self.all_augmented = [np.zeros(len(images), dtype=bool)]
         else:
             # Combine all sources
             images = np.concatenate(self.all_images, axis=0)
             labels = np.concatenate(self.all_labels, axis=0)
         
         # Cache the loaded data
+        _meta = RowMeta(*(np.concatenate(rows) for rows in (
+            self.all_groups, self.all_augmented, self.all_names, self.all_sources)))
         set_cached_in_memory(images, labels)
         log_print(f"\nCombined dataset:", level=2)
         log_print(f"  Total images: {len(images)}", level=2)
@@ -143,22 +183,19 @@ class MultiSourceDataLoader:
         return img, label
 
     def _parallel_load(self, tasks: list, desc: str = "") -> tuple:
-        """Run _decode_image in parallel. tasks = list of (path, label)."""
+        """Run _decode_image in parallel. tasks = list of (path, label). Keeps their order."""
         h, w = params.INPUT_HEIGHT, params.INPUT_WIDTH
         grayscale = params.USE_GRAYSCALE
         n_workers = min(8, os.cpu_count() or 4)
 
-        images, labels = [], []
+        images, labels, names = [], [], []
         errors = 0
         with ThreadPoolExecutor(max_workers=n_workers) as ex:
-            futures = {
-                ex.submit(self._decode_image, p, lbl, h, w, grayscale): (p, lbl)
-                for p, lbl in tasks
-            }
+            futures = [ex.submit(self._decode_image, p, lbl, h, w, grayscale) for p, lbl in tasks]
             done = 0
             total = len(futures)
             report_every = max(1, total // 10)
-            for f in as_completed(futures):
+            for (path, _), f in zip(tasks, futures):
                 result = f.result()
                 done += 1
                 if result is None:
@@ -166,10 +203,12 @@ class MultiSourceDataLoader:
                 else:
                     images.append(result[0])
                     labels.append(result[1])
+                    names.append(os.path.basename(path))
                 if done % report_every == 0:
                     print(f"  {desc}: {done}/{total} loaded…", flush=True)
         if errors:
             print(f"  ⚠️  {errors} images could not be loaded and were skipped.")
+        self.last_names = names
         return images, labels
 
     def load_folder_structure(self, dataset_path):
@@ -304,10 +343,19 @@ class MultiSourceDataLoader:
                 print(f"    Class {i}: {count} images ({percentage:.1f}%)")
     
 def shuffle_dataset(images, labels, seed=params.SHUFFLE_SEED):
-    """Shuffle images and labels together"""
-    np.random.seed(seed)
-    indices = np.random.permutation(len(images))
+    """Shuffle images and labels together, without touching NumPy's global generator."""
+    indices = np.random.RandomState(seed).permutation(len(images))
     return images[indices], labels[indices]
+
+def _groups_path(cache_path):
+    return cache_path[:-len(".npz")] + "_groups.npz"
+
+
+def _shuffle_all(images, labels, meta):
+    """shuffle_dataset for the images, the labels and their grouping, in one order."""
+    order, _ = shuffle_dataset(np.arange(len(images)), np.arange(len(images)))
+    return images[order], labels[order], RowMeta(*(rows[order] for rows in meta))
+
 
 def load_combined_dataset():
     """Main function to load all data sources.
@@ -317,77 +365,123 @@ def load_combined_dataset():
       2. Disk NPZ cache   (cross-run, survives Docker restarts)
       3. Full parallel decode from source files
     """
+    global _meta
     # 1. In-memory cache
     cached = get_cached_in_memory()
-    if cached is not None:
+    if cached is not None and _meta is not None and len(_meta.groups) == len(cached[0]):
         print("📊 Using cached dataset...")
         return cached
 
-    # 2. Disk cache
+    # 2. Disk cache (only with its grouping file; a cache without one is rebuilt)
     cache_path = dataset_cache_path(
         params.DATA_SOURCES, params.NB_CLASSES,
         params.INPUT_CHANNELS, params.INPUT_WIDTH, params.INPUT_HEIGHT,
         prefix="dataset",
     )
-    cached = load_disk_cache(cache_path)
+    groups_path = _groups_path(cache_path)
+    cached = load_disk_cache(cache_path) if os.path.exists(groups_path) else None
     if cached is not None:
-        images, labels = cached
-        images, labels = shuffle_dataset(images, labels)
-        set_cached_in_memory(images, labels)
-        return images, labels
+        with np.load(groups_path) as f:
+            meta = RowMeta(*(f[k] for k in RowMeta._fields)) if set(RowMeta._fields) <= set(f.files) else None
+        if meta is not None and len(meta.groups) == len(cached[0]):
+            _meta = meta            # rows were shuffled before they were saved
+            set_cached_in_memory(*cached)
+            return cached
 
     # 3. Full load
     t0 = time.time()
+    clear_cache()
+    _meta = None
     loader = MultiSourceDataLoader()
     images, labels = loader.load_all_sources()
     loader.print_detailed_stats()
     print(f"⏱  Total source-load time: {time.time() - t0:.1f}s")
 
-    images, labels = shuffle_dataset(images, labels)
+    images, labels, _meta = _shuffle_all(images, labels, _meta)
     save_disk_cache(cache_path, images, labels)
+    np.savez_compressed(groups_path, **_meta._asdict())
     set_cached_in_memory(images, labels)
     return images, labels
 
+def _load_whole_sources(source_names):
+    """(images, labels, names, sources, augmented) of every file in these sources, unweighted."""
+    parts = []
+    for source in params.DATA_SOURCES:
+        if source['name'] not in source_names:
+            continue
+        loader = MultiSourceDataLoader()
+        if source['type'] == 'label_file':
+            images, labels = loader.load_label_file_dataset(source['path'], source.get('labels', 'labels.txt'))
+        elif source['type'] == 'folder_structure':
+            images, labels = loader.load_folder_structure(source['path'])
+        else:
+            raise ValueError(f"Cannot exclude {source['name']}: its images have no file names")
+        if len(images) == 0:
+            raise ValueError(f"Cannot exclude {source['name']}: no image could be read from {source['path']}")
+        names = np.array(loader.last_names)
+        augmented = [source.get('is_synthetic', False) or is_augmented(name) for name in names]
+        parts.append((images, labels, names, np.full(len(images), source['name']), np.array(augmented, dtype=bool)))
+    return [np.concatenate(field) for field in zip(*parts)]
+
+
 def get_data_splits():
     """
-    Get train/validation/test splits from combined data sources
+    Get train/validation/test splits from combined data sources.
+
+    Rows from one original stay on one side; see utils/grouped_split.py.
+
+    Sources named in params.EXCLUDE_SOURCES are left out of all three, with every copy of
+    their images in other folders. Mixup images are left out too, because their file name
+    gives only one of the two parents. get_last_split("unseen") returns the originals of
+    the excluded sources. The rest of the split does not move.
     """
+    global _last_split
+    excluded = list(getattr(params, 'EXCLUDE_SOURCES', []))
+    unknown = set(excluded) - {s['name'] for s in params.DATA_SOURCES}
+    if unknown:
+        raise ValueError(f"Unknown source(s) to exclude: {sorted(unknown)}. "
+                         f"Known: {[s['name'] for s in params.DATA_SOURCES]}")
     # Load and combine all data sources
     images, labels = load_combined_dataset()
-    
-    # Use specified percentage of data
-    total_samples = len(images)
-    training_samples = int(total_samples * params.TRAINING_PERCENTAGE)
-    
-    # Take the first N samples (already shuffled)
-    images = images[:training_samples]
-    labels = labels[:training_samples]
-    
-    print(f"\nUsing {len(images)} samples ({params.TRAINING_PERCENTAGE*100}% of available)")
-    
-    # Split into train+val and test
-    x_train_val, x_test, y_train_val, y_test = train_test_split(
-        images, labels, 
-        test_size=0.2, 
-        random_state=params.SHUFFLE_SEED,
-        shuffle=True,
-        stratify=labels
+    groups, augmented, names, sources = _meta
+
+    # Use specified percentage of data (already shuffled)
+    n = int(len(images) * params.TRAINING_PERCENTAGE)
+    print(f"\nUsing {n} samples ({params.TRAINING_PERCENTAGE*100}% of available)")
+
+    train, val, test = split_indices(
+        images[:n], groups[:n], augmented[:n],
+        val_fraction=params.VALIDATION_SPLIT, seed=params.SHUFFLE_SEED,
     )
-    
-    # Further split train+val into train and val
-    x_train, x_val, y_train, y_val = train_test_split(
-        x_train_val, y_train_val, 
-        test_size=params.VALIDATION_SPLIT, 
-        random_state=params.SHUFFLE_SEED,
-        shuffle=True,
-        stratify=y_train_val
-    )
-    
-    print(f"\nFinal Data Splits:")
+    splits = {"train": train, "val": val, "test": test, "test_all_sources": test}
+    if excluded:
+        # All files of these sources, not only those the weights picked: a file that was
+        # not picked can still have copies in other folders.
+        whole = _load_whole_sources(excluded)
+        dropped, unseen = rows_from_source(
+            np.concatenate([images[:n], whole[0]]),
+            np.concatenate([groups[:n], [group_key(name) for name in whole[2]]]),
+            np.concatenate([augmented[:n], whole[4]]),
+            np.arange(n + len(whole[0])) >= n)
+        dropped, unseen = dropped[:n], unseen - n
+        dropped |= np.char.find(names[:n], "_mixup_") >= 0
+        for side in ("train", "val", "test"):
+            splits[side] = splits[side][~dropped[splits[side]]]
+        print(f"\n🚫 Excluded sources: {', '.join(excluded)} ({len(unseen)} originals kept as unseen data)")
+        train, val, test = splits["train"], splits["val"], splits["test"]
+    _last_split = {k: (images, labels, names, sources, rows) for k, rows in splits.items()}
+    if excluded:
+        _last_split["unseen"] = (*whole[:4], unseen)
+    x_train, y_train = images[train], labels[train]
+    x_val, y_val = images[val], labels[val]
+    x_test, y_test = images[test], labels[test]
+
+    print(f"\nFinal Data Splits (grouped by original; validation and test hold originals only):")
     print(f"  Training: {len(x_train)} samples")
     print(f"  Validation: {len(x_val)} samples")
     print(f"  Test: {len(x_test)} samples")
-    
+    print(f"  Dropped (copies of held-out images, excluded sources): {n - len(train) - len(val) - len(test)}")
+
     # Print final class distribution
     print(f"\nFinal Class Distribution:")
     for split_name, x, y in [("Training", x_train, y_train), 
@@ -401,5 +495,25 @@ def get_data_splits():
                 print(f"    Class {i}: {count} ({percentage:.1f}%)")
     
     return (x_train, y_train), (x_val, y_val), (x_test, y_test)
+
+def get_last_split(split):
+    """(images, labels, names, sources) of one side of the last get_data_splits(), or None.
+
+    split: train, val, test, unseen (only with EXCLUDE_SOURCES), or test_all_sources
+    (the test set before any source was excluded).
+    """
+    if not _last_split or split not in _last_split:
+        return None
+    images, labels, names, sources, rows = _last_split[split]
+    return images[rows], labels[rows], names[rows], sources[rows]
+
+
+def split_hash(split):
+    """Digest of the names, labels and pixels of one side. Does not depend on row order."""
+    images, labels, names, sources = get_last_split(split)
+    rows = sorted(f"{s}/{n}:{int(y)}:{hashlib.md5(x.tobytes()).hexdigest()}"
+                  for x, y, n, s in zip(images, labels, names, sources))
+    return hashlib.sha256("\n".join(rows).encode()).hexdigest()[:16]
+
 
 # clear_cache is imported from utils.cache — kept here for backward compatibility

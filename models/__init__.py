@@ -170,3 +170,11 @@ try:
     })
 except Exception:
     pass
+
+try:
+    from models.digit_recognizer_v45 import ContrastStretch
+    tf.keras.utils.get_custom_objects().update({
+        'ContrastStretch': ContrastStretch
+    })
+except Exception:
+    pass

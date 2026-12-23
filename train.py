@@ -57,7 +57,7 @@ from config import (
 )
 from tuner import run_architecture_tuning
 from utils import (
-    get_calibration_data, get_data_splits, preprocess_for_inference,
+    get_calibration_data, get_data_splits,
     preprocess_for_training, suppress_all_output
 )
 from utils.augmentation import (
@@ -67,12 +67,16 @@ from utils.augmentation import (
 )
 from utils.custom_logger import log_print
 from utils.data_pipeline import create_tf_dataset_from_arrays
-from utils.multi_source_loader import clear_cache
+from utils.multi_source_loader import clear_cache, get_last_split, split_hash
+from utils.predictions import (
+    accuracy_summary, keras_scores, predicted_classes, save_predictions, tflite_scores
+)
 from utils.preprocess import (
     get_preprocessing_info, get_qat_training_format,
     validate_preprocessing_consistency
 )
 from utils.quantization_analysis import QuantizationAnalyzer
+from utils.run_record import RunRecord
 from utils.train_analyse import (
     analyze_confusion_matrix, analyze_quantization_impact,
     analyze_training_history, debug_model_architecture, evaluate_keras_model,
@@ -158,7 +162,7 @@ def setup_tensorflow_logging(debug: bool = False):
 # --------------------------------------------------------------------------- #
 #  Deterministic seeding
 # --------------------------------------------------------------------------- #
-def set_all_seeds(seed=params.SHUFFLE_SEED):
+def set_all_seeds(seed=params.TRAINING_SEED):
     random.seed(seed)
     np.random.seed(seed)
     tf.random.set_seed(seed)
@@ -311,6 +315,15 @@ def parse_arguments():
     # --- Dataset Configuration Overrides ---
     parser.add_argument("--classes", type=int, choices=[10, 100], help="Number of classes (10 or 100).")
     parser.add_argument("--color", type=str, choices=["rgb", "gray"], help="Color mode (rgb or gray).")
+    parser.add_argument("--exclude-source", nargs="+", default=None, metavar="NAME",
+        help="Keep these data sources, and all copies of their images, out of training.\n"
+             "The model is then also scored on them, as meters it has never seen.\n"
+             "Example: --exclude-source GWF_watermeter")
+
+    # --- Repeated runs ---
+    parser.add_argument("--seed", type=int, default=None,
+        help="Seed for initial weights, batch order and augmentation.\n"
+             "Does not change the images used or the train/validation/test split.")
 
     # --- Quantization Strategies ---
     parser.add_argument("--qat", action="store_true", default=None, help="Enable Quantization Aware Training (QAT).")
@@ -413,6 +426,12 @@ def run_comprehensive_analysis(model, history, training_dir, x_test, y_test, deb
         return False
 
 
+def _saved_test_accuracy(training_dir):
+    """Test accuracy that train_model measured, with the preprocessing the Keras model expects."""
+    with open(os.path.join(training_dir, "training_config.json"), encoding="utf-8") as f:
+        return json.load(f)["test_accuracy_keras"]
+
+
 # --------------------------------------------------------------------------- #
 #  Helper: quick sanity check of every architecture (used by --test_all_models)
 # --------------------------------------------------------------------------- #
@@ -431,16 +450,7 @@ def test_all_models(debug: bool = False):
             model, hist, out_dir = train_model(debug=debug)
             if model is None:
                 raise RuntimeError("Training returned None")
-            # Load test data for a quick evaluation
-            (_, _), (_, _), (x_test_raw, y_test_raw) = get_data_splits()
-            x_test = preprocess_for_inference(x_test_raw)
-            if arch == "original_haverland":
-                y_test = tf.keras.utils.to_categorical(
-                    y_test_raw, params.NB_CLASSES
-                )
-            else:
-                y_test = y_test_raw
-            test_acc = model.evaluate(x_test, y_test, verbose=0)[1]
+            test_acc = _saved_test_accuracy(out_dir)
             results[arch] = {"accuracy": test_acc, "dir": out_dir}
             print(f"✅ {arch} – test accuracy: {test_acc:.4f}")
         except Exception as exc:
@@ -481,16 +491,7 @@ def train_specific_models(models_to_train, debug: bool = False, no_cleanup: bool
             model, hist, out_dir = train_model(debug=debug, no_cleanup=no_cleanup, full_analysis=full_analysis)
             if model is None:
                 raise RuntimeError("Training returned None")
-            # Quick test accuracy
-            (_, _), (_, _), (x_test_raw, y_test_raw) = get_data_splits()
-            x_test = preprocess_for_inference(x_test_raw)
-            if arch == "original_haverland":
-                y_test = tf.keras.utils.to_categorical(
-                    y_test_raw, params.NB_CLASSES
-                )
-            else:
-                y_test = y_test_raw
-            test_acc = model.evaluate(x_test, y_test, verbose=0)[1]
+            test_acc = _saved_test_accuracy(out_dir)
             results[arch] = {"accuracy": test_acc, "dir": out_dir}
             print(f"✅ {arch} – test accuracy: {test_acc:.4f}")
         except Exception as exc:
@@ -512,6 +513,94 @@ def train_specific_models(models_to_train, debug: bool = False, no_cleanup: bool
         print(f"{i:2d}. {arch:30} → {info['accuracy']:.4f}")
 
     return results
+
+
+def apply_quantization_overrides(args):
+    """Apply --qat / --no-qat / --tqt / --no-tqt to params and config.quantization."""
+    flags = {}
+    if args.qat:
+        flags.update(USE_QAT=True, USE_TQT_PIPELINE=False, ESP_DL_QUANTIZE=False, QUANTIZE_MODEL=True)
+    if args.no_qat:
+        flags.update(USE_QAT=False)
+    if args.tqt:
+        flags.update(USE_QAT=False, USE_TQT_PIPELINE=True, ESP_DL_QUANTIZE=True, QUANTIZE_MODEL=True)
+    if args.no_tqt:
+        flags.update(USE_TQT_PIPELINE=False, ESP_DL_QUANTIZE=False)
+    if args.qat or args.tqt:
+        flags.update(QUANTIZATION_MODE=None)  # manual override
+
+    import config.quantization as _cfg_q
+    for name, value in flags.items():
+        setattr(params, name, value)
+        setattr(_cfg_q, name, value)
+
+
+def new_output_dir(path):
+    """Create path, or path_2, path_3... when another run started in the same minute."""
+    candidate, n = path, 1
+    while True:
+        try:
+            os.makedirs(candidate)
+            return candidate
+        except FileExistsError:
+            n += 1
+            candidate = f"{path}_{n}"
+
+
+def describe_splits():
+    """Size and content hash of each side of the current split, for run.json."""
+    splits = {}
+    for name in ("train", "val", "test", "test_all_sources", "unseen"):
+        rows = get_last_split(name)
+        if rows is not None:
+            splits[name] = {"images": len(rows[0]), "hash": split_hash(name)}
+    return splits
+
+
+def score_and_save_predictions(model, training_dir):
+    """Save every class score on held-out images and return the accuracies.
+
+    Uses the uint8 file made for the ESP32 when there is one, else the one made in training.
+    """
+    exported = sorted(Path(training_dir).glob("*_integer_quant_uint8.tflite"))
+    tflite_path = str(exported[0]) if exported else os.path.join(training_dir, params.get_tflite_filename())
+    results = {"tflite_file": os.path.basename(tflite_path)}
+    for split in ("val", "test", "unseen"):
+        rows = get_last_split(split)
+        if rows is None or len(rows[0]) == 0:
+            continue
+        images, labels, names, sources = rows
+        print(f"💾 Scoring {len(images)} {split} images (float and TFLite)...")
+        scores = {
+            "float": keras_scores(model, preprocess_for_training(images)),
+            "tflite": tflite_scores(tflite_path, images),
+        }
+        save_predictions(os.path.join(training_dir, f"predictions_{split}.npz"),
+                         names, sources, labels, scores["float"], scores["tflite"])
+        results[split] = {
+            kind: accuracy_summary(labels, predicted_classes(s), params.NB_CLASSES)
+            for kind, s in scores.items()
+        }
+        if results[split]["tflite"]["failed"] == len(images):
+            raise RuntimeError(f"{tflite_path} failed on every {split} image")
+    return results
+
+
+def finish_mlflow_run(active_run, training_dir, test_accuracy, tflite_accuracy):
+    """Log the final results and close the run, so that the next model can start its own."""
+    if not MLFLOW_AVAILABLE or not active_run:
+        return
+    try:
+        mlflow.log_metric("test_accuracy", test_accuracy)
+        mlflow.log_metric("tflite_accuracy", tflite_accuracy)
+        for root, _, files in os.walk(training_dir):
+            for file in files:
+                if file.endswith(".tflite"):
+                    mlflow.log_artifact(os.path.join(root, file))
+    except Exception as e:
+        print(f"⚠️ MLflow logging failed: {e}")
+    finally:
+        mlflow.end_run()
 
 
 # --------------------------------------------------------------------------- #
@@ -571,6 +660,11 @@ def main():
     if args.classes is not None or args.color is not None:
         params.update_derived_parameters()
 
+    if args.seed is not None:
+        params.TRAINING_SEED = args.seed
+    if args.exclude_source:
+        params.EXCLUDE_SOURCES = args.exclude_source
+
     if args.warmup_epochs is not None:
         params.LR_WARMUP_EPOCHS = args.warmup_epochs
     if args.weight_decay is not None:
@@ -604,33 +698,7 @@ def main():
     if args.initial_epoch:
         params.INITIAL_EPOCH = args.initial_epoch
 
-    # Quantization overrides
-    # NOTE: Must sync back to config.quantization module because validators
-    # (e.g. validate_quantization_flags, validate_quantization_parameters)
-    # import directly from config.quantization, not from the params snapshot.
-    if args.qat:
-        params.USE_QAT = True
-        import config.quantization as _cfg_q
-        _cfg_q.USE_QAT = True
-        _cfg_q.USE_TQT_PIPELINE = False
-        _cfg_q.QUANTIZATION_MODE = None  # manual override
-    if args.no_qat:
-        params.USE_QAT = False
-        import config.quantization as _cfg_q
-        _cfg_q.USE_QAT = False
-    if args.tqt:
-        params.USE_TQT_PIPELINE = True
-        import config.quantization as _cfg_q
-        _cfg_q.USE_TQT_PIPELINE = True
-        _cfg_q.USE_QAT = False
-        _cfg_q.ESP_DL_QUANTIZE = True
-        _cfg_q.QUANTIZE_MODEL = True
-        _cfg_q.QUANTIZATION_MODE = None  # manual override
-    if args.no_tqt:
-        params.USE_TQT_PIPELINE = False
-        import config.quantization as _cfg_q
-        _cfg_q.USE_TQT_PIPELINE = False
-        _cfg_q.ESP_DL_QUANTIZE = False
+    apply_quantization_overrides(args)
 
     # Logits / Softmax overrides
     if args.logits:
@@ -750,14 +818,35 @@ def main():
             print("   Reason: train_model returned None (check logs above for validation errors)")
         elif result[0] is None:
             print("   Reason: model object is None (check logs above for architecture/compilation errors)")
+        sys.exit(1)
+
+
+def apply_tuned_hyperparameters(best_hps):
+    """Put the tuner's best trial into params, matching how tuner.py trained it."""
+    params.OPTIMIZER_TYPE = best_hps['optimizer']
+    params.LEARNING_RATE = float(best_hps['learning_rate'])
+    params.BATCH_SIZE = int(best_hps['batch_size'])
+    if best_hps.get('dropout_rate') not in (None, ''):
+        params.DEFAULT_DROPOUT_RATE = float(best_hps['dropout_rate'])
+
+    one_hot = params.MODEL_ARCHITECTURE == "original_haverland"
+    if best_hps.get('gamma', 0.0) > 0:
+        params.LOSS_TYPE = "focal_loss"
+        params.FOCAL_GAMMA = float(best_hps['gamma'])
+        params.FOCAL_ALPHA = float(best_hps['alpha'])
+    else:
+        params.LOSS_TYPE = "categorical_crossentropy" if one_hot else "sparse_categorical_crossentropy"
+        params.LABEL_SMOOTHING = float(best_hps.get('label_smoothing', 0.0))
 
 
 def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, full_analysis: bool = True):
     """Main training function with comprehensive quantization handling"""
+    record = None        # run.json
     try:
         setup_tensorflow_logging(debug)
-        set_all_seeds(params.SHUFFLE_SEED)
-        
+        set_all_seeds(params.TRAINING_SEED)
+        if best_hps:
+            apply_tuned_hyperparameters(best_hps)
 
         
         # Validate quantization parameters
@@ -817,12 +906,14 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
         export_folder = f"{folder_prefix}{params.MODEL_ARCHITECTURE}_{params.NB_CLASSES}cls_{color_suffix}_{quant_suffix}_{activation_suffix}_{datetime.now().strftime('%m%d_%H%M')}"
         
         training_dir = os.path.join("exported_models", f"{params.NB_CLASSES}cls_{color_suffix}", export_folder)
-        os.makedirs(training_dir, exist_ok=True)
+        training_dir = new_output_dir(training_dir)
         print(f"📁 Output directory: {training_dir}")
+        record = RunRecord(training_dir)
         
         # Load and preprocess data
         print("\nLoading dataset from multiple sources...")
         (x_train_raw, y_train_raw), (x_val_raw, y_val_raw), (x_test_raw, y_test_raw) = get_data_splits()
+        record.update(splits=describe_splits(), excluded_sources=params.EXCLUDE_SOURCES)
         
         print("🔄 Preprocessing images...")
         x_train = preprocess_for_training(x_train_raw)
@@ -906,10 +997,12 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
         # -----------------------------------------------------------------
         #  Resume Training Logic (Phase 1: model weights)
         # -----------------------------------------------------------------
+        resume_dir = None   # folder of the run being resumed, once its weights are loaded
         if hasattr(params, 'RESUME_MODEL_PATH') and params.RESUME_MODEL_PATH:
             print(f"🔄 Resuming from checkpoint: {params.RESUME_MODEL_PATH}")
             try:
                 model.load_weights(params.RESUME_MODEL_PATH)
+                resume_dir = os.path.dirname(os.path.abspath(params.RESUME_MODEL_PATH))
                 print("   ✅ Model weights loaded successfully")
             except Exception as e:
                 print(f"   ❌ Failed to load weights: {e}")
@@ -1048,27 +1141,14 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
         #  Resume Training Logic (Phase 2: controller states + optimizer)
         #  Must come AFTER create_callbacks so controller callbacks exist.
         # -----------------------------------------------------------------
-        if hasattr(params, 'RESUME_MODEL_PATH') and params.RESUME_MODEL_PATH:
-            # Auto-detect INITIAL_EPOCH from training_log.csv
-            csv_path = os.path.join(training_dir, "training_log.csv")
-            if os.path.exists(csv_path):
-                try:
-                    import pandas as _pd
-                    df = _pd.read_csv(csv_path)
-                    if 'epoch' in df.columns and len(df) > 0:
-                        params.INITIAL_EPOCH = int(df['epoch'].max()) + 1
-                        print(f"   ✅ Auto-detected INITIAL_EPOCH = {params.INITIAL_EPOCH} from {csv_path}")
-                except Exception as e:
-                    print(f"   ⚠️  Could not read CSV for INITIAL_EPOCH: {e}")
-
-            # Restore controller states + optimizer weights
-            state_path = os.path.join(training_dir, "training_state.json")
-            if os.path.exists(state_path):
-                from utils.train_checkpoint import load_training_state
-                controllers = [cb for cb in callbacks if hasattr(cb, 'get_state')]
-                load_training_state(state_path, controllers, model)
-            else:
-                print("   ⚠️  No training_state.json found — optimizer/scheduler start fresh")
+        if resume_dir:
+            from utils.train_callbacks import PhaseLogger
+            from utils.train_checkpoint import add_missing_log_columns, restore_previous_run
+            controllers = [cb for cb in callbacks if hasattr(cb, 'get_state')]
+            params.INITIAL_EPOCH = restore_previous_run(
+                resume_dir, training_dir, controllers, model, params.INITIAL_EPOCH
+            )
+            add_missing_log_columns(os.path.join(training_dir, "training_log.csv"), PhaseLogger.COLUMNS)
 
         # Start training
         print("\n🎯 Starting training...")
@@ -1153,6 +1233,12 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
             )
         
         training_time = datetime.now() - start_time
+        val_history = history.history.get('val_accuracy') or [0.0]
+        record.update(
+            fit_seconds=round(training_time.total_seconds()),
+            epochs_run=len(history.epoch),
+            best_epoch=int(history.epoch[int(np.argmax(val_history))]) if history.epoch else None,
+        )
         
         # Final model evaluation and quantization analysis
         print("\n📈 Evaluating models...")
@@ -1189,7 +1275,8 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
         print(f"   Test Accuracy: {test_accuracy:.4f}")
         
         # TFLite model evaluation and quantization analysis
-        tflite_accuracy = 0.0
+        tflite_accuracy = float('nan')   # until it has been measured
+        tflite_error = None              # raised once everything else is saved
         # quantized_tflite_path = os.path.join(training_dir, params.TFLITE_FILENAME)
         quantized_tflite_path = os.path.join(training_dir, params.get_tflite_filename())
         
@@ -1216,13 +1303,14 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
                 
                 if analysis_result is not None:
                     quantization_results.update(analysis_result)
-                    tflite_accuracy = quantization_results.get('tflite_accuracy', 0.0)
+                    tflite_accuracy = quantization_results['tflite_accuracy']
                     
                     # Generate detailed report
                     analyzer = QuantizationAnalyzer(debug=debug)
                     analyzer.analysis_results = quantization_results
                     analyzer.generate_quantization_report(training_dir)
                 else:
+                    tflite_error = "the TFLite evaluation returned no result (see the messages above)"
                     print("⚠️  Quantization analysis returned no results, using fallback values")
                     # Fallback: basic size measurements with better error handling
                     try:
@@ -1237,6 +1325,8 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
                         print(f"⚠️  Fallback size measurement failed: {size_error}")
                         
             except Exception as e:
+                if np.isnan(tflite_accuracy):      # else only the report failed
+                    tflite_error = f"the TFLite evaluation failed: {e}"
                 print(f"❌ Quantization analysis failed: {e}")
                 if debug:
                     traceback.print_exc()
@@ -1251,6 +1341,9 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
                 except:
                     quantization_results['keras_size'] = 0
         
+        else:
+            tflite_error = f"no TFLite file at {quantized_tflite_path}"
+
         # Run comprehensive analysis if requested
         # For v41: pass y_test_raw (scalar 0-99 labels) instead of y_test_final (dict of decomposed labels).
         # The analysis functions use combine_multiheads() to get 100-class predictions and need
@@ -1325,6 +1418,13 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
                     print("❌ TQT Pipeline aborted: Student ONNX export failed")
         
         
+        # Every class score on validation, test and unseen images
+        try:
+            record.update(results=score_and_save_predictions(model, training_dir))
+        except Exception as e:
+            traceback.print_exc()
+            tflite_error = tflite_error or f"scoring the held-out images failed: {e}"
+
         # Save training plots and configuration
         _mon = locals().get('monitor')
         if _mon is not None:
@@ -1388,24 +1488,20 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
                 print("🔍 Debug mode - skipping cleanup")
             if no_cleanup:
                 print("🚫 Cleanup disabled - keeping checkpoints")
-            
-            if MLFLOW_AVAILABLE:
-                mlflow.log_metric("test_accuracy", test_accuracy)
-                mlflow.log_metric("tflite_accuracy", tflite_accuracy)
-                
-                # Log the optimized TFLite model as an artifact
-                for root, dirs, files in os.walk(training_dir):
-                    for file in files:
-                        if file.endswith(".tflite"):
-                            mlflow.log_artifact(os.path.join(root, file))
-                
-                if active_run:
-                    mlflow.end_run()
+
+        finish_mlflow_run(active_run, training_dir, test_accuracy, tflite_accuracy)
+
+        if tflite_error:
+            raise RuntimeError(f"{tflite_error}. The trained model is saved in {training_dir}, "
+                               "but this run has no valid TFLite accuracy.")
+        record.finish("completed")
 
         return model, history, training_dir
 
     except KeyboardInterrupt:
         print("\n\n⏹️  Training interrupted by user (Ctrl+C). Cleaning up...")
+        if record:
+            record.finish("interrupted")
         try:
             _mon = locals().get('monitor')
             if _mon is not None:
@@ -1425,6 +1521,8 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
     except Exception as e:
         print(f"\n💥 CRITICAL TRAINING ERROR: {e}")
         traceback.print_exc()
+        if record:
+            record.finish("failed", error=str(e))
         # End any active MLflow run if it exists
         try:
             if MLFLOW_AVAILABLE and mlflow.active_run():
@@ -1432,6 +1530,10 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
         except:
             pass
         return None, None, None
+
+    finally:
+        if record and record.data["status"] == "running":    # an early return above
+            record.finish("failed", error="stopped before the end, see the console output")
 
 if __name__ == "__main__":
     main()

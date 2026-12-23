@@ -9,8 +9,10 @@ Keras callback that handles:
   for perfect resume support.
 """
 
+import csv
 import json
 import os
+import shutil
 import numpy as np
 import tensorflow as tf
 from utils.train_qat_helper import create_qat_representative_dataset
@@ -100,7 +102,11 @@ def save_training_state(filepath, controller_callbacks, model):
     # 1. Optimizer weights
     if model is not None and model.optimizer is not None:
         try:
-            opt_weights = np.array([v.numpy() for v in model.optimizer.variables], dtype=object)
+            variables = model.optimizer.variables
+            # Filled one by one: np.array() fails on arrays that share a first dimension
+            opt_weights = np.empty(len(variables), dtype=object)
+            for i, v in enumerate(variables):
+                opt_weights[i] = v.numpy()
             opt_path = filepath.replace('.json', '_optimizer.npy')
             np.save(opt_path, opt_weights, allow_pickle=True)
             state['optimizer_weights_file'] = os.path.basename(opt_path)
@@ -123,6 +129,57 @@ def save_training_state(filepath, controller_callbacks, model):
 
     with open(filepath, 'w') as f:
         json.dump(state, f, indent=2)
+
+
+def add_missing_log_columns(log_path, columns):
+    """Give an older training_log.csv the given columns ("NA"), in the order CSVLogger writes.
+
+    CSVLogger appends rows without looking at the header, so rows with more columns
+    would not line up with it.
+    """
+    if not os.path.exists(log_path):
+        return
+    with open(log_path, newline="") as f:
+        reader = csv.DictReader(f)
+        rows, header = list(reader), list(reader.fieldnames or [])
+    if not header or set(columns) <= set(header):
+        return
+    fields = ["epoch"] + sorted((set(header) | set(columns)) - {"epoch"})
+    with open(log_path, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fields, restval="NA")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def restore_previous_run(resume_dir, training_dir, controller_callbacks, model, initial_epoch=0):
+    """
+    Carry a previous run over into the new output folder.
+
+    Copies its training_log.csv (so the CSV logger appends to the history),
+    restores optimizer and controller states from its training_state.json and
+    returns the epoch to continue from. A non-zero ``initial_epoch`` wins over
+    the one read from the log.
+    """
+    old_log = os.path.join(resume_dir, "training_log.csv")
+    if os.path.exists(old_log):
+        new_log = os.path.join(training_dir, "training_log.csv")
+        if os.path.abspath(old_log) != os.path.abspath(new_log):
+            shutil.copyfile(old_log, new_log)
+        if not initial_epoch:
+            with open(old_log, newline="") as f:
+                epochs = [int(row["epoch"]) for row in csv.DictReader(f) if row.get("epoch")]
+            if epochs:
+                initial_epoch = max(epochs) + 1
+                print(f"   ✅ Continuing from epoch {initial_epoch} (read from {old_log})")
+    else:
+        print(f"   ⚠️  No training_log.csv in {resume_dir}")
+
+    state_path = os.path.join(resume_dir, "training_state.json")
+    if os.path.exists(state_path):
+        load_training_state(state_path, controller_callbacks, model)
+    else:
+        print(f"   ⚠️  No training_state.json in {resume_dir} — optimizer/scheduler start fresh")
+    return initial_epoch
 
 
 def load_training_state(filepath, controller_callbacks, model):
@@ -163,8 +220,9 @@ def load_training_state(filepath, controller_callbacks, model):
             try:
                 saved_weights = np.load(opt_path, allow_pickle=True)
                 # Force init of optimizer variables if lazily not yet created
-                # (TF/Keras delays variable creation until first training step)
-                if not model.optimizer.variables:
+                # (TF/Keras delays variable creation until first training step).
+                # Test `built`: the list already holds iteration and LR before that.
+                if not getattr(model.optimizer, 'built', False):
                     if hasattr(model.optimizer, 'build'):
                         model.optimizer.build(model.trainable_variables)
                     elif hasattr(model.optimizer, '_create_all_weights'):

@@ -544,6 +544,7 @@ def main() -> None:
         # ── Full pipeline ─────────────────────────────────────────────────
         results = run_distillation_pipeline(
             teacher_types=args.teachers,
+            teacher_color=args.teacher_color,
             student_variant=args.student,
             num_classes=num_classes,
             color_mode=color_mode,

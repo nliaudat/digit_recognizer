@@ -48,6 +48,10 @@ AVAILABLE_MODELS = [
     "digit_recognizer_v40", # Soft Binarization Preprocessor (v24 successor, IoT, ~55KB INT8)
     "digit_recognizer_v41", # Multi-Head (Tens+Units) based on v16 backbone — 100-class decomposition
     "digit_recognizer_v42", # Full Soft Conditioning Hierarchical — 100-class decomposition
+    "digit_recognizer_v43", # Position-aware IoT model (global depthwise head), TFLite Micro
+    "digit_recognizer_v44", # Large 100-class model for a computer (PC-only)
+    "digit_recognizer_v45", # v16 backbone + in-model grey and contrast stretch (IoT)
+    "digit_recognizer_v46", # Re-parameterized inverted bottlenecks + v43 head (IoT, ~91KB INT8)
     # "esp_quantization_ready", # ~70kB | Minimal Depthwise CNN for smooth INT8
     # "high_accuracy_validator", # strictly for PC validation (not for ESP32)
     # "super_high_accuracy_validator", # GPU-only deep SE-ResNet validator (2026 SOTA)

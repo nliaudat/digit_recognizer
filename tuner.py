@@ -23,7 +23,8 @@ from config.validation import validate_full_config
 from models import compile_model, create_model
 from utils import get_data_splits, preprocess_for_training
 from utils.losses import (
-    DynamicFocalLoss, DynamicSparseFocalLoss, focal_loss, sparse_focal_loss
+    DynamicFocalLoss, DynamicSparseFocalLoss, focal_loss, sparse_crossentropy,
+    sparse_focal_loss
 )
 
 # Force UTF-8 on Windows
@@ -230,10 +231,7 @@ class SimpleGuaranteedTuner:
                 )
                 print(f"   Using Categorical Crossentropy (LS={label_smoothing})")
             else:
-                loss_fn = tf.keras.losses.SparseCategoricalCrossentropy(
-                    label_smoothing=label_smoothing,
-                    from_logits=params.USE_LOGITS
-                )
+                loss_fn = sparse_crossentropy(label_smoothing, params.USE_LOGITS)
                 print(f"   Using Sparse Categorical Crossentropy (LS={label_smoothing})")
         
         model.compile(

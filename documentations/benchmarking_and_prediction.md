@@ -38,6 +38,20 @@ You can exclude specific models from the benchmark (by default, the large `high_
 python bench_predict.py --exclude_model some_other_model_name
 ```
 
+**Scores for a report or a paper:** by default every image is used, training images included, so the accuracies are too high. Use only the images that `train.py` keeps out of training with:
+```bash
+python bench_predict.py --test_all --classes 10 --color rgb --split test
+```
+Results go to `held_out/` in the input directory, apart from the others, with every class score of each model in `held_out/predictions/`. `Same_Split_As_Training` is `yes` when the model's `run.json` shows that it was trained with this same split. Older models have no `run.json`: they may have seen some of these images.
+
+Accuracy columns in `model_comparison.csv`:
+- `*_Exact`: the predicted class is the true class.
+- `*_Within_Tenth`: at most one tenth off (100 classes). Same as `*_Exact` with 10 classes.
+- `*_Failed_Inferences`: inferences that failed. They count as wrong answers.
+- `*_Accuracy`: follows `--tolerance`. With 100 classes this is not exact accuracy.
+
+The ESP32 simulation adds no noise to the pixels unless you pass `--sensor-noise`, which adds the same noise in every run.
+
 It outputs a highly detailed Summary Table directly in your terminal comparing all architectures.
 
 ### Output Visualizations

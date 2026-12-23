@@ -146,7 +146,7 @@ The TQT pipeline produces 3 TFLite files per model:
 | `*_quantized_integer_quant_uint8.tflite`   | **ESP32 TFLite Micro** — uint8 I/O, TQT-quality weights |
 | `*_quantized_float32.tflite`               | PC benchmarking — float32 I/O |
 
-Root directory stores the two deployment-ready files: `*_integer_quant_uint8.tflite` and `*_float32.tflite`. All other pipeline artifacts go to `full_models/`.
+Root directory stores the two deployment-ready files: `*_integer_quant_uint8.tflite` and `*_float32.tflite`. All other pipeline artifacts go to `full_models/`, in one folder per target (`tflite_micro/`, `esp32/`, `esp32s3/`, `esp32p4/`, `pc/`, `other/`). See [Model files](documentations/model_files.md) for which file to use.
 
 #### uint8 I/O Contract
 

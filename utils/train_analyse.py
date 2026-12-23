@@ -19,6 +19,7 @@ import config as params
 
 
 from models import combine_multiheads
+from utils.quantization_analysis import validate_tflite_structural_quantization
 
 
 def get_analysis_samples(x_data, y_data):
@@ -382,14 +383,21 @@ def measure_tflite_inference_time(tflite_path, x_test):
     input_details = interpreter.get_input_details()
     output_details = interpreter.get_output_details()
     
+    # Match the model input type: a uint8 model cannot take float32 data
+    dtype = input_details[0]['dtype']
+    x_test_analysis = np.asarray(x_test_analysis, dtype=np.float32)
+    if dtype == np.uint8 and x_test_analysis.max() <= 1.0:
+        x_test_analysis = x_test_analysis * 255.0
+    x_test_analysis = x_test_analysis.astype(dtype)
+
     # Warm-up
-    interpreter.set_tensor(input_details[0]['index'], x_test_analysis[:1].astype(np.float32))
+    interpreter.set_tensor(input_details[0]['index'], x_test_analysis[:1])
     interpreter.invoke()
     
     # Actual timing
     start_time = time.perf_counter()
     for i in range(total_samples):
-        interpreter.set_tensor(input_details[0]['index'], x_test_analysis[i:i+1].astype(np.float32))
+        interpreter.set_tensor(input_details[0]['index'], x_test_analysis[i:i+1])
         interpreter.invoke()
     end_time = time.perf_counter()
     
@@ -488,7 +496,17 @@ def analyze_quantization_impact(keras_model, x_test, y_test, tflite_path, debug=
         else:
             print(f"   ❌ POOR - Significant accuracy drop ({accuracy_drop:.4f})")
             
+        structural = validate_tflite_structural_quantization(tflite_path, verbose=debug)
+
         return {
+            # Names read by QuantizationAnalyzer.generate_quantization_report
+            'tflite_file': os.path.basename(tflite_path),
+            'keras_size_kb': keras_size,
+            'tflite_size_kb': tflite_size,
+            'size_reduction_percent': size_reduction,
+            'keras_inference_ms': keras_time * 1000,
+            'tflite_inference_ms': tflite_time * 1000,
+            'structural_quantization': structural,
             'keras_accuracy': keras_accuracy,
             'tflite_accuracy': tflite_accuracy,
             'accuracy_drop': accuracy_drop,

@@ -10,8 +10,11 @@ def extract_label_from_filename(filename):
         # Convert to float and then multiply by 10 to get integer class (0-99)
         rotation_value = float(rotation_part)
         class_label = int(rotation_value * 10)
+    elif len(rotation_part) == 1:
+        # A single digit is a whole digit, not a class index: "4" means 4.0, class 40
+        class_label = int(rotation_part) * 10
     else:
-        # If it's already an integer, use it directly
+        # Two digits are already a 100-class index
         class_label = int(rotation_part)
     
     # Ensure the class label is within the valid range (0-99)

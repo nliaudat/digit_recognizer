@@ -27,25 +27,26 @@ else:
 del _config_mod
 
 # ---------------------------------------------------------------------------
-# Data source weights — effective image counts (audited 2026-05-09)
+# Data source weights — effective image counts, 10 classes (audited 2026-12-23)
 #
 # Dataset                        Raw     Weight   Effective   Category
 # ------------------------------ ------- -------- ----------- --------------------
-# Tenth-of-step-of-a-meter-digit  22 653   x 2.5    56 633     Real / baseline
-# real_integra_bad_predictions     1 867   x 5.0     9 335     Real / corrected
-# real_integra                     1 873   x 3.0     5 619     Real
-# failed_predictions_{N}           4 371   x 5.0    21 855     Real / corrected
-# static_augmentation             70 632   x 1.0    70 632     Synthetic
-# static_augmentation_mixup       11 301   x 0.8     9 041     Synthetic
+# Tenth-of-step-of-a-meter-digit  22 624   x 1.5    33 936     Real / baseline
+# real_integra_bad_predictions     1 867   x 5.0     9 335     Real / own meter, corrected
+# real_integra                     1 873   x 3.0     5 619     Real / own meter
+# failed_predictions_10              977   x 5.0     4 885     Real / corrected
+# static_augmentation             72 182   x 1.0    72 182     Synthetic
+# static_augmentation_mixup       11 291   x 0.8     9 032     Synthetic
 # GWF_watermeter                     832   x 4.0     3 328     Real
+# dryad_wordwheel    (10 only)    19 872   x 0.75   14 904     Real / other meters
+# scut_wmn           (10 only)    16 548   x 0.5     8 274     Real / other meters
+# ufpr_amr           (10 only)     6 131   x 0.5     3 065     Real / other meters
 # ------------------------------ ------- -------- ----------- --------------------
-# TOTAL                                           176 443
+# TOTAL (10 classes)                               164 560     about half synthetic
 #
-# Target balance:
-#   Real baseline  (Tenth + real_integra)    → ~62k  (35 %)
-#   Real corrected (bad_pred + failed)       → ~31k  (18 %)
-#   Synthetic                                → ~80k  (45 %)
-#   GWF                                      → ~ 3k  ( 2 %)
+# The three "10 only" folders have whole-digit labels and no labels_100 file.
+# Weights below 1 take a random subset; no new source is repeated.
+# 100-class runs do not use them and keep their previous weights.
 # ---------------------------------------------------------------------------
 DATA_SOURCES = [
     {
@@ -53,7 +54,8 @@ DATA_SOURCES = [
         'type': 'label_file', 
         'labels': f'labels_{NB_CLASSES}_shuffle.txt',
         'path': 'datasets/Tenth-of-step-of-a-meter-digit', 
-        'weight': 2.5,  # 22 653 raw → ~56 633 effective (Real baseline)
+        # 100 classes keeps 2.5: it has no new data to replace the repeats
+        'weight': 1.5 if NB_CLASSES == 10 else 2.5,
     },
     {
         'name': 'real_integra_bad_predictions',
@@ -74,14 +76,14 @@ DATA_SOURCES = [
         'type': 'label_file', 
         'labels': f'labels_{NB_CLASSES}_shuffle.txt',  
         'path': f'datasets/failed_predictions_{NB_CLASSES}', 
-        'weight': 5.0,  # 4 371 raw → ~21 855 effective (Corrected hard cases, moderate weight)
+        'weight': 5.0,  # corrected hard cases
     },
     {
         'name': 'static_augmentation',
         'type': 'label_file', 
         'labels': f'labels_{NB_CLASSES}_shuffle.txt',  
         'path': 'datasets/static_augmentation', 
-        'weight': 1.0,  # 70 632 raw → ~70 632 effective (Synthetic — full weight, diverse coverage)
+        'weight': 1.0,  # synthetic: full weight, diverse coverage
         'is_synthetic': True,
     },
     {
@@ -89,7 +91,7 @@ DATA_SOURCES = [
         'type': 'label_file', 
         'labels': f'labels_{NB_CLASSES}_shuffle.txt',  
         'path': 'datasets/static_augmentation_mixup', 
-        'weight': 0.8,  # 11 301 raw → ~9 041 effective (Synthetic mixup)
+        'weight': 0.8,  # synthetic mixup
         'is_synthetic': True,
     },
     {
@@ -100,3 +102,20 @@ DATA_SOURCES = [
         'weight': 4.0,  # 832 raw → ~3 328 effective (Small real-world domain, moderate weight)
     },
 ]
+
+# Public meter sets cut into single wheels: 10 classes only.
+if NB_CLASSES == 10:
+    DATA_SOURCES += [
+        {
+            'name': name,
+            'type': 'label_file',
+            'labels': 'labels_10_shuffle.txt',
+            'path': f'datasets/{name}',
+            'weight': weight,
+        }
+        for name, weight in (
+            ('dryad_wordwheel', 0.75),  # some label noise remains
+            ('scut_wmn', 0.5),          # one utility's meters, many near-identical grey images
+            ('ufpr_amr', 0.5),          # electricity meters; non-commercial research licence
+        )
+    ]

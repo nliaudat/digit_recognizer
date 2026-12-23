@@ -16,6 +16,8 @@ from utils import (
 from utils.custom_logger import log_print
 from utils.model_distiller_utils import create_tflite_interpreter
 from utils.preprocess import preprocess_for_inference, preprocess_for_training
+from utils.tflite_div import keep_div_in_float
+from models._reparam import deploy_model
 from utils.train_qat_helper import _is_qat_model
 
 
@@ -93,13 +95,7 @@ class TFLiteModelManager:
         if self.debug:
             print(f"Checkpoint saved: {ckpt_path}")
 
-        if accuracy > self.best_accuracy:
-            self.best_accuracy = accuracy
-            best_path = os.path.join(self.output_dir, "best_model.keras")
-            model.save(best_path)
-            if self.debug:
-                print(f"New best model saved: {best_path}")
-
+        # best_model.keras belongs to the ModelCheckpoint callback, which sees every epoch
         return ckpt_path
 
     # -----------------------------------------------------------------
@@ -256,6 +252,8 @@ class TFLiteModelManager:
             # Convert with output suppression
             with suppress_all_output(self.debug):
                 tflite_model = converter.convert()
+                tflite_model = keep_div_in_float(
+                    converter, converter.representative_dataset, tflite_model)
             
             # Validate no delegates baked in
             self._validate_no_delegates(tflite_model, filename)
@@ -334,7 +332,7 @@ class TFLiteModelManager:
                         (x_train_raw, _), _, _ = get_data_splits()
                     
                     calibration_data = x_train_raw[:params.QUANTIZE_NUM_SAMPLES]
-                    calibration_processed = preprocess_for_inference(calibration_data)
+                    calibration_processed = preprocess_for_training(calibration_data)
                     
                     # Ensure proper format for quantization
                     if calibration_processed.dtype != np.float32:
@@ -360,6 +358,8 @@ class TFLiteModelManager:
             # Convert with output suppression
             with suppress_all_output(self.debug):
                 tflite_model = converter.convert()
+                tflite_model = keep_div_in_float(
+                    converter, converter.representative_dataset, tflite_model)
             
             # Validate no delegates baked in
             self._validate_no_delegates(tflite_model, filename)
@@ -548,6 +548,7 @@ class TFLiteModelManager:
             if not self.validate_model_before_conversion(model):
                 print("🚨 Model validation failed - cannot convert")
                 return None, 0
+            model = deploy_model(model)
             
             # Step 2: For QAT models, test multiple strategies (unless skipped)
             if quantize and _is_qat_model(model) and not skip_strategy_test:
@@ -900,7 +901,7 @@ class TFLiteModelManager:
                         calibration_data = x_train_raw[:num_samples]
                         
                         # Preprocess properly
-                        calibration_processed = preprocess_for_inference(calibration_data)
+                        calibration_processed = preprocess_for_training(calibration_data)
                         
                         # Ensure proper format
                         if calibration_processed.dtype != np.float32:
@@ -953,6 +954,8 @@ class TFLiteModelManager:
         if not self.verify_model_for_conversion(model):
             print("Skipping TFLite conversion – model failed verification")
             return None
+
+        self.best_accuracy = accuracy
 
         if self.debug:
             print(f"New best accuracy: {accuracy:.4f} – converting to TFLite…")

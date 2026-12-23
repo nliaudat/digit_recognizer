@@ -176,9 +176,11 @@ class Distiller(tf.keras.Model):
         # Freeze teacher
         self.teacher.trainable = False
         
-        # For temperature scheduling
-        self.current_epoch = 0
+        # Variables, so that the compiled training step follows a schedule
+        self._temperature_var = tf.Variable(float(temperature), trainable=False, dtype=tf.float32)
+        self._alpha_var = tf.Variable(float(alpha), trainable=False, dtype=tf.float32)
         self.temperature_schedule: Optional[Callable] = None
+        self.current_epoch = 0
         
         # For attention transfer
         self.teacher_attention_maps = None
@@ -231,10 +233,9 @@ class Distiller(tf.keras.Model):
             distillation_loss_fn: Loss for distillation (default: KLDivergence).
             temperature_schedule: Callable(epoch) → float, for dynamic temperature.
         """
-        # Ensure loss_tracker is initialized so Keras properly tracks val_loss
-        self.loss_tracker = tf.keras.metrics.Mean(name="loss")
-        self.loss_metric = self.loss_tracker
-        
+        self.student_loss_tracker = tf.keras.metrics.Mean(name="student_loss")
+        self.distill_loss_tracker = tf.keras.metrics.Mean(name="distill_loss")
+
         super().compile(
             optimizer=optimizer,
             metrics=metrics or [],
@@ -250,99 +251,70 @@ class Distiller(tf.keras.Model):
             name="distill_loss"
         )
         self.temperature_schedule = temperature_schedule
+        self.current_epoch = self.current_epoch   # apply the schedule
 
         logger.info(f"Distiller compiled with optimizer={optimizer}")
     
+    @property
+    def current_epoch(self) -> int:
+        return self._epoch
+
+    @current_epoch.setter
+    def current_epoch(self, epoch: int):
+        """Set by DistillationProgressCallback at the start of each epoch."""
+        self._epoch = epoch
+        self._apply_schedule()
+
+    def _apply_schedule(self):
+        """Copy this epoch's temperature and alpha into the variables the steps read."""
+        if self.temperature_schedule:
+            self.temperature = float(self.temperature_schedule(self._epoch))
+        self._temperature_var.assign(float(self.temperature))
+        self._alpha_var.assign(float(self.alpha))
+
+    def _teacher_targets(self, x: tf.Tensor) -> tf.Tensor:
+        """Teacher probabilities for a batch of student inputs, before any temperature."""
+        return _extract_teacher_probs(self.teacher, self.teacher(x, training=False))
+
+    def _distillation_loss(self, x: tf.Tensor, student_out: tf.Tensor) -> tf.Tensor:
+        return self._compute_distillation_loss(
+            self._teacher_targets(x), student_out, self._temperature_var)
+
+    def _batch_losses(self, x, y, student_out):
+        """(combined, hard-label, distillation) loss of a batch."""
+        student_loss = self.student_loss_fn(y, student_out)
+        distill_loss = self._distillation_loss(x, student_out)
+        loss = self._alpha_var * student_loss + (1 - self._alpha_var) * distill_loss
+        return loss, student_loss, distill_loss
+
+    def _track(self, x, y, student_out, losses) -> Dict[str, tf.Tensor]:
+        """Update every metric; Keras then reports averages over the whole epoch.
+
+        Only metrics may be returned: with any other key, Keras reports the values
+        of the last batch instead.
+        """
+        loss, student_loss, distill_loss = losses
+        self._loss_tracker.update_state(loss)
+        self.student_loss_tracker.update_state(student_loss)
+        self.distill_loss_tracker.update_state(distill_loss)
+        return self.compute_metrics(x, y, student_out)
+
     def train_step(self, data: Tuple[tf.Tensor, tf.Tensor]) -> Dict[str, tf.Tensor]:
         """Single training step."""
         x, y = data
-        
-        # Get teacher predictions (frozen) — may be logits, softmax, or multi-output
-        teacher_raw = self.teacher(x, training=False)
-        # CRITICAL FIX: normalise to softmax probabilities
-        teacher_probs = _extract_teacher_probs(self.teacher, teacher_raw)
-
-        # Temperature scheduling
-        temp = self.temperature
-        if self.temperature_schedule:
-            temp = self.temperature_schedule(self.current_epoch)
-
         with tf.GradientTape() as tape:
-            student_probs = self.student(x, training=True)
-
-            # Hard-label loss (against ground-truth integer labels)
-            student_loss = self.student_loss_fn(y, student_probs)
-
-            # Distillation loss (teacher → student knowledge transfer)
-            distill_loss = self._compute_distillation_loss(
-                teacher_probs, student_probs, temp
-            )
-
-            # Combined loss
-            loss = self.alpha * student_loss + (1 - self.alpha) * distill_loss
-
-            # Optional attention transfer loss
-            if self.use_attention_transfer:
-                att_loss = self._compute_attention_loss(x)
-                loss += 0.1 * att_loss
-
-        # 8. Apply gradients
+            student_out = self.student(x, training=True)
+            losses = self._batch_losses(x, y, student_out)
         trainable_vars = self.student.trainable_variables
-        grads = tape.gradient(loss, trainable_vars)
+        grads = tape.gradient(losses[0], trainable_vars)
         self.optimizer.apply_gradients(zip(grads, trainable_vars))
+        return self._track(x, y, student_out, losses)
 
-        # 9. Update metrics
-        self.compiled_metrics.update_state(y, student_probs)
-        self.loss_tracker.update_state(loss)
-        
-        # Return results including our custom losses
-        results = {m.name: m.result() for m in self.metrics}
-        results.update({
-            "loss": self.loss_tracker.result(),
-            "student_loss": student_loss,
-            "distill_loss": distill_loss,
-        })
-        return results
-    
     def test_step(self, data: Tuple[tf.Tensor, tf.Tensor]) -> Dict[str, tf.Tensor]:
         """Single test/validation step."""
         x, y = data
-        
-        # Get teacher predictions for distillation loss calculation in validation
-        teacher_raw = self.teacher(x, training=False)
-        teacher_probs = _extract_teacher_probs(self.teacher, teacher_raw)
-        student_probs = self.student(x, training=False)
-
-        # Temperature
-        temp = self.temperature
-        if self.temperature_schedule:
-            temp = self.temperature_schedule(self.current_epoch)
-
-        # Losses
-        student_loss = self.student_loss_fn(y, student_probs)
-        distill_loss = self._compute_distillation_loss(teacher_probs, student_probs, temp)
-        
-        # Combined loss (matches train_step logic for consistency)
-        loss = self.alpha * student_loss + (1 - self.alpha) * distill_loss
-
-        # Track combined loss for logging.
-        self.loss_tracker.update_state(loss)
-        
-        # Compute accuracy manually as a scalar for reliable logging.
-        # Keras 3 auto-prefixes every key in test_step with "val_".
-        # We return ONLY bare names — Keras produces the val_ variants.
-        # Cast to common type: y is int32, argmax returns int64 by default.
-        acc = tf.reduce_mean(
-            tf.cast(tf.equal(tf.argmax(student_probs, axis=-1, output_type=tf.int32), y), tf.float32)
-        )
-        results = {
-            "loss": self.loss_tracker.result(),
-            "accuracy": acc,
-            "student_loss": student_loss,
-            "distill_loss": distill_loss,
-        }
-        
-        return results
+        student_out = self.student(x, training=False)
+        return self._track(x, y, student_out, self._batch_losses(x, y, student_out))
 
     def call(self, inputs: tf.Tensor, training: bool = False) -> tf.Tensor:
         """Forward pass through student (returns softmax probabilities)."""
@@ -351,90 +323,41 @@ class Distiller(tf.keras.Model):
     def _compute_distillation_loss(
         self,
         teacher_probs: tf.Tensor,
-        student_probs: tf.Tensor,
-        temperature: float,
+        student_out: tf.Tensor,
+        temperature,
     ) -> tf.Tensor:
         """
-        Compute distillation loss when models output softmax probabilities.
+        Distillation loss between teacher probabilities and the student output.
 
-        Temperature scaling without raw logits:
-            prob_T = softmax( log(prob) / T )
-        This is mathematically equivalent to softmax(logits / T) and reduces
-        to the original distribution when T=1.
-
-        A small EPS is added before log() to avoid log(0).
+        Both are softened with softmax(log(prob) / T), which equals softmax(logits / T).
+        The soft loss is multiplied by T², because its gradients shrink by 1/T²
+        (Hinton et al., 2015); without it alpha would mean something else at each T.
 
         Args:
-            teacher_probs: Softmax output of teacher (batch, classes).
-            student_probs: Softmax output of student (batch, classes).
+            teacher_probs: Teacher probabilities (batch, classes), not softened.
+            student_out:   Student output (batch, classes), logits or probabilities.
             temperature:   Softening temperature (>1 = softer, =1 = unchanged).
-
-        Returns:
-            Scalar distillation loss.
         """
-        EPS = 1e-7
+        if self.mode in ("soft", "hybrid"):
+            soft_loss = self._soft_loss(self._soften(teacher_probs, temperature), student_out, temperature)
+            if self.mode == "soft":
+                return soft_loss
 
-        if self.mode == "soft":
-            # 1. Handle Teacher
-            if self.teacher_is_logit:
-                t_logits = teacher_probs
-            else:
-                # Recover pseudo-logits from probabilities
-                t_logits = tf.math.log(tf.clip_by_value(teacher_probs, EPS, 1.0))
-            
-            # 2. Handle Student
-            if self.student_is_logit:
-                s_logits = student_probs
-            else:
-                # Recover pseudo-logits from probabilities
-                s_logits = tf.math.log(tf.clip_by_value(student_probs, EPS, 1.0))
+        # Pseudo-labels: argmax of teacher probabilities
+        hard_loss = self.student_loss_fn(tf.argmax(teacher_probs, axis=1), student_out)
+        return hard_loss if self.mode == "hard" else 0.7 * soft_loss + 0.3 * hard_loss
 
-            teacher_T = tf.nn.softmax(t_logits / temperature)
-            student_T = tf.nn.softmax(s_logits / temperature)
-            
-            return self.distillation_loss_fn(teacher_T, student_T)
+    @staticmethod
+    def _soften(probs, temperature):
+        return tf.nn.softmax(tf.math.log(tf.clip_by_value(probs, 1e-7, 1.0)) / temperature)
 
-        elif self.mode == "hard":
-            # Pseudo-labels: argmax of teacher probabilities
-            teacher_preds = tf.argmax(teacher_probs, axis=1)
-            return self.student_loss_fn(teacher_preds, student_probs)
+    def _soft_loss(self, softened_teacher, student_out, temperature):
+        """KL divergence to teacher targets that are already softened with `temperature`."""
+        if self.student_is_logit:
+            student_out = tf.nn.softmax(student_out)
+        return self.distillation_loss_fn(
+            softened_teacher, self._soften(student_out, temperature)) * temperature ** 2
 
-        else:  # hybrid
-            if self.teacher_is_logit:
-                t_logits = teacher_probs
-            else:
-                t_logits = tf.math.log(tf.clip_by_value(teacher_probs, EPS, 1.0))
-            
-            if self.student_is_logit:
-                s_logits = student_probs
-            else:
-                s_logits = tf.math.log(tf.clip_by_value(student_probs, EPS, 1.0))
-
-            teacher_T = tf.nn.softmax(t_logits / temperature)
-            student_T = tf.nn.softmax(s_logits / temperature)
-            
-            soft_loss = self.distillation_loss_fn(teacher_T, student_T)
-
-            teacher_preds = tf.argmax(teacher_probs, axis=1)
-            hard_loss = self.student_loss_fn(teacher_preds, student_probs)
-
-            return 0.7 * soft_loss + 0.3 * hard_loss
-    
-    def _compute_attention_loss(self, x: tf.Tensor) -> tf.Tensor:
-        """
-        Compute attention transfer loss between teacher and student.
-        (Experimental feature)
-        
-        Args:
-            x: Input tensor
-        
-        Returns:
-            Attention loss tensor
-        """
-        # Simplified implementation - would need to extract intermediate activations
-        # For now, returns zero loss
-        return tf.constant(0.0, dtype=tf.float32)
-    
     def _is_logit_output(self, model: tf.keras.Model) -> bool:
         """Heuristic check if a model outputs raw logits or softmax probabilities."""
         try:
@@ -516,13 +439,13 @@ class AdaptiveEnsembleDistiller(Distiller):
         alpha: float = dist_cfg.DISTILLATION_ALPHA,
         **kwargs
     ):
-        # Set temperature=1.0 because the AdaptiveEnsembleTeacher already
-        # applies its own per-teacher temperature internally.  The distiller's
-        # KL loss does NOT need another T layer.
+        # The teacher softens its own outputs (one temperature per teacher). The student
+        # is softened with their base temperature: compared at 1.0, it would learn to
+        # be as unsure as the softened targets.
         super().__init__(
             student=student,
             teacher=adaptive_teacher,
-            temperature=1.0,
+            temperature=float(adaptive_teacher.base_temperature),
             alpha=alpha,
             mode=mode,
             **kwargs
@@ -532,16 +455,8 @@ class AdaptiveEnsembleDistiller(Distiller):
         self._progress_var = tf.Variable(0.0, trainable=False, dtype=tf.float32)
         self.total_epochs = 1  # updated by caller or schedule callback
 
-    @property
-    def current_epoch(self) -> int:
-        return self._epoch
-
-    @current_epoch.setter
-    def current_epoch(self, epoch: int):
-        self._epoch = epoch
-        self._update_progress()
-
-    def _update_progress(self):
+    def _apply_schedule(self):
+        super()._apply_schedule()
         # The base __init__ sets current_epoch before the variable exists
         var = getattr(self, "_progress_var", None)
         if var is not None:
@@ -550,79 +465,25 @@ class AdaptiveEnsembleDistiller(Distiller):
     def set_total_epochs(self, epochs: int):
         """Set total epochs for self-teacher weight ramp calculation."""
         self.total_epochs = max(1, epochs)
-        self._update_progress()
+        self._apply_schedule()
 
     def _get_progress(self) -> tf.Tensor:
         """Training progress [0, 1] for the self-teacher weight ramp."""
         return tf.convert_to_tensor(self._progress_var)
 
-    def train_step(self, data: Tuple[tf.Tensor, tf.Tensor]) -> Dict[str, tf.Tensor]:
-        """Single training step with adaptive ensemble teacher."""
-        x, y = data
-        progress = self._get_progress()
+    def _teacher_targets(self, x: tf.Tensor) -> tf.Tensor:
+        """Teacher probabilities, already softened with the per-teacher temperatures."""
+        # `progress` ramps the weight of the self-teacher
+        return self.adaptive_teacher(x, training=False, progress=self._get_progress())
 
-        # ── Teacher forward pass with progress param ──────────────────────
-        # The AdaptiveEnsembleTeacher uses `progress` to ramp self-distillation weight.
-        teacher_probs = self.adaptive_teacher(x, training=False, progress=progress)
-
-        with tf.GradientTape() as tape:
-            student_probs = self.student(x, training=True)
-
-            # Hard-label loss
-            student_loss = self.student_loss_fn(y, student_probs)
-
-            # Distillation loss (teacher → student)
-            distill_loss = self._compute_distillation_loss(
-                teacher_probs, student_probs, temperature=1.0
-            )
-
-            # Combined loss
-            loss = self.alpha * student_loss + (1 - self.alpha) * distill_loss
-
-        # Apply gradients
-        trainable_vars = self.student.trainable_variables
-        grads = tape.gradient(loss, trainable_vars)
-        self.optimizer.apply_gradients(zip(grads, trainable_vars))
-
-        # Update metrics
-        self.compiled_metrics.update_state(y, student_probs)
-        self.loss_tracker.update_state(loss)
-
-        results = {m.name: m.result() for m in self.metrics}
-        results.update({
-            "loss": self.loss_tracker.result(),
-            "student_loss": student_loss,
-            "distill_loss": distill_loss,
-            "self_weight": self.adaptive_teacher._get_self_weight(progress),
-        })
-        return results
-
-    def test_step(self, data: Tuple[tf.Tensor, tf.Tensor]) -> Dict[str, tf.Tensor]:
-        """Single test step."""
-        x, y = data
-        progress = self._get_progress()
-
-        teacher_probs = self.adaptive_teacher(x, training=False, progress=progress)
-        student_probs = self.student(x, training=False)
-
-        student_loss = self.student_loss_fn(y, student_probs)
-        distill_loss = self._compute_distillation_loss(
-            teacher_probs, student_probs, temperature=1.0
-        )
-        loss = self.alpha * student_loss + (1 - self.alpha) * distill_loss
-
-        self.loss_tracker.update_state(loss)
-
-        acc = tf.reduce_mean(
-            tf.cast(tf.equal(tf.argmax(student_probs, axis=-1, output_type=tf.int32), y), tf.float32)
-        )
-        results = {
-            "loss": self.loss_tracker.result(),
-            "accuracy": acc,
-            "student_loss": student_loss,
-            "distill_loss": distill_loss,
-        }
-        return results
+    def _distillation_loss(self, x: tf.Tensor, student_out: tf.Tensor) -> tf.Tensor:
+        targets = self._teacher_targets(x)
+        if self.mode != "hard":
+            soft_loss = self._soft_loss(targets, student_out, self._temperature_var)
+            if self.mode == "soft":
+                return soft_loss
+        hard_loss = self.student_loss_fn(tf.argmax(targets, axis=1), student_out)
+        return hard_loss if self.mode == "hard" else 0.7 * soft_loss + 0.3 * hard_loss
 
     def call(self, inputs: tf.Tensor, training: bool = False) -> tf.Tensor:
         return self.student(inputs, training=training)
@@ -695,13 +556,12 @@ class ProgressiveDistiller(Distiller):
         self.initial_alpha = initial_alpha
         self.final_alpha = final_alpha
         self.total_epochs = total_epochs
-        
-        # Estimate total steps if we want to switch to a step-based schedule later
-        self.total_steps = 0
     
-    def _update_schedule(self):
+    def _apply_schedule(self):
         """Update temperature and alpha based on progress."""
-        progress = min(1.0, self.current_epoch / max(1, self.total_epochs))
+        if not hasattr(self, "total_epochs"):    # called by the base __init__
+            return super()._apply_schedule()
+        progress = min(1.0, self._epoch / max(1, self.total_epochs - 1))
         
         # Linearly decrease temperature
         self.temperature = (
@@ -714,12 +574,8 @@ class ProgressiveDistiller(Distiller):
             self.initial_alpha * (1 - progress) + 
             self.final_alpha * progress
         )
-    
-    def train_step(self, data: Tuple[tf.Tensor, tf.Tensor]) -> Dict[str, tf.Tensor]:
-        """Single training step with progressive scheduling."""
-        self._update_schedule()
-        return super().train_step(data)
-    
+        super()._apply_schedule()
+
     def get_config(self) -> Dict[str, Any]:
         """Get configuration for serialization."""
         config = super().get_config()
@@ -780,62 +636,12 @@ class EnsembleDistiller(Distiller):
         for teacher in self.teachers:
             teacher.trainable = False
     
-    def train_step(self, data: Tuple[tf.Tensor, tf.Tensor]) -> Dict[str, tf.Tensor]:
-        """Single training step with ensemble of teachers."""
-        x, y = data
-        
-        # Get predictions from all teachers
-        teacher_logits_list = []
-        for teacher in self.teachers:
-            logits = teacher(x, training=False)
-            teacher_logits_list.append(logits)
-        
-        # Weighted average of teacher predictions
-        weighted_logits = tf.zeros_like(teacher_logits_list[0])
-        for logits, weight in zip(teacher_logits_list, self.teacher_weights):
-            weighted_logits += weight * logits
-        
-        # Temperature scheduling
-        temp = self.temperature
-        if self.temperature_schedule:
-            temp = self.temperature_schedule(self.current_epoch)
-        
-        with tf.GradientTape() as tape:
-            student_probs = self.student(x, training=True)
-            
-            # Hard label loss
-            student_loss = self.student_loss_fn(y, student_probs)
-            
-            # Distillation loss
-            EPS = 1e-7
-            # Recover pseudo-logits via log, apply temperature, re-normalise
-            teacher_T = tf.nn.softmax(
-                tf.math.log(tf.clip_by_value(weighted_logits, EPS, 1.0)) / temp
-            )
-            student_T = tf.nn.softmax(
-                tf.math.log(tf.clip_by_value(student_probs, EPS, 1.0)) / temp
-            )
-            distill_loss = self.distillation_loss_fn(teacher_T, student_T)
-            
-            # Combined loss
-            loss = self.alpha * student_loss + (1 - self.alpha) * distill_loss
-        
-        # Apply gradients
-        trainable_vars = self.student.trainable_variables
-        grads = tape.gradient(loss, trainable_vars)
-        self.optimizer.apply_gradients(zip(grads, trainable_vars))
-        
-        # Update metrics
-        self.compiled_metrics.update_state(y, student_probs)
-        
-        # Return results including our custom losses
-        results = {m.name: m.result() for m in self.metrics}
-        results.update({
-            'loss': loss,
-            'student_loss': student_loss,
-            'distill_loss': distill_loss,
-        })
-        return results
+    def _teacher_targets(self, x: tf.Tensor) -> tf.Tensor:
+        """Weighted average of the teachers' probabilities."""
+        return tf.add_n([
+            weight * _extract_teacher_probs(teacher, teacher(x, training=False))
+            for teacher, weight in zip(self.teachers, self.teacher_weights)
+        ])
 
 
 class MixedInputDistiller(Distiller):
@@ -863,92 +669,9 @@ class MixedInputDistiller(Distiller):
         super().__init__(student, teacher, **kwargs)
         self.teacher_input_fn = teacher_input_fn
 
-    def train_step(self, data: Tuple[tf.Tensor, tf.Tensor]) -> Dict[str, tf.Tensor]:
-        """Single training step with input conversion."""
-        x_student, y = data
-
-        # 1. Convert student input to teacher input (e.g., grayscale -> RGB)
-        if self.teacher_input_fn:
-            x_teacher = self.teacher_input_fn(x_student)
-        else:
-            x_teacher = x_student
-
-        # 2. Get teacher predictions (frozen)
-        teacher_probs = self.teacher(x_teacher, training=False)
-
-        # 3. Temperature scheduling
-        temp = self.temperature
-        if self.temperature_schedule:
-            temp = self.temperature_schedule(self.current_epoch)
-
-        with tf.GradientTape() as tape:
-            # 4. Get student predictions
-            student_probs = self.student(x_student, training=True)
-
-            # 5. Hard-label loss
-            student_loss = self.student_loss_fn(y, student_probs)
-
-            # 6. Distillation loss
-            distill_loss = self._compute_distillation_loss(
-                teacher_probs, student_probs, temp
-            )
-
-            # 7. Combined loss
-            loss = self.alpha * student_loss + (1 - self.alpha) * distill_loss
-
-        # 8. Apply gradients
-        trainable_vars = self.student.trainable_variables
-        grads = tape.gradient(loss, trainable_vars)
-        self.optimizer.apply_gradients(zip(grads, trainable_vars))
-
-        # 9. Update metrics
-        self.compiled_metrics.update_state(y, student_probs)
-
-        # Return results including our custom losses
-        results = {m.name: m.result() for m in self.metrics}
-        results.update({
-            "loss": loss,
-            "student_loss": student_loss,
-            "distill_loss": distill_loss,
-        })
-        return results
-
-    def test_step(self, data: Tuple[tf.Tensor, tf.Tensor]) -> Dict[str, tf.Tensor]:
-        """Test step with input conversion and full loss calculation."""
-        x_student, y = data
-        
-        if self.teacher_input_fn:
-            x_teacher = self.teacher_input_fn(x_student)
-        else:
-            x_teacher = x_student
-            
-        teacher_probs = self.teacher(x_teacher, training=False)
-        student_probs = self.student(x_student, training=False)
-
-        temp = self.temperature
-        if self.temperature_schedule:
-            temp = self.temperature_schedule(self.current_epoch)
-
-        student_loss = self.student_loss_fn(y, student_probs)
-        distill_loss = self._compute_distillation_loss(teacher_probs, student_probs, temp)
-        
-        loss = self.alpha * student_loss + (1 - self.alpha) * distill_loss
-
-        self.loss_tracker.update_state(loss)
-        
-        # Same policy as Distiller.test_step(): bare names only; Keras prefixes.
-        # argmax cast to int32 to match y dtype.
-        acc = tf.reduce_mean(
-            tf.cast(tf.equal(tf.argmax(student_probs, axis=-1, output_type=tf.int32), y), tf.float32)
-        )
-        results = {
-            "loss": self.loss_tracker.result(),
-            "accuracy": acc,
-            "student_loss": student_loss,
-            "distill_loss": distill_loss,
-        }
-        
-        return results
+    def _teacher_targets(self, x: tf.Tensor) -> tf.Tensor:
+        """Teacher probabilities, from inputs converted to what the teacher expects."""
+        return super()._teacher_targets(self.teacher_input_fn(x) if self.teacher_input_fn else x)
 
     def get_config(self) -> Dict[str, Any]:
         """Get configuration for serialization."""

@@ -44,6 +44,7 @@ class TFLiteDigitPredictor:
         self.input_details = None
         self.output_details = None
         self.multi_head = None  # None = auto-detect
+        self.last_scores = None  # raw output of the last prediction (dequantized, before any softmax)
         self.load_model()
 
     def load_model(self):
@@ -277,6 +278,7 @@ class TFLiteDigitPredictor:
                 confidence = float(min(np.max(int_vec), np.max(dec_vec)))
                 output_vector = np.zeros(100, dtype=np.float32)
                 output_vector[prediction] = 1.0  # one-hot for the combined class
+                self.last_scores = output_vector
 
                 return prediction, confidence, output_vector
 
@@ -290,6 +292,7 @@ class TFLiteDigitPredictor:
 
             # Autodetect if output is logits or softmax
             output_vector = output_data[0]
+            self.last_scores = np.array(output_vector, dtype=np.float32)
             output_sum = np.sum(output_vector)
             is_softmax = np.isclose(output_sum, 1.0, atol=0.02) and np.all(output_vector >= -0.05) and np.all(output_vector <= 1.05)
 
@@ -307,7 +310,7 @@ class TFLiteDigitPredictor:
         except Exception as e:
             return -1, 0.0, np.zeros(self.output_details[0]['shape'][-1], dtype=np.float32)
 
-    def predict_esp32(self, image, debug=False):
+    def predict_esp32(self, image, debug=False, noise_rng=None):
         """Simulate ESP32 TFLite Micro inference with real uint8/int8 I/O.
 
         Unlike predict(), which feeds preprocessed float32 [0,1] and lets the
@@ -317,8 +320,9 @@ class TFLiteDigitPredictor:
           1. Converts input to the EXACT integer dtype the model expects
              (uint8 or int8) — just like the raw camera bytes + conversion on
              the ESP32.
-          2. Optionally injects ±1 noise to simulate camera sensor noise
-             before the fixed-point conversion.
+          2. With noise_rng (a numpy Generator), adds ±1 noise to the pixels to
+             imitate a camera sensor. Off by default: it is a robustness test,
+             not a measurement on an ESP32.
           3. Feeds the raw integer tensor — no float32 round-trip.
           4. Reads the raw integer output tensor and dequantizes it using
              the model's scale/zero_point.
@@ -354,9 +358,10 @@ class TFLiteDigitPredictor:
                 input_data = (input_data.astype(np.int32) + 128).astype(np.uint8)
             else:
                 input_data = input_data.astype(np.uint8)
-            # Inject sensor noise (±1 on uint8)
-            noise = np.random.randint(-1, 2, size=input_data.shape, dtype=np.int16)
-            input_data = np.clip(input_data.astype(np.int16) + noise, 0, 255).astype(np.uint8)
+            # Sensor noise (±1 on uint8)
+            if noise_rng is not None:
+                noise = noise_rng.integers(-1, 2, size=input_data.shape, dtype=np.int16)
+                input_data = np.clip(input_data.astype(np.int16) + noise, 0, 255).astype(np.uint8)
 
         elif expected_dtype == np.int8:
             # Model expects int8 [-128, 127] (ESP-DL path)
@@ -367,15 +372,21 @@ class TFLiteDigitPredictor:
                 input_uint8 = (input_data.astype(np.int32) + 128).astype(np.uint8)
             else:
                 input_uint8 = input_data.astype(np.uint8)
-            # Inject sensor noise (±1 on uint8)
-            noise = np.random.randint(-1, 2, size=input_uint8.shape, dtype=np.int16)
-            input_uint8 = np.clip(input_uint8.astype(np.int16) + noise, 0, 255).astype(np.uint8)
+            # Sensor noise (±1 on uint8)
+            if noise_rng is not None:
+                noise = noise_rng.integers(-1, 2, size=input_uint8.shape, dtype=np.int16)
+                input_uint8 = np.clip(input_uint8.astype(np.int16) + noise, 0, 255).astype(np.uint8)
             input_data = (input_uint8.astype(np.int32) - 128).astype(np.int8)
 
         else:
-            # Float model — just add small noise
-            noise_std = 1.0 / 255.0
-            input_data = input_data.astype(np.float32) + np.random.normal(0, noise_std, size=input_data.shape)
+            # Float model: scale to [0,1], as predict() does
+            if input_data.dtype == np.int8:
+                input_data = (input_data.astype(np.float32) + 128.0) / 255.0
+            elif input_data.dtype == np.uint8:
+                input_data = input_data.astype(np.float32) / 255.0
+            if noise_rng is not None:
+                input_data = input_data + noise_rng.normal(0, 1.0 / 255.0, size=input_data.shape)
+            input_data = input_data.astype(np.float32)
 
         # Verify shape
         expected_shape = self.input_details[0]['shape']
@@ -427,6 +438,7 @@ class TFLiteDigitPredictor:
                 confidence = float(min(np.max(int_vec), np.max(dec_vec)))
                 output_vector = np.zeros(100, dtype=np.float32)
                 output_vector[prediction] = 1.0
+                self.last_scores = output_vector
                 return prediction, confidence, output_vector
 
             # ── Standard single-head ESP32 path ──
@@ -439,6 +451,7 @@ class TFLiteDigitPredictor:
 
             # Autodetect if output is logits or softmax
             output_vector = output_data[0]
+            self.last_scores = np.array(output_vector, dtype=np.float32)
             output_sum = np.sum(output_vector)
             is_softmax = np.isclose(output_sum, 1.0, atol=0.02) and np.all(output_vector >= -0.05) and np.all(output_vector <= 1.05)
 
@@ -453,6 +466,11 @@ class TFLiteDigitPredictor:
 
         except Exception as e:
             return -1, 0.0, np.zeros(self.output_details[0]['shape'][-1], dtype=np.float32)
+
+    @property
+    def is_quantized(self):
+        """True when the model takes integer pixels."""
+        return self.input_details[0]['dtype'] in (np.uint8, np.int8)
 
     @property
     def num_classes(self):

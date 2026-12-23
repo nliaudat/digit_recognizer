@@ -21,7 +21,8 @@ from typing import List, Optional, Tuple
 # Import directly from submodules to avoid circular imports with config/__init__.py
 from config.data_sources import DATA_SOURCES
 from config.models import MODEL_ARCHITECTURE, AVAILABLE_MODELS, OPTIMIZER_TYPE
-from config.quantization import USE_QAT, USE_TQT_PIPELINE, ESP_DL_QUANTIZE, QUANTIZE_MODEL, QUANTIZATION_MODE
+import config as _live   # flags are read when a check runs: the command line changes them
+from config.quantization import QUANTIZATION_MODE
 from config.training import (
     LR_SCHEDULER_TYPE, WEIGHT_INITIALIZER, LEARNING_RATE,
 )
@@ -130,11 +131,11 @@ def validate_model_architecture() -> List[str]:
 def validate_quantization_flags() -> List[str]:
     """Check quantization flags don't contradict each other."""
     errors = []
-    if USE_QAT and USE_TQT_PIPELINE:
+    if _live.USE_QAT and _live.USE_TQT_PIPELINE:
         errors.append("❌ USE_QAT and USE_TQT_PIPELINE are both True — they are mutually exclusive.")
-    if ESP_DL_QUANTIZE and not QUANTIZE_MODEL:
+    if _live.ESP_DL_QUANTIZE and not _live.QUANTIZE_MODEL:
         errors.append("❌ ESP_DL_QUANTIZE=True requires QUANTIZE_MODEL=True.")
-    if USE_QAT and not QUANTIZE_MODEL:
+    if _live.USE_QAT and not _live.QUANTIZE_MODEL:
         errors.append("❌ USE_QAT=True requires QUANTIZE_MODEL=True.")
     return errors
 
@@ -209,10 +210,10 @@ def validate_quantization_parameters():
     Returns: (is_valid, corrected_params, message)
     """
     original_params = {
-        'QUANTIZE_MODEL': QUANTIZE_MODEL,
-        'USE_QAT': USE_QAT, 
-        'ESP_DL_QUANTIZE': ESP_DL_QUANTIZE,
-        'USE_TQT_PIPELINE': USE_TQT_PIPELINE,
+        'QUANTIZE_MODEL': _live.QUANTIZE_MODEL,
+        'USE_QAT': _live.USE_QAT, 
+        'ESP_DL_QUANTIZE': _live.ESP_DL_QUANTIZE,
+        'USE_TQT_PIPELINE': _live.USE_TQT_PIPELINE,
         'QUANTIZATION_MODE': QUANTIZATION_MODE
     }
     
@@ -220,51 +221,51 @@ def validate_quantization_parameters():
     messages = []
     
     # Rule 1: ESP_DL_QUANTIZE requires QUANTIZE_MODEL
-    if ESP_DL_QUANTIZE and not QUANTIZE_MODEL:
+    if _live.ESP_DL_QUANTIZE and not _live.QUANTIZE_MODEL:
             messages.append("❌ ESP_DL_QUANTIZE=True requires QUANTIZE_MODEL=True")
             corrected_params['QUANTIZE_MODEL'] = True
             messages.append("✅ Auto-corrected: Set QUANTIZE_MODEL=True")
     
     # Rule 2: USE_QAT requires QUANTIZE_MODEL  
-    if USE_QAT and not QUANTIZE_MODEL:
+    if _live.USE_QAT and not _live.QUANTIZE_MODEL:
             messages.append("❌ USE_QAT=True requires QUANTIZE_MODEL=True")
             corrected_params['QUANTIZE_MODEL'] = True
             messages.append("✅ Auto-corrected: Set QUANTIZE_MODEL=True")
     
     # Rule 3: QAT and TQT are mutually exclusive
-    if USE_QAT and USE_TQT_PIPELINE:
+    if _live.USE_QAT and _live.USE_TQT_PIPELINE:
         messages.append("⚠️  Both USE_QAT and USE_TQT_PIPELINE are True. TQT takes precedence.")
         corrected_params['USE_QAT'] = False
         messages.append("✅ Auto-corrected: Set USE_QAT=False")
     
     # Rule 3b: QAT without TQT → ESP_DL_QUANTIZE must be False
-    if USE_QAT and not USE_TQT_PIPELINE and ESP_DL_QUANTIZE:
+    if _live.USE_QAT and not _live.USE_TQT_PIPELINE and _live.ESP_DL_QUANTIZE:
         messages.append("⚠️  QAT enabled without TQT pipeline – resetting ESP_DL_QUANTIZE=False")
         corrected_params['ESP_DL_QUANTIZE'] = False
         messages.append("✅ Auto-corrected: Set ESP_DL_QUANTIZE=False")
     
     # Rule 4: TQT requires ESP_DL_QUANTIZE=True
-    if USE_TQT_PIPELINE and not ESP_DL_QUANTIZE:
+    if _live.USE_TQT_PIPELINE and not _live.ESP_DL_QUANTIZE:
         messages.append("⚠️  TQT pipeline requires ESP_DL_QUANTIZE=True")
         corrected_params['ESP_DL_QUANTIZE'] = True
         messages.append("✅ Auto-corrected: Set ESP_DL_QUANTIZE=True")
     
     # Rule 5: TQT requires QUANTIZE_MODEL=True
-    if USE_TQT_PIPELINE and not QUANTIZE_MODEL:
+    if _live.USE_TQT_PIPELINE and not _live.QUANTIZE_MODEL:
         messages.append("⚠️  TQT pipeline requires QUANTIZE_MODEL=True")
         corrected_params['QUANTIZE_MODEL'] = True
         messages.append("✅ Auto-corrected: Set QUANTIZE_MODEL=True")
     
     # Determine the final mode
-    if USE_TQT_PIPELINE:
+    if _live.USE_TQT_PIPELINE:
         mode = "TQT Pipeline (Trainable Quantization Thresholds)"
-    elif USE_QAT:
-        if ESP_DL_QUANTIZE:
+    elif _live.USE_QAT:
+        if _live.ESP_DL_QUANTIZE:
             mode = "QAT + INT8 quantization for ESP-DL"
         else:
             mode = "QAT + UINT8 quantization"
-    elif QUANTIZE_MODEL:
-        if ESP_DL_QUANTIZE:
+    elif _live.QUANTIZE_MODEL:
+        if _live.ESP_DL_QUANTIZE:
             mode = "Standard training + INT8 post-quantization (ESP-DL)"
         else:
             mode = "Standard training + UINT8 post-quantization"

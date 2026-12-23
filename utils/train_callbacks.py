@@ -5,6 +5,8 @@ Handles: early stopping, model checkpointing, LR scheduling, CSV logging, etc.
 """
 
 import os
+from contextlib import contextmanager, nullcontext
+
 import numpy as np
 import tensorflow as tf
 
@@ -19,6 +21,50 @@ from utils.train_helpers import (
     PerClassAccuracyCallback
 )
 from utils.train_progressbar import TQDMProgressBar
+
+
+class EMAWeights(tf.keras.callbacks.SwapEMAWeights):
+    """Validate, checkpoint and restore the averaged weights instead of the raw ones.
+
+    Must be the first callback, so that all others see the averaged weights in
+    on_epoch_end. Does nothing if the optimizer was built without use_ema.
+    """
+
+    def __init__(self):
+        super().__init__(swap_on_epoch=True)
+        self._swapped_optimizer = None
+
+    def _uses_ema(self):
+        optimizer = self.model.optimizer
+        optimizer = getattr(optimizer, 'inner_optimizer', optimizer)   # LossScaleOptimizer
+        return getattr(optimizer, 'use_ema', False)
+
+    def _swap_variables(self):
+        if self._uses_ema():
+            super()._swap_variables()
+            self._swapped_optimizer = self.model.optimizer
+
+    def _finalize_ema_values(self):
+        if self._uses_ema():
+            super()._finalize_ema_values()
+
+    def on_epoch_begin(self, epoch, logs=None):
+        if self._ema_weights_in_model and self.model.optimizer is not self._swapped_optimizer:
+            self._ema_weights_in_model = False   # optimizer replaced: nothing to swap back
+        super().on_epoch_begin(epoch, logs)
+
+    @contextmanager
+    def raw_weights(self):
+        """Put the raw weights back in the model, and the averages in the optimizer."""
+        swap = self._ema_weights_in_model and self.model.optimizer is self._swapped_optimizer
+        if swap:
+            self._swap_variables()
+        try:
+            yield
+        finally:
+            if swap:
+                self._swap_variables()
+
 
 class StateCheckpointCallback(tf.keras.callbacks.Callback):
     """
@@ -45,7 +91,46 @@ class StateCheckpointCallback(tf.keras.callbacks.Callback):
         # but we still call save_training_state so optimizer weights are saved.
         controllers = [cb for cb in self.callbacks if hasattr(cb, 'get_state')]
         state_path = os.path.join(self.training_dir, "training_state.json")
-        save_training_state(state_path, controllers, self.model)
+        ema = next((cb for cb in self.callbacks if isinstance(cb, EMAWeights)), None)
+        with ema.raw_weights() if ema else nullcontext():
+            save_training_state(state_path, controllers, self.model)
+
+
+class PhaseLogger(tf.keras.callbacks.Callback):
+    """Adds the loss and learning-rate phase that the epoch was trained with to its logs.
+
+    focal_gamma  gamma of the loss (0 = plain cross-entropy)
+    loss_phase   number of FOCAL_GAMMA_VALUES switched on so far
+    lr_phase     index in LR_SCHEDULER_SEQUENCE
+
+    Must run before the controllers, which change these values at the end of an epoch.
+    """
+    COLUMNS = ("focal_gamma", "loss_phase", "lr_phase")
+
+    def __init__(self, callbacks):
+        super().__init__()
+        self.callbacks = callbacks     # the live list: controllers are added to it later
+
+    def on_epoch_end(self, epoch, logs=None):
+        if logs is None:
+            return
+        focal = next((c for c in self.callbacks if hasattr(c, "current_gamma")), None)
+        schedule = next((c for c in self.callbacks if hasattr(c, "current_phase")), None)
+
+        loss = getattr(self.model, "loss", None)
+        if isinstance(loss, dict):
+            loss = next(iter(loss.values()), None)
+        gamma = getattr(loss, "gamma", None)
+        if gamma is None:
+            gamma = focal.current_gamma if focal else 0.0
+        logs["focal_gamma"] = float(gamma)
+
+        reached = 0.0
+        if focal:
+            ramping = getattr(focal, "_ramp_start_epoch", -1) >= 0
+            reached = focal._ramp_target_gamma if ramping else focal.current_gamma
+        logs["loss_phase"] = float(sum(reached >= g - 1e-6 for g in focal.gammas)) if focal else 0.0
+        logs["lr_phase"] = float(schedule.current_phase) if schedule else 0.0
 
 
 def create_callbacks(output_dir, tflite_manager, representative_data, total_epochs, monitor, debug=False, validation_data=None, x_train_raw=None):
@@ -239,6 +324,8 @@ def create_callbacks(output_dir, tflite_manager, representative_data, total_epoc
         if debug:
             print(f"🔄 Using fallback path: {csv_path}")
     
+    callbacks.append(PhaseLogger(callbacks))   # before CSVLogger, which writes what it adds
+
     csv_logger = tf.keras.callbacks.CSVLogger(
         filename=csv_path,
         separator=',',
@@ -369,5 +456,8 @@ def create_callbacks(output_dir, tflite_manager, representative_data, total_epoc
         callbacks.insert(0, _multihead_cb)
         if debug:
             print("🎯 CombinedAccuracyCallback prepended (multi-head val_accuracy)")
+
+    if getattr(params, 'USE_EMA', False):
+        callbacks.insert(0, EMAWeights())
 
     return callbacks

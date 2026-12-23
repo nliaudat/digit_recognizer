@@ -134,6 +134,11 @@ if NB_CLASSES <= 10:
 else:
     LR_SCHEDULER_THRESHOLDS = [0.85, 0.92]
 
+# Also move to the next phase after this many epochs without a better val_accuracy,
+# so that a threshold the data cannot reach does not block the later phases.
+# Keep it below EARLY_STOPPING_PATIENCE. None = thresholds only.
+LR_SCHEDULER_STALL_EPOCHS = 8
+
 LR_SCHEDULER_SEQUENCE = ["reduce_on_plateau", "reduce_on_plateau", "cosine"]
 
 # Per-phase LR reset fractions — gentler reset for later phases near
@@ -217,7 +222,9 @@ VERBOSE = 1
 SAVE_TRAINING_PLOTS = True
 
 # Data shuffling
-SHUFFLE_SEED = 42
+SHUFFLE_SEED = 42      # picks the images and the train/validation/test split: keep it fixed
+TRAINING_SEED = 42     # weights, batch order, augmentation (--seed)
+EXCLUDE_SOURCES = []   # source names kept out of training (--exclude-source)
 
 # NOTE: Advanced training configuration (USE_MIXED_PRECISION, USE_GRADIENT_ACCUMULATION,
 # USE_LEARNING_RATE_FINDER, USE_STOCHASTIC_WEIGHT_AVERAGING, USE_CYCLICAL_LEARNING_RATE,

@@ -1,0 +1,231 @@
+"""Seeds, run.json, saved predictions, and the held-out benchmark, on a small made-up data set."""
+import csv
+import json
+import os
+
+import cv2
+import numpy as np
+import pytest
+import tensorflow as tf
+
+import config as params
+import train
+from benchmark import data as bench_data
+from benchmark import results as bench_results
+from utils import multi_source_loader as loader
+from utils.predictions import FAILED, accuracy_summary, predicted_classes, tflite_scores
+from utils.run_record import RunRecord
+from utils.train_callbacks import PhaseLogger
+from utils.train_checkpoint import add_missing_log_columns
+
+
+def _write_source(root, name, files, weight=1.0, **extra):
+    """files: {file name: (label, image seed)}"""
+    images = root / name / "images"
+    images.mkdir(parents=True)
+    for file, (_, seed) in files.items():
+        pixels = np.random.default_rng(seed).integers(0, 255, (32, 20, 3), dtype=np.uint8)
+        cv2.imwrite(str(images / file), pixels)
+    (root / name / "labels.txt").write_text("".join(f"{f}\t{y}\n" for f, (y, _) in files.items()))
+    return {"name": name, "type": "label_file", "labels": "labels.txt", "path": str(root / name),
+            "weight": weight, **extra}
+
+
+@pytest.fixture
+def small_data(tmp_path, monkeypatch):
+    main = {f"{i % 10}.0_main{i}x.png": (i % 10, i) for i in range(300)}
+    other = {f"{i % 10}.0_other{i}x.png": (i % 10, 1000 + i) for i in range(60)}
+    copies = {f"{i % 10}.0_other{i}x_000_aug_1.png": (i % 10, 2000 + i) for i in range(60)}
+    copies.update({f"{i % 10}.0_main{i}x_000_aug_1.png": (i % 10, 3000 + i) for i in range(60)})
+    copies.update({f"{i % 10}.0_main{i}x_mixup_1.png": (i % 10, 4000 + i) for i in range(20)})
+    sources = [_write_source(tmp_path, "main", main, weight=0.8),
+               _write_source(tmp_path, "other", other, weight=2.0),
+               _write_source(tmp_path, "copies", copies, is_synthetic=True)]
+    monkeypatch.chdir(tmp_path)
+    for name, value in {"DATA_SOURCES": sources, "DATASET_CACHE_DIR": str(tmp_path / "cache"),
+                        "EXCLUDE_SOURCES": [], "NB_CLASSES": 10, "INPUT_CHANNELS": 3,
+                        "TRAINING_PERCENTAGE": 1.0}.items():
+        monkeypatch.setattr(params, name, value)
+    params.update_derived_parameters()
+    monkeypatch.setattr(bench_data, "_held_out", None)
+    loader.clear_cache()
+    yield tmp_path
+    loader.clear_cache()
+    monkeypatch.undo()
+    params.update_derived_parameters()
+
+
+def _fresh_split(seed, cache_dir):
+    params.DATASET_CACHE_DIR = str(cache_dir)
+    loader.clear_cache()
+    np.random.seed(seed)
+    loader.get_data_splits()
+    return {k: [f"{s}/{n}" for n, s in zip(*loader.get_last_split(k)[2:])] for k in ("train", "val", "test")}
+
+
+def test_images_and_split_do_not_follow_the_training_seed(small_data):
+    built = _fresh_split(1, small_data / "a")
+    assert built == _fresh_split(2, small_data / "b")       # another seed, rebuilt from the files
+    assert built == _fresh_split(3, small_data / "a")       # read back from the cache
+    images, labels, names, _ = loader.get_last_split("test")
+    for image, label, name in zip(images, labels, names):   # names stay in line with the images
+        source = "other" if "other" in name else "main"
+        np.testing.assert_array_equal(image, cv2.imread(str(small_data / source / "images" / name)))
+        assert int(name[0]) == label
+
+
+def test_loading_data_leaves_the_global_seed_alone(small_data):
+    _fresh_split(0, small_data / "a")                       # fill the cache
+    draws = []
+    for seed in (1, 2):
+        _fresh_split(seed, small_data / "a")
+        draws.append(np.random.rand())
+    assert draws[0] != draws[1]
+
+
+def test_training_seed_sets_the_weights():
+    def weights(seed):
+        train.set_all_seeds(seed)
+        layer = tf.keras.layers.Dense(4)
+        layer.build((None, 3))
+        return layer.get_weights()[0]
+
+    np.testing.assert_array_equal(weights(1), weights(1))
+    assert not np.array_equal(weights(1), weights(2))
+
+
+def test_excluded_source_leaves_with_its_copies(small_data, monkeypatch):
+    before = _fresh_split(0, small_data / "a")
+    monkeypatch.setattr(params, "EXCLUDE_SOURCES", ["other"])
+    after = _fresh_split(0, small_data / "a")
+    for split in after:
+        assert not [n for n in after[split] if "other" in n or "_mixup_" in n]
+        assert after[split] == [n for n in before[split] if "other" not in n and "_mixup_" not in n]
+    unseen = list(loader.get_last_split("unseen")[2])
+    assert len(unseen) == 60 and all("other" in n and "_aug" not in n for n in unseen)   # each file once
+
+    monkeypatch.setattr(params, "EXCLUDE_SOURCES", ["nonsense"])
+    with pytest.raises(ValueError, match="nonsense"):
+        loader.get_data_splits()
+
+
+def test_accuracy_counts_tenths_as_integers():
+    # exact, one tenth off (3.0 vs 2.9), wrap (9.9 vs 0.0), two tenths off, failed on 9.9
+    summary = accuracy_summary([42, 30, 99, 10, 99], [42, 29, 0, 12, FAILED], 100)
+    assert summary == {"images": 5, "exact": 0.2, "within_tenth": 0.6, "failed": 1}
+    assert accuracy_summary([9, 9], [FAILED, 0], 10)["within_tenth"] == 0.0
+
+
+def test_new_runs_never_share_a_folder(tmp_path):
+    first = train.new_output_dir(str(tmp_path / "run"))
+    second = train.new_output_dir(str(tmp_path / "run"))
+    assert first != second and os.path.isdir(second)
+
+
+def test_run_record_survives_a_crash(tmp_path, monkeypatch):
+    monkeypatch.setattr(params, "TRAINING_SEED", 7)
+    RunRecord(str(tmp_path))                                # nothing else is ever called
+    record = json.loads((tmp_path / "run.json").read_text(encoding="utf-8"))
+    assert record["status"] == "running"
+    assert record["training_seed"] == 7 and record["split_seed"] == params.SHUFFLE_SEED
+    assert record["settings"]["BATCH_SIZE"] == params.BATCH_SIZE
+    assert record["code_sha256"] and record["versions"]["tensorflow"] == tf.__version__
+
+
+def test_log_has_the_phase_each_epoch_was_trained_with(tmp_path):
+    class Focal(tf.keras.callbacks.Callback):
+        gammas, current_gamma = [1.0, 2.0], 0.0
+
+        def on_epoch_end(self, epoch, logs=None):
+            self.current_gamma = 1.0
+
+    class Schedule(tf.keras.callbacks.Callback):
+        current_phase = 0
+
+        def on_epoch_end(self, epoch, logs=None):
+            self.current_phase += 1
+
+    log = tmp_path / "training_log.csv"
+    model = tf.keras.Sequential([tf.keras.Input((2,)), tf.keras.layers.Dense(1)])
+    model.compile(loss="mse")
+    callbacks = []
+    callbacks += [PhaseLogger(callbacks), tf.keras.callbacks.CSVLogger(str(log)), Focal(), Schedule()]
+    model.fit(np.ones((4, 2)), np.ones(4), epochs=2, callbacks=callbacks, verbose=0)
+
+    rows = list(csv.DictReader(log.open()))
+    assert [float(r["focal_gamma"]) for r in rows] == [0.0, 1.0]
+    assert [float(r["loss_phase"]) for r in rows] == [0.0, 1.0]
+    assert [float(r["lr_phase"]) for r in rows] == [0.0, 1.0]
+
+
+def test_older_log_gets_the_new_columns(tmp_path):
+    log = tmp_path / "training_log.csv"
+    log.write_text("epoch,accuracy,loss,val_loss\n0,0.5,1.0,1.1\n")
+    add_missing_log_columns(str(log), PhaseLogger.COLUMNS)
+    with log.open(newline="") as f:
+        header, row = list(csv.reader(f))
+    assert header == ["epoch"] + sorted(["accuracy", "loss", "val_loss", *PhaseLogger.COLUMNS])
+    assert dict(zip(header, row))["val_loss"] == "1.1" and dict(zip(header, row))["lr_phase"] == "NA"
+
+
+@pytest.fixture
+def quick_training(small_data, monkeypatch):
+    for name, value in {"MODEL_ARCHITECTURE": "digit_recognizer_v3", "EPOCHS": 1, "USE_TQT_PIPELINE": False,
+                        "ESP_DL_QUANTIZE": False, "USE_QAT": False, "QUANTIZE_MODEL": True,
+                        "USE_LOGITS": False, "TRAINING_SEED": 5}.items():
+        monkeypatch.setattr(params, name, value)
+    import config.models
+    monkeypatch.setattr(config.models, "MODEL_ARCHITECTURE", "digit_recognizer_v3")
+    monkeypatch.setattr(train, "MLFLOW_AVAILABLE", False)
+    return small_data
+
+
+def _only_run(folder):
+    return next((folder / "exported_models").glob("*/*/run.json")).parent
+
+
+def test_training_then_held_out_benchmark(quick_training, monkeypatch):
+    model, _, out = train.train_model(full_analysis=False)
+    assert model is not None
+    out = _only_run(quick_training)
+    record = json.loads((out / "run.json").read_text(encoding="utf-8"))
+    assert record["status"] == "completed" and record["training_seed"] == 5
+    assert record["epochs_run"] == 1 and record["best_epoch"] == 0
+    assert "focal_gamma" in (out / "training_log.csv").read_text().splitlines()[0]
+
+    with np.load(out / "predictions_test.npz") as f:
+        saved = {k: f[k] for k in f.files}
+    images, labels, names, sources = loader.get_last_split("test")
+    np.testing.assert_array_equal(saved["name"], names)
+    np.testing.assert_array_equal(saved["source"], sources)
+    assert saved["scores_float"].shape == saved["scores_uint8"].shape == (len(images), 10)
+    quantized = accuracy_summary(labels, predicted_classes(saved["scores_uint8"]), 10)
+    assert record["results"]["test"]["tflite"] == quantized
+
+    # The benchmark sees the same images, gives the same scores twice, and knows the split
+    tflite = str(out / record["results"]["tflite_file"])
+    np.testing.assert_array_equal(tflite_scores(tflite, images), saved["scores_uint8"])
+    target = quick_training / "bench.npz"
+    result = bench_results.test_model_on_dataset(tflite, split="test", simulate_esp32=True,
+                                                 predictions_path=str(target))
+    with np.load(target) as f:
+        np.testing.assert_array_equal(f["scores_uint8"], saved["scores_uint8"])
+        assert "scores_float" not in f.files                # no float file was run
+    assert result[1] == len(images)
+    assert result[-1] == {"float32": None, "uint8": quantized, "same_split": True}
+
+    # A failed inference is a wrong answer, also for a true 9 (the dial wraps from -1 to 9)
+    monkeypatch.setattr(bench_results.TFLiteDigitPredictor, "predict", lambda *a, **k: (-1, 0.0, None))
+    failed = bench_results.test_model_on_dataset(tflite, split="test")
+    assert failed[0] == 0.0 and failed[1] == len(images) == len(failed[4])
+    assert failed[-1]["uint8"]["failed"] == len(images)
+
+
+def test_failed_tflite_evaluation_fails_the_run(quick_training, monkeypatch):
+    monkeypatch.setattr(train, "analyze_quantization_impact", lambda *a, **k: None)
+    assert train.train_model(full_analysis=False) == (None, None, None)
+    out = _only_run(quick_training)
+    record = json.loads((out / "run.json").read_text(encoding="utf-8"))
+    assert record["status"] == "failed" and "TFLite" in record["error"]
+    assert "0.0000" not in [l.split()[-1] for l in (out / "training_config.txt").read_text(
+        encoding="utf-8").splitlines() if "TFLite)" in l]

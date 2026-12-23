@@ -26,8 +26,9 @@ from PIL import Image
 from tqdm import tqdm
 
 import config as params
+from utils.predictions import FAILED, accuracy_summary, save_predictions
 from .predictor import TFLiteDigitPredictor, get_model_metadata, get_model_parameters_count
-from .data import load_test_dataset_with_labels
+from .data import load_held_out_test, load_test_dataset_with_labels, trained_on_same_split
 
 logger = logging.getLogger(__name__)
 
@@ -53,11 +54,41 @@ except ImportError:
 
 # ── Model Evaluation ──────────────────────────────────────────────────────
 
+def _run(predict, image, **kwargs):
+    """(class, confidence) of one inference; (FAILED, 0.0) when it fails."""
+    try:
+        prediction, confidence, _ = predict(image, **kwargs)
+    except Exception as e:
+        logger.debug(f"Prediction error: {e}")
+        return FAILED, 0.0
+    return (int(prediction), float(confidence)) if prediction >= 0 else (FAILED, 0.0)
+
+
+def _is_correct(prediction, true_label, num_classes, tolerance):
+    """Rule of the *_Accuracy columns: within `tolerance` on the 0-9.9 dial. Failures are wrong.
+
+    With 100 classes and tolerance 0.1, float rounding accepts only some of the neighbouring
+    tenths. Kept as it is so that new figures compare with older CSV files; the *_Exact and
+    *_Within_Tenth columns do not have this problem.
+    """
+    if prediction < 0:
+        return False
+    scale = num_classes / 10.0
+    diff = abs(float(true_label) / scale - float(prediction) / scale) % 10.0
+    return min(diff, 10.0 - diff) <= tolerance
+
+
+def held_out_dir(input_dir):
+    """Where results on the held-out test set go, apart from those on all images."""
+    return os.path.join(input_dir, "held_out")
+
+
 def test_model_on_dataset(model_path, num_test_images=0, debug=False,
                           use_all_datasets=True, collect_failed=False,
                           model_name=None, tolerance=0.1,
                           simulate_esp32=False, model_path_float32=None,
-                          model_path_uint8=None):
+                          model_path_uint8=None, split='all',
+                          sensor_noise=False, predictions_path=None):
     """Test a model on random images from dataset and return accuracy and performance metrics.
 
     When both model_path_float32 and model_path_uint8 are provided:
@@ -67,10 +98,16 @@ def test_model_on_dataset(model_path, num_test_images=0, debug=False,
 
     Args:
         simulate_esp32: If True, also run ESP32-simulated inference and return its accuracy.
+        split: 'all' (every image, training images included) or 'test' (held-out originals).
+        sensor_noise: add seeded ±1 pixel noise to the ESP32-simulated inference.
+        predictions_path: with split='test', write every class score there (.npz).
+    A failed inference counts as a wrong answer.
     Returns:
         (float32_accuracy, total_tested, avg_inference_time, inferences_per_second,
          failed_predictions, all_predictions_lite, uint8_accuracy, accuracy_real_only,
-         float32_accuracy_raw, uint8_accuracy_raw)
+         float32_accuracy_raw, uint8_accuracy_raw, details)
+        details: {'float32': ..., 'uint8': ..., 'same_split': ...}; see accuracy_summary().
+        A model without a float32 (or uint8) file has None there.
     """
     # Determine which models to use for each inference path
     path_predict = model_path_float32 or model_path      # predict() on float32 if available
@@ -80,7 +117,7 @@ def test_model_on_dataset(model_path, num_test_images=0, debug=False,
         predictor_pc = TFLiteDigitPredictor(path_predict)
     except Exception as e:
         logger.error(f"Skipping model {path_predict}: {e}")
-        return 0.0, 0, 0.0, 0.0, [], [], 0.0, 0.0, 0.0, 0.0
+        return 0.0, 0, 0.0, 0.0, [], [], 0.0, 0.0, 0.0, 0.0, {}
 
     predictor_esp = None
     if simulate_esp32 and path_esp32 != path_predict:
@@ -104,14 +141,17 @@ def test_model_on_dataset(model_path, num_test_images=0, debug=False,
 
     # ESP32 simulation counters (runs on uint8 model)
     esp32_correct = 0
-    esp32_predictions_lite = []
 
     # Load test data
-    test_data = load_test_dataset_with_labels(num_test_images, use_all_datasets)
+    names = sources = digest = None
+    if split == 'test':
+        test_data, names, sources, digest = load_held_out_test(num_test_images)
+    else:
+        test_data = load_test_dataset_with_labels(num_test_images, use_all_datasets)
 
     if not test_data:
         logger.error("No test data available")
-        return 0.0, 0, 0.0, 0.0, [], [], 0.0, 0.0, 0.0, 0.0
+        return 0.0, 0, 0.0, 0.0, [], [], 0.0, 0.0, 0.0, 0.0, {}
 
     # Warm-up runs
     if len(test_data) > 0:
@@ -129,83 +169,82 @@ def test_model_on_dataset(model_path, num_test_images=0, debug=False,
     else:
         test_iterator = tqdm(test_data, desc=f"Testing {os.path.basename(model_path)}", leave=False)
 
-    for item in test_iterator:
-        image, true_label, original_fname, is_augmented = item
-        if image is None:
-            continue
+    noise_rng = np.random.default_rng(0) if sensor_noise else None
+    labels, pc_classes, esp32_classes = [], [], []
+    pc_scores, esp32_scores = [], []
 
-        try:
-            # ── Float32 inference path ──
-            start_time = time.perf_counter()
-            prediction, confidence, _ = predictor_pc.predict(image, debug=debug)
-            end_time = time.perf_counter()
+    def scores_of(predictor, prediction):
+        if prediction < 0:
+            return np.full(predictor.num_classes, np.nan, dtype=np.float32)
+        return predictor.last_scores
 
-            inference_time = (end_time - start_time) * 1000
-            total_inference_time += inference_time
+    for image, true_label, original_fname, is_augmented in test_iterator:
+        # ── Float32 inference path ──
+        start_time = time.perf_counter()
+        prediction, confidence = _run(predictor_pc.predict, image, debug=debug)
+        total_inference_time += (time.perf_counter() - start_time) * 1000
 
-            model_scale = predictor_pc.num_classes / 10.0
-            pred_digit = float(prediction) / model_scale
-            true_digit = float(true_label) / model_scale
+        labels.append(int(true_label))
+        pc_classes.append(prediction)
+        if predictions_path:
+            pc_scores.append(scores_of(predictor_pc, prediction))
 
-            diff = abs(true_digit - pred_digit) % 10.0
-            circular_diff = min(diff, 10.0 - diff)
-
-            if circular_diff <= tolerance:
-                correct_predictions += 1
-                if not is_augmented:
-                    correct_real += 1
-                if debug:
-                    print(f"✓ Float32 Correct: {pred_digit:.1f} (true: {true_digit:.1f}, confidence: {confidence:.3f})")
-            else:
-                if debug:
-                    print(f"✗ Float32 Wrong: {prediction} (true: {true_label}, confidence: {confidence:.3f})")
-                failed_predictions.append({
-                    'image': image,
-                    'true_label': true_label,
-                    'predicted_label': prediction,
-                    'confidence': confidence,
-                    'model': model_name or os.path.basename(model_path),
-                    'image_source': 'dataset',
-                    'original_fname': original_fname,
-                    'num_classes': predictor_pc.num_classes,
-                })
-
+        num_classes = predictor_pc.num_classes
+        correct = _is_correct(prediction, true_label, num_classes, tolerance)
+        if debug:
+            print(f"{'✓' if correct else '✗'} Float32: {prediction} (true: {true_label}, confidence: {confidence:.3f})")
+        if correct:
+            correct_predictions += 1
             if not is_augmented:
-                total_real += 1
-
-            all_predictions_lite.append({
+                correct_real += 1
+        else:
+            failed_predictions.append({
+                'image': image,
                 'true_label': true_label,
                 'predicted_label': prediction,
+                'confidence': confidence,
                 'model': model_name or os.path.basename(model_path),
-                'num_classes': predictor_pc.num_classes,
-                'tolerance': tolerance,
+                'image_source': 'dataset',
+                'original_fname': original_fname,
+                'num_classes': num_classes,
             })
 
-            # ── Uint8 (ESP32) inference path ──
-            if simulate_esp32 and predictor_esp is not None:
-                esp32_prediction, esp32_confidence, _ = predictor_esp.predict_esp32(image, debug=debug)
-                esp32_model_scale = predictor_esp.num_classes / 10.0
-                esp32_pred_digit = float(esp32_prediction) / esp32_model_scale
-                esp32_diff = abs(true_digit - esp32_pred_digit) % 10.0
-                esp32_circular_diff = min(esp32_diff, 10.0 - esp32_diff)
+        if not is_augmented:
+            total_real += 1
 
-                if esp32_circular_diff <= tolerance:
-                    esp32_correct += 1
+        all_predictions_lite.append({
+            'true_label': true_label,
+            'predicted_label': prediction,
+            'model': model_name or os.path.basename(model_path),
+            'num_classes': num_classes,
+            'tolerance': tolerance,
+        })
 
-                esp32_predictions_lite.append({
-                    'true_label': true_label,
-                    'predicted_label': esp32_prediction,
-                    'model': (model_name or os.path.basename(model_path)) + "_esp32",
-                    'num_classes': predictor_esp.num_classes,
-                    'tolerance': tolerance,
-                })
+        # ── Uint8 (ESP32) inference path ──
+        if predictor_esp is not None:
+            esp32_prediction, _ = _run(predictor_esp.predict_esp32, image, debug=debug, noise_rng=noise_rng)
+            esp32_classes.append(esp32_prediction)
+            if predictions_path:
+                esp32_scores.append(scores_of(predictor_esp, esp32_prediction))
+            if _is_correct(esp32_prediction, true_label, predictor_esp.num_classes, tolerance):
+                esp32_correct += 1
 
-            total_tested += 1
+        total_tested += 1
 
-        except Exception as e:
-            if debug:
-                print(f"Prediction error: {e}")
-            continue
+    # Exact figures, each under the kind of file that really ran
+    details = {'float32': None, 'uint8': None,
+               'same_split': trained_on_same_split(model_path, digest) if split == 'test' else None}
+    kept_scores = {}
+    for predictor, classes, scores in ((predictor_pc, pc_classes, pc_scores),
+                                       (predictor_esp, esp32_classes, esp32_scores)):
+        if classes:
+            kind = 'uint8' if predictor.is_quantized else 'float32'
+            if details[kind] is None or predictor is predictor_esp:
+                details[kind] = accuracy_summary(labels, classes, predictor.num_classes)
+                kept_scores[kind] = scores
+    if predictions_path and split == 'test':
+        save_predictions(predictions_path, names, sources, labels,
+                         kept_scores.get('float32'), kept_scores.get('uint8'))
 
     # Calculate metrics
     float32_accuracy = correct_predictions / total_tested if total_tested > 0 else 0.0
@@ -232,7 +271,7 @@ def test_model_on_dataset(model_path, num_test_images=0, debug=False,
 
     return (float32_accuracy, total_tested, avg_inference_time, inferences_per_second,
             failed_predictions, all_predictions_lite, uint8_accuracy, float32_accuracy_real_only,
-            float32_accuracy, uint8_accuracy)
+            float32_accuracy, uint8_accuracy, details)
 
 
 # ── Results Presentation ──────────────────────────────────────────────────
@@ -306,12 +345,16 @@ def generate_confusion_matrix(all_results, output_dir=None):
         os.makedirs(per_class_dir, exist_ok=True)
         per_class_rows = []
         for c in classes:
+            if c < 0:
+                continue
             ci = idx[c]
             total = cm[ci].sum()
             correct = 0
             scale = num_classes / 10.0
             c_digit = float(c) / scale
             for yp_class in classes:
+                if yp_class < 0:        # failed inference: never correct
+                    continue
                 yp_digit = float(yp_class) / scale
                 diff = abs(c_digit - yp_digit) % 10.0
                 circular_diff = min(diff, 10.0 - diff)
@@ -615,7 +658,8 @@ def test_all_models(num_test_images=0, quantized_only=False, debug=False,
                     subfolder=None, input_dir=None, exclude_model=None,
                     override_classes=None, override_color=None,
                     model_list=None, tolerance=0.1, update_csv=False,
-                    iot_compat=True, simulate_esp32=False):
+                    iot_compat=True, simulate_esp32=False, split='all',
+                    sensor_noise=False):
     """Test all valid models with optional subfolder filtering and model exclusion."""
     from .data import get_all_models, configure_parameters_for_model
 
@@ -639,8 +683,12 @@ def test_all_models(num_test_images=0, quantized_only=False, debug=False,
                                        override_classes=override_classes,
                                        override_color=override_color)
 
+    output_dir = held_out_dir(input_dir) if split == 'test' else input_dir
+
     subfolder_info = f" in subfolder '{subfolder}'" if subfolder else ""
-    if use_all_datasets or num_test_images == 0:
+    if split == 'test':
+        print(f"\nTesting {len(models)} models{subfolder_info} on held-out test images only...")
+    elif use_all_datasets or num_test_images == 0:
         print(f"\nTesting {len(models)} models{subfolder_info} on ALL available images from all datasets...")
     else:
         print(f"\nTesting {len(models)} models{subfolder_info} on {num_test_images} images...")
@@ -671,6 +719,12 @@ def test_all_models(num_test_images=0, quantized_only=False, debug=False,
             simulate_esp32=simulate_esp32,
             model_path_float32=model_info.get('path_float32'),
             model_path_uint8=model_info.get('path_uint8'),
+            split=split,
+            sensor_noise=sensor_noise,
+            predictions_path=os.path.join(
+                output_dir, "predictions",
+                f"{model_info['directory']}__{model_info['name']}".replace("\\", "_").replace("/", "_") + ".npz",
+            ) if split == 'test' else None,
         )
 
         if results_data is None or results_data[1] == 0:
@@ -680,7 +734,8 @@ def test_all_models(num_test_images=0, quantized_only=False, debug=False,
 
         (float32_accuracy, tested_count, avg_inference_time, inferences_per_second,
          failed_predictions, all_predictions_lite, uint8_accuracy, float32_accuracy_real_only,
-         _, _) = results_data
+         _, _, details) = results_data
+        float32, uint8 = details['float32'] or {}, details['uint8'] or {}
 
         all_predictions.extend(all_predictions_lite)
         for failure in failed_predictions:
@@ -715,6 +770,14 @@ def test_all_models(num_test_images=0, quantized_only=False, debug=False,
             'Inf/s_Raw': inferences_per_second,
             'Tested': tested_count,
             'Failed_Count': len(failed_predictions),
+            'Split': split,
+            'Same_Split_As_Training': {True: 'yes', False: 'no', None: ''}[details['same_split']],
+            'Float32_Exact': float32.get('exact'),
+            'Float32_Within_Tenth': float32.get('within_tenth'),
+            'Float32_Failed_Inferences': float32.get('failed'),
+            'Uint8_Exact': uint8.get('exact'),
+            'Uint8_Within_Tenth': uint8.get('within_tenth'),
+            'Uint8_Failed_Inferences': uint8.get('failed'),
         })
 
         if debug:
@@ -722,9 +785,9 @@ def test_all_models(num_test_images=0, quantized_only=False, debug=False,
 
     # Handle failed predictions
     if list_failed and all_failed_predictions:
-        generate_failed_predictions_csv(all_failed_predictions, input_dir)
+        generate_failed_predictions_csv(all_failed_predictions, output_dir)
     if save_failed and all_failed_predictions:
-        save_failed_images(all_failed_predictions, input_dir)
+        save_failed_images(all_failed_predictions, output_dir)
 
     # Sort by float32 accuracy descending
     results.sort(key=lambda x: x['Float32_Accuracy_Raw'], reverse=True)
@@ -734,8 +797,10 @@ def test_all_models(num_test_images=0, quantized_only=False, debug=False,
     print(f"SUMMARY RESULTS")
     if subfolder:
         print(f"SUBFOLDER: {subfolder}")
-    if use_all_datasets or num_test_images == 0:
-        print(f"DATASETS: ALL available images")
+    if split == 'test':
+        print(f"DATASETS: held-out test images only")
+    elif use_all_datasets or num_test_images == 0:
+        print(f"DATASETS: ALL available images, training images included (use --split test for a fair score)")
     else:
         print(f"DATASETS: {num_test_images} sampled images")
     print(f"MODELS: {'Quantized only' if quantized_only else 'All models'}")
@@ -768,6 +833,25 @@ def test_all_models(num_test_images=0, quantized_only=False, debug=False,
         table_data.append(row)
     print(tabulate(table_data, headers=headers, tablefmt='simple_grid', stralign='right'))
 
+    def percent(value):
+        return '' if value is None else f"{value * 100:.2f}"
+
+    print("\nExact accuracy and accuracy within one tenth (%). A failed inference is a wrong answer.")
+    print(tabulate(
+        [[r['Directory'], r['Model'], percent(r['Float32_Exact']), percent(r['Float32_Within_Tenth']),
+          percent(r['Uint8_Exact']), percent(r['Uint8_Within_Tenth']),
+          (r['Float32_Failed_Inferences'] or 0) + (r['Uint8_Failed_Inferences'] or 0)] for r in results],
+        headers=['Directory', 'Model', 'Float32 exact', 'Float32 ±0.1', 'Uint8 exact', 'Uint8 ±0.1',
+                 'Failed inferences'],
+        tablefmt='simple_grid', stralign='right'))
+    if split == 'test':
+        unsure = [r['Directory'] for r in results if r['Same_Split_As_Training'] != 'yes']
+        if unsure:
+            print(f"\n⚠️  {len(unsure)} of {len(results)} models have no run.json with this same split. "
+                  "They may have been trained on some of these images:")
+            for name in unsure:
+                print(f"   {name}")
+
     # Best models
     if results and results[0]['Float32_Accuracy_Raw'] > 0:
         best_accuracy = max(results, key=lambda x: x['Float32_Accuracy_Raw'])
@@ -782,14 +866,14 @@ def test_all_models(num_test_images=0, quantized_only=False, debug=False,
     # Generate graphs
     graph_paths = generate_comparison_graphs(results, quantized_only=quantized_only,
                                               use_all_datasets=use_all_datasets,
-                                              output_dir=input_dir,
+                                              output_dir=output_dir,
                                               simulate_esp32=simulate_esp32)
 
     # Save CSV
     csv_path = save_results_to_csv(results, quantized_only=quantized_only,
                                     use_all_images=use_all_datasets,
                                     test_images_count=num_test_images,
-                                    output_dir=input_dir, update_csv=update_csv)
+                                    output_dir=output_dir, update_csv=update_csv)
 
     # Generate markdown report
     if csv_path and graph_paths:
@@ -797,19 +881,25 @@ def test_all_models(num_test_images=0, quantized_only=False, debug=False,
                                                   quantized_only=quantized_only,
                                                   use_all_datasets=use_all_datasets,
                                                   test_images_count=num_test_images,
-                                                  output_dir=input_dir,
+                                                  output_dir=output_dir,
                                                   simulate_esp32=simulate_esp32)
         print(f"📄 Comprehensive markdown report generated: {markdown_path}")
 
     # Confusion matrix
     if all_predictions:
         print(f"\n🔢 Generating confusion matrix from {len(all_predictions)} predictions...")
-        generate_confusion_matrix(all_predictions, output_dir=input_dir)
+        generate_confusion_matrix(all_predictions, output_dir=output_dir)
 
     return results, all_failed_predictions
 
 
 # ── CSV and Reports ───────────────────────────────────────────────────────
+
+# *_Accuracy follows --tolerance; these are exact counts, see accuracy_summary()
+EXACT_COLUMNS = ['Split', 'Same_Split_As_Training',
+                 'Float32_Exact', 'Float32_Within_Tenth', 'Float32_Failed_Inferences',
+                 'Uint8_Exact', 'Uint8_Within_Tenth', 'Uint8_Failed_Inferences']
+
 
 def save_results_to_csv(results, quantized_only=True, use_all_images=True,
                         test_images_count=0, output_dir=None, update_csv=False):
@@ -844,6 +934,7 @@ def save_results_to_csv(results, quantized_only=True, use_all_images=True,
             'Inference_Time_ms': float(result['Inf Time (ms)']),
             'Inferences_per_second': float(result['Inf/s']),
             'Tested_Images': result['Tested'],
+            **{column: result.get(column) for column in EXACT_COLUMNS},
         })
 
     # Update logic - merge with existing CSV
@@ -865,7 +956,7 @@ def save_results_to_csv(results, quantized_only=True, use_all_images=True,
     with open(csv_path, 'w', newline='', encoding='utf-8') as csvfile:
         fieldnames = ['Model', 'Directory', 'Type', 'Parameters', 'Size_KB',
                       'Float32_Accuracy', 'Float32_Accuracy_RealOnly', 'Uint8_Accuracy',
-                      'Inference_Time_ms', 'Inferences_per_second', 'Tested_Images']
+                      'Inference_Time_ms', 'Inferences_per_second', 'Tested_Images', *EXACT_COLUMNS]
         writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
         writer.writeheader()
         for row in csv_data:
@@ -1165,103 +1256,44 @@ def test_single_model(model_path, num_test_images=0, debug=False,
                       use_all_datasets=True, list_failed=False,
                       save_failed=False, output_dir=None,
                       override_classes=None, override_color=None,
-                      tolerance=0.1):
+                      tolerance=0.1, split='all'):
     """Test a single model and optionally collect failed predictions."""
     from .data import configure_parameters_for_model
 
-    predictor = TFLiteDigitPredictor(model_path)
     configure_parameters_for_model(os.path.basename(model_path),
                                    override_classes=override_classes,
                                    override_color=override_color)
-
-    test_data = load_test_dataset_with_labels(num_test_images, use_all_datasets)
-    if not test_data:
-        print("❌ No test data available")
-        return
+    output_dir = output_dir or params.OUTPUT_DIR
+    results_dir = params.OUTPUT_DIR
+    predictions_path = None
+    if split == 'test':
+        output_dir, results_dir = held_out_dir(output_dir), held_out_dir(results_dir)
+        predictions_path = os.path.join(output_dir, "predictions", os.path.basename(model_path) + ".npz")
 
     print(f"Testing model: {os.path.basename(model_path)}")
-    print(f"Test images: {len(test_data)}")
-    print("-" * 50)
-
-    correct_predictions = 0
-    total_tested = 0
-    total_inference_time = 0.0
-    failed_predictions = []
-    all_predictions_lite = []
-
-    # Warm-up
-    if len(test_data) > 0:
-        warmup_image, _, _, _ = test_data[0]
-        if warmup_image is not None:
-            try:
-                predictor.predict(warmup_image, debug=False)
-            except:
-                pass
-
-    for i, (image, true_label, original_fname, _) in enumerate(test_data):
-        if image is None:
-            continue
-        try:
-            start_time = time.perf_counter()
-            prediction, confidence, _ = predictor.predict(image, debug=debug)
-            end_time = time.perf_counter()
-            inference_time = (end_time - start_time) * 1000
-            total_inference_time += inference_time
-
-            dataset_scale = params.NB_CLASSES / 10.0
-            true_digit = float(true_label) / dataset_scale
-            model_scale = predictor.num_classes / 10.0
-            pred_digit = float(prediction) / model_scale
-            diff = abs(true_digit - pred_digit) % 10.0
-            circular_diff = min(diff, 10.0 - diff)
-
-            if circular_diff <= tolerance:
-                correct_predictions += 1
-                if debug:
-                    print(f"✓ {i:4d}: Correct - Pred: {pred_digit:.1f}, True: {true_digit:.1f}, Conf: {confidence:.3f}")
-            else:
-                if debug:
-                    print(f"✗ {i:4d}: Wrong - Pred: {pred_digit:.1f}, True: {true_digit:.1f}, Conf: {confidence:.3f}")
-                failed_predictions.append({
-                    'image': image, 'true_label': round(true_digit, 1),
-                    'predicted_label': round(pred_digit, 1), 'confidence': confidence,
-                    'model': os.path.basename(model_path), 'image_source': 'dataset',
-                    'index': i, 'original_fname': original_fname,
-                })
-
-            all_predictions_lite.append({
-                'true_label': round(true_digit, 1),
-                'predicted_label': round(pred_digit, 1),
-                'model': os.path.basename(model_path),
-                'num_classes': predictor.num_classes,
-                'tolerance': tolerance,
-            })
-            total_tested += 1
-
-        except Exception as e:
-            if debug:
-                print(f"Prediction error on image {i}: {e}")
-            continue
-
-    accuracy = correct_predictions / total_tested if total_tested > 0 else 0.0
-    avg_inference_time = total_inference_time / total_tested if total_tested > 0 else 0.0
-    inferences_per_second = 1000 / avg_inference_time if avg_inference_time > 0 else 0.0
+    (accuracy, total_tested, avg_inference_time, inferences_per_second, failed_predictions,
+     all_predictions_lite, _, _, _, _, details) = test_model_on_dataset(
+        model_path, num_test_images=num_test_images, debug=debug,
+        use_all_datasets=use_all_datasets, tolerance=tolerance,
+        split=split, predictions_path=predictions_path)
+    if total_tested == 0:
+        print("❌ No test data available, or the model could not be loaded")
+        return
 
     print(f"\n{'='*50}")
     print(f"RESULTS for {os.path.basename(model_path)}")
     print(f"{'='*50}")
-    print(f"Accuracy: {accuracy:.4f} ({correct_predictions}/{total_tested})")
-    print(f"Failed predictions: {len(failed_predictions)}")
+    print(f"Images: {total_tested} ({'held-out test images' if split == 'test' else 'training images included'})")
+    print(f"Accuracy (tolerance {tolerance}): {accuracy:.4f}")
+    summary = details['uint8'] or details['float32']
+    print(f"Exact accuracy: {summary['exact']:.4f}")
+    print(f"Within one tenth: {summary['within_tenth']:.4f}")
+    print(f"Failed inferences: {summary['failed']}")
+    if split == 'test' and not details['same_split']:
+        print("⚠️  No run.json with this same split: the model may have been trained on some of these images")
+    print(f"Wrong predictions: {len(failed_predictions)}")
     print(f"Average inference time: {avg_inference_time:.2f} ms")
     print(f"Inferences per second: {inferences_per_second:.0f}")
-
-    expected_failed = total_tested - correct_predictions
-    if len(failed_predictions) != expected_failed:
-        print(f"❌ CRITICAL ERROR: Failed count mismatch!")
-        print(f"   Expected failed: {expected_failed}, Actual: {len(failed_predictions)}")
-        if list_failed or save_failed:
-            list_failed = False
-            save_failed = False
 
     if list_failed and failed_predictions:
         generate_failed_predictions_csv(failed_predictions, output_dir)
@@ -1269,6 +1301,6 @@ def test_single_model(model_path, num_test_images=0, debug=False,
         save_failed_images(failed_predictions, output_dir)
 
     if all_predictions_lite:
-        generate_confusion_matrix(all_predictions_lite, output_dir=params.OUTPUT_DIR)
+        generate_confusion_matrix(all_predictions_lite, output_dir=results_dir)
 
     return accuracy, total_tested, avg_inference_time, inferences_per_second, failed_predictions, all_predictions_lite

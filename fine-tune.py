@@ -19,11 +19,12 @@ import config as params
 from config.validation import validate_full_config
 from models import create_model
 from train import (
-    create_callbacks, create_representative_dataset, print_training_summary,
+    create_callbacks, print_training_summary,
     set_all_seeds, setup_gpu, setup_tensorflow_logging,
     suppress_all_output, TFLiteModelManager, TrainingMonitor
 )
 from utils import get_data_splits, preprocess_images, preprocess_for_training
+from utils.train_qat_helper import create_qat_representative_dataset
 
 class FineTuneManager:
     """Manager for fine-tuning pre-trained models"""
@@ -196,8 +197,8 @@ class FineTuneManager:
                     if params.USE_GRAYSCALE:
                         image = cv2.imread(img_path, cv2.IMREAD_GRAYSCALE)
                     else:
+                        # Stay in BGR, the order get_data_splits() and the firmware use
                         image = cv2.imread(img_path, cv2.IMREAD_COLOR)
-                        image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
                     
                     if image is None:
                         continue
@@ -450,7 +451,7 @@ def fine_tune_model(
     )
     
     # Create callbacks for fine-tuning
-    representative_data = create_representative_dataset(x_train_ft)
+    representative_data = create_qat_representative_dataset(x_train_ft)
     tflite_manager = TFLiteModelManager(fine_tune_dir, debug)
     monitor = TrainingMonitor(fine_tune_dir, debug)
     monitor.set_model(model)

@@ -33,9 +33,7 @@ from utils.export_onnx import export_keras_to_onnx
 from utils.losses import (
     DynamicFocalLoss, DynamicSparseFocalLoss, focal_loss, sparse_focal_loss
 )
-from utils.multi_source_loader import (
-    MultiSourceDataLoader, load_combined_dataset, shuffle_dataset
-)
+from utils.multi_source_loader import get_data_splits
 from utils.preprocess import preprocess_for_training
 from utils.train_callbacks import create_callbacks
 from utils.train_modelmanager import TFLiteModelManager
@@ -135,13 +133,8 @@ def main():
 
     # 2. Load the weighted dataset
     print("\n📊 Loading datasets (Original Data + Heavy Weighted Bad Predictions)...")
-    x_data, y_data = load_combined_dataset()
-    # x_data, y_data already shuffled by load_combined_dataset
-    
-    # Split directly 80/20 train/val for fine-tuning
-    split_idx = int(len(x_data) * 0.8)
-    x_train_raw, x_val_raw = x_data[:split_idx], x_data[split_idx:]
-    y_train, y_val = y_data[:split_idx], y_data[split_idx:]
+    # Grouped by original, so repeats never reach validation; the test part stays unused
+    (x_train_raw, y_train), (x_val_raw, y_val), _ = get_data_splits()
     
     print(f"✅ Loaded {len(x_train_raw)} training images and {len(x_val_raw)} validation images.")
 

@@ -4,6 +4,33 @@ from tensorflow.keras import backend as K
 import numpy as np
 import config as params
 
+@tf.keras.utils.register_keras_serializable(package="digit_recognizer")
+class SmoothedSparseCategoricalCrossentropy(tf.keras.losses.Loss):
+    """Cross-entropy for integer labels with label smoothing, which Keras only offers for one-hot labels."""
+    def __init__(self, label_smoothing, from_logits=False,
+                 name='smoothed_sparse_categorical_crossentropy', **kwargs):
+        super().__init__(name=name, **kwargs)
+        self.label_smoothing = float(label_smoothing)
+        self.from_logits = from_logits
+
+    def call(self, y_true, y_pred):
+        y_true = tf.reshape(tf.cast(y_true, tf.int32), [-1])
+        one_hot = tf.one_hot(y_true, depth=tf.shape(y_pred)[-1], dtype=y_pred.dtype)
+        return tf.keras.losses.categorical_crossentropy(
+            one_hot, y_pred, from_logits=self.from_logits, label_smoothing=self.label_smoothing
+        )
+
+    def get_config(self):
+        config = super().get_config()
+        config.update(label_smoothing=self.label_smoothing, from_logits=self.from_logits)
+        return config
+
+def sparse_crossentropy(label_smoothing=0.0, from_logits=False):
+    """Cross-entropy for integer labels, smoothed when label_smoothing > 0."""
+    if label_smoothing > 0:
+        return SmoothedSparseCategoricalCrossentropy(label_smoothing, from_logits=from_logits)
+    return tf.keras.losses.SparseCategoricalCrossentropy(from_logits=from_logits)
+
 def sparse_focal_loss(gamma=2.0, alpha=0.25, from_logits=params.USE_LOGITS):
     """
     Focal Loss for sparse categorical labels.

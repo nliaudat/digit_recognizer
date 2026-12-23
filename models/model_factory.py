@@ -10,12 +10,6 @@ from tensorflow.keras.optimizers.schedules import (
     CosineDecayRestarts, ExponentialDecay
 )
 
-# Optional/Third-party Keras-related imports
-try:
-    import tensorflow_addons as tfa
-except ImportError:
-    tfa = None
-
 from utils.optimizers import SAMModelWrapper
 
 # Project imports
@@ -23,7 +17,8 @@ import config as params
 
 try:
     from utils.losses import (
-        DynamicFocalLoss, DynamicSparseFocalLoss, focal_loss, sparse_focal_loss
+        DynamicFocalLoss, DynamicSparseFocalLoss, focal_loss, sparse_crossentropy,
+        sparse_focal_loss
     )
 except ImportError:
     sparse_focal_loss, focal_loss, DynamicSparseFocalLoss, DynamicFocalLoss = (
@@ -246,8 +241,8 @@ def _compile_multihead_model(model, optimizer, resolved_loss='sparse_categorical
                        If a DynamicSparseFocalLoss instance, it is used for
                        classification heads instead of sparse_categorical_crossentropy.
     """
-    # Detect if resolved_loss is a focal loss object (not a string)
-    is_focal = not isinstance(resolved_loss, str)
+    # Only a focal loss object carries a gamma; other losses are used on the heads as given
+    is_focal = hasattr(resolved_loss, 'gamma')
     # When focal loss was built with 100-class alpha but the head is 10-class,
     # create a per-head clone with a flat alpha initialized from the mean.
     if is_focal:
@@ -280,22 +275,22 @@ def _compile_multihead_model(model, optimizer, resolved_loss='sparse_categorical
         'transition_prob':  ('binary_crossentropy',             0.5),
         'transition_dir':   ('binary_crossentropy',             0.5),
         # v41 multi-head (tens + units)
-        'tens_probs':       (_head_loss if is_focal else 'sparse_categorical_crossentropy', 1.0),
-        'units_probs':      (_head_loss if is_focal else 'sparse_categorical_crossentropy', 1.0),
+        'tens_probs':       (_head_loss, 1.0),
+        'units_probs':      (_head_loss, 1.0),
         # v42 soft conditioning (integer + decimal) — weights from config
-        'integer_probs':    (_head_loss if is_focal else 'sparse_categorical_crossentropy', getattr(params, 'V42_LOSS_WEIGHT_INTEGER', 1.0)),
-        'decimal_probs':    (_head_loss if is_focal else 'sparse_categorical_crossentropy', getattr(params, 'V42_LOSS_WEIGHT_DECIMAL', 1.0)),
+        'integer_probs':    (_head_loss, getattr(params, 'V42_LOSS_WEIGHT_INTEGER', 1.0)),
+        'decimal_probs':    (_head_loss, getattr(params, 'V42_LOSS_WEIGHT_DECIMAL', 1.0)),
         # v42 individual decimal heads (zero loss weight — no targets needed, evaluation only)
-        'decimal_head_0_probs': (_head_loss if is_focal else 'sparse_categorical_crossentropy', 0.0),
-        'decimal_head_1_probs': (_head_loss if is_focal else 'sparse_categorical_crossentropy', 0.0),
-        'decimal_head_2_probs': (_head_loss if is_focal else 'sparse_categorical_crossentropy', 0.0),
-        'decimal_head_3_probs': (_head_loss if is_focal else 'sparse_categorical_crossentropy', 0.0),
-        'decimal_head_4_probs': (_head_loss if is_focal else 'sparse_categorical_crossentropy', 0.0),
-        'decimal_head_5_probs': (_head_loss if is_focal else 'sparse_categorical_crossentropy', 0.0),
-        'decimal_head_6_probs': (_head_loss if is_focal else 'sparse_categorical_crossentropy', 0.0),
-        'decimal_head_7_probs': (_head_loss if is_focal else 'sparse_categorical_crossentropy', 0.0),
-        'decimal_head_8_probs': (_head_loss if is_focal else 'sparse_categorical_crossentropy', 0.0),
-        'decimal_head_9_probs': (_head_loss if is_focal else 'sparse_categorical_crossentropy', 0.0),
+        'decimal_head_0_probs': (_head_loss, 0.0),
+        'decimal_head_1_probs': (_head_loss, 0.0),
+        'decimal_head_2_probs': (_head_loss, 0.0),
+        'decimal_head_3_probs': (_head_loss, 0.0),
+        'decimal_head_4_probs': (_head_loss, 0.0),
+        'decimal_head_5_probs': (_head_loss, 0.0),
+        'decimal_head_6_probs': (_head_loss, 0.0),
+        'decimal_head_7_probs': (_head_loss, 0.0),
+        'decimal_head_8_probs': (_head_loss, 0.0),
+        'decimal_head_9_probs': (_head_loss, 0.0),
     }
 
     output_names = model.output_names          # e.g. ['digit_probs', 'digit_confidence', ...]
@@ -403,26 +398,15 @@ def compile_model(model, loss_type='sparse'):
         print(f"🔧 Using Nadam optimizer (beta1={params.ADAM_BETA_1}, beta2={params.ADAM_BETA_2})")
         
     elif params.OPTIMIZER_TYPE == "adamw":
-        # Note: AdamW might require tensorflow-addons or newer TF version
-        if tfa is not None:
-            optimizer = tfa.optimizers.AdamW(
-                learning_rate=params.LEARNING_RATE,
-                weight_decay=params.ADAMW_WEIGHT_DECAY,
-                beta_1=params.ADAMW_BETA_1,
-                beta_2=params.ADAMW_BETA_2,
-                epsilon=params.ADAMW_EPSILON,
-                **ema_kwargs
-            )
-            print(f"🔧 Using AdamW optimizer (weight_decay={params.ADAMW_WEIGHT_DECAY})")
-        else:
-            print("⚠️  tensorflow-addons not available, falling back to Adam")
-            optimizer = tf.keras.optimizers.Adam(
-                learning_rate=params.LEARNING_RATE,
-                beta_1=params.ADAM_BETA_1,
-                beta_2=params.ADAM_BETA_2,
-                epsilon=params.ADAM_EPSILON,
-                **ema_kwargs
-            )
+        optimizer = tf.keras.optimizers.AdamW(
+            learning_rate=params.LEARNING_RATE,
+            weight_decay=params.ADAMW_WEIGHT_DECAY,
+            beta_1=params.ADAMW_BETA_1,
+            beta_2=params.ADAMW_BETA_2,
+            epsilon=params.ADAMW_EPSILON,
+            **ema_kwargs
+        )
+        print(f"🔧 Using AdamW optimizer (weight_decay={params.ADAMW_WEIGHT_DECAY})")
     else:
         raise ValueError(f"❌ Unsupported optimizer type: {params.OPTIMIZER_TYPE}")
     
@@ -485,10 +469,7 @@ def compile_model(model, loss_type='sparse'):
                 from_logits=params.USE_LOGITS
             )
         elif loss == "sparse_categorical_crossentropy":
-            loss = tf.keras.losses.SparseCategoricalCrossentropy(
-                label_smoothing=params.LABEL_SMOOTHING,
-                from_logits=params.USE_LOGITS
-            )
+            loss = sparse_crossentropy(params.LABEL_SMOOTHING, params.USE_LOGITS)
         print(f"🔧 Applied label smoothing: {params.LABEL_SMOOTHING}")
     else:
         if loss == "categorical_crossentropy":

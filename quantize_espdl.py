@@ -10,6 +10,7 @@ import argparse
 import tensorflow as tf
 import numpy as np
 import torch
+import re
 import shutil
 import subprocess
 import time
@@ -26,6 +27,7 @@ from config.validation import validate_full_config
 from utils import get_data_splits
 from utils.preprocess import preprocess_for_training
 from utils.export_onnx import export_keras_to_onnx
+from utils.tflite_div import has_quantized_div, keep_div_in_float
 
 # Force UTF-8 output on Windows to support emojis
 if hasattr(sys.stdout, 'reconfigure'):
@@ -141,8 +143,8 @@ def validate_model_for_tqt(onnx_path):
     return True
 
 def get_progressive_calibration_data(x_train, steps, batch_size=32):
-    """Generate calibration data with uniform sampling."""
-    indices = np.random.choice(len(x_train), steps, replace=False)
+    """Uniform sample of the training images; the same ones in every run, so exports are repeatable."""
+    indices = np.random.default_rng(0).choice(len(x_train), steps, replace=False)
     return x_train[indices]
 
 def resolve_paths(args):
@@ -206,14 +208,14 @@ def main():
         print("⚠️ Model may have issues with TQT, but continuing anyway.")
 
     target_backend = args.target 
+    quantized = False   # an .espdl file may be left from an earlier run
     tqt_cfg = params._TQT_DEFAULTS.get(args.target, params._TQT_DEFAULTS.get("esp32"))
     
+    calib_npy_path = os.path.join(os.path.dirname(espdl_path), "calib_data_nchw.npy")
+    worker_script = os.path.join(os.path.dirname(espdl_path), "_tqt_worker.py")
     try:
-        calib_npy_path = os.path.join(os.path.dirname(espdl_path), "calib_data_nchw.npy")
         calib_concat = torch.cat(calib_data, dim=0).numpy()
         np.save(calib_npy_path, calib_concat)
-        
-        worker_script = os.path.join(os.path.dirname(espdl_path), "_tqt_worker.py")
         
         worker_script_content = f'''#!/usr/bin/env python3
 import sys
@@ -310,9 +312,11 @@ print("[Worker] ESP-DL Quantization finished successfully!")
         for attempt in range(max_retries):
             try:
                 subprocess.check_call([sys.executable, worker_script], env=env, timeout=300) # 5 min timeout
+                quantized = True
                 break
             except subprocess.TimeoutExpired:
                 print(f"⚠️ TQT worker timed out (attempt {attempt+1}/{max_retries})")
+                if attempt == max_retries - 1: raise
             except subprocess.CalledProcessError as e:
                 print(f"⚠️ TQT worker failed (attempt {attempt+1}/{max_retries}): {e}")
                 if e.stdout:
@@ -322,9 +326,6 @@ print("[Worker] ESP-DL Quantization finished successfully!")
                 if attempt == max_retries - 1: raise
                 time.sleep(2)
         
-        if os.path.exists(calib_npy_path): os.remove(calib_npy_path)
-        if os.path.exists(worker_script): os.remove(worker_script)
-
         if args.tflite:
             tflite_suite_export(onnx_path, calib_data, args, espdl_path)
 
@@ -332,51 +333,31 @@ print("[Worker] ESP-DL Quantization finished successfully!")
         print(f"❌ Quantization error: {e}")
         import traceback
         traceback.print_exc()
+    finally:
+        for path in (calib_npy_path, worker_script):
+            if os.path.exists(path): os.remove(path)
 
-    if os.path.exists(espdl_path):
+    if quantized and os.path.exists(espdl_path):
         print(f"✅ Export complete: {espdl_path}")
         if args.organize:
             organize_output_folder(os.path.dirname(espdl_path))
     else:
-        print(f"❌ Export FAILED: {espdl_path} not found")
+        print(f"❌ Export FAILED: {espdl_path} was not written by this run")
         sys.exit(1)
 
-def has_quantized_div(tflite_model):
-    """True if the model has a DIV that runs on integer tensors."""
-    interpreter = tf.lite.Interpreter(model_content=tflite_model)
-    dtypes = {t["index"]: t["dtype"] for t in interpreter.get_tensor_details()}
-    return any(
-        op["op_name"] == "DIV"
-        and any(np.issubdtype(dtypes[i], np.integer) for i in op["inputs"] if i in dtypes)
-        for op in interpreter._get_ops_details()
-    )
+def copy_onnx2tf_output(output_dir, onnx_path, suffix, target_path):
+    """Copy the one file onnx2tf wrote for this variant, e.g. <model>_float32.tflite.
 
-def keep_div_in_float(converter, rep_gen, tflite_model):
-    """Re-quantize a uint8 model with DIV left in float, if it contains a DIV.
-
-    TFLite's int8 DIV raises "divide by zero" when the divisor is stored as raw 0,
-    which is a non-zero real value whenever the zero point is not 0. v24 divides by
-    each image's intensity range, so some ordinary images hit it.
+    onnx2tf writes several variants per call, so the name must match exactly.
     """
-    interpreter = tf.lite.Interpreter(model_content=tflite_model)
-    if not any(op["op_name"] == "DIV" for op in interpreter._get_ops_details()):
-        return tflite_model
-
-    from tensorflow.lite.python import convert as tflite_convert
-    print("   🔧 DIV found: keeping it in float")
-    debugger = tf.lite.experimental.QuantizationDebugger(
-        converter=converter,
-        debug_dataset=rep_gen,
-        debug_options=tf.lite.experimental.QuantizationDebugOptions(denylisted_ops=["DIV"]),
-    )
-    # debugger.get_nondebug_quantized_model() would give float input/output
-    return tflite_convert.mlir_quantize(
-        debugger.calibrated_model,
-        fully_quantize=False,
-        input_data_type=tf.uint8,
-        output_data_type=tf.uint8,
-        denylisted_ops=["DIV"],
-    )
+    stem = os.path.splitext(os.path.basename(onnx_path))[0]
+    source = os.path.join(output_dir, f"{stem}{suffix}.tflite")
+    if not os.path.isfile(source):
+        print(f"   ⚠️ onnx2tf did not write {os.path.basename(source)}")
+        return False
+    shutil.copy2(source, target_path)
+    print(f"   ✅ Saved: {os.path.basename(target_path)}")
+    return True
 
 def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
     """Generates the full suite of TFLite variants.
@@ -387,9 +368,8 @@ def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
     the conversion and produces un-quantized (float32-size) output.
     """
     output_dir = os.path.dirname(espdl_path)
-    # Normalize: if espdl is in full_models/, output to parent (root) directory
-    if os.path.basename(output_dir) == "full_models":
-        output_dir = os.path.dirname(output_dir)
+    # Normalize: if espdl is under full_models/, output to the export root
+    output_dir = export_root_of(output_dir)
     model_base_name = os.path.basename(espdl_path).replace(".espdl", "")
     
     # Detect TQT-quantized ONNX (produced by the TQT worker)
@@ -440,25 +420,7 @@ def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
             overwrite_input_shape=["input", 1, params.INPUT_CHANNELS, params.INPUT_HEIGHT, params.INPUT_WIDTH],
             output_integer_quantized_tflite=True,
         )
-        patterns = ["model_integer_only.tflite", "model.tflite"]
-        found = False
-        for p in patterns:
-            src = os.path.join(output_dir, p)
-            if os.path.exists(src):
-                if os.path.abspath(src) != os.path.abspath(int_quant_target):
-                    shutil.move(src, int_quant_target)
-                found = True; break
-        if not found:
-            # Scan only the top-level directory; never reach into full_models/
-            for f in os.listdir(output_dir):
-                if not f.endswith(".tflite"):
-                    continue
-                src = os.path.join(output_dir, f)
-                if os.path.isfile(src) and all(x not in f for x in ["quantized", "espdl"]):
-                    shutil.move(src, int_quant_target)
-                    found = True; break
-        if found:
-            print(f"   ✅ Saved: {os.path.basename(int_quant_target)}")
+        copy_onnx2tf_output(output_dir, onnx_path, "_integer_quant", int_quant_target)
     except Exception as e:
         print(f"   ⚠️ _integer_quant_float32 failed: {e}")
 
@@ -520,24 +482,7 @@ def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
                 overwrite_input_shape=["input", 1, params.INPUT_CHANNELS, params.INPUT_HEIGHT, params.INPUT_WIDTH],
                 **flags
             )
-            patterns = ["model_integer_only.tflite", "model.tflite"]
-            found = False
-            for p in patterns:
-                src = os.path.join(output_dir, p)
-                if os.path.exists(src):
-                    if os.path.abspath(src) != os.path.abspath(target_path):
-                        shutil.move(src, target_path)
-                    found = True; break
-            if not found:
-                # Scan only the top-level directory; never reach into full_models/
-                for f in os.listdir(output_dir):
-                    if not f.endswith(".tflite"):
-                        continue
-                    src = os.path.join(output_dir, f)
-                    if os.path.isfile(src) and all(x not in f for x in ["quantized", "espdl"]):
-                        shutil.move(src, target_path)
-                        found = True; break
-            if found: print(f"   ✅ Saved: {os.path.basename(target_path)}")
+            copy_onnx2tf_output(output_dir, onnx_path, suffix, target_path)
         except Exception as e:
             print(f"   ⚠️ Variant {suffix} failed: {e}")
 
@@ -545,6 +490,47 @@ def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
     for folder in ["saved_model", "tf_layers"]:
         p = os.path.join(output_dir, folder)
         if os.path.exists(p): shutil.rmtree(p)
+
+def export_root_of(directory):
+    """Return the export folder for a folder that may be under full_models/."""
+    if os.path.basename(directory) == "full_models":
+        return os.path.dirname(directory)
+    parent = os.path.dirname(directory)
+    if os.path.basename(parent) == "full_models":
+        return os.path.dirname(parent)
+    return directory
+
+def model_folder(filename):
+    """Name of the full_models/ sub-folder for a model file, or None."""
+    chip = re.search(r"_(esp32(?:s3|p4)?)[._]", filename)
+    if chip and filename.endswith((".espdl", ".tflite", ".onnx", ".info", ".json")):
+        return chip.group(1)
+    if filename.endswith("_integer_quant_uint8.tflite"):
+        return "tflite_micro"
+    if filename.endswith("_float32.tflite") and "_integer_quant" not in filename:
+        return "pc"
+    return None
+
+def sort_full_models(output_dir):
+    """Group the models into one full_models/ sub-folder per target.
+
+    Files at the root are copied, so the tools that read them there still work.
+    Files lying directly in full_models/ are moved.
+    """
+    full_models_dir = os.path.join(output_dir, "full_models")
+
+    def place(source_dir, filename, folder, transfer):
+        target_dir = os.path.join(full_models_dir, folder)
+        os.makedirs(target_dir, exist_ok=True)
+        transfer(os.path.join(source_dir, filename), os.path.join(target_dir, filename))
+
+    for f in sorted(os.listdir(output_dir)):
+        if os.path.isfile(os.path.join(output_dir, f)) and model_folder(f):
+            place(output_dir, f, model_folder(f), shutil.copy2)
+
+    for f in sorted(os.listdir(full_models_dir)):
+        if os.path.isfile(os.path.join(full_models_dir, f)) and not f.startswith("."):
+            place(full_models_dir, f, model_folder(f) or "other", os.replace)
 
 def organize_output_folder(output_dir):
     """Clean root directory keeping ONLY production-essential artifacts.
@@ -565,6 +551,8 @@ def organize_output_folder(output_dir):
       - *integer_quant_uint8.tflite
       - *float32.tflite
       - .keras, .onnx
+
+    Pass 3 (sort) — see sort_full_models().
     """
     full_models_dir = os.path.join(output_dir, "full_models")
     if not os.path.exists(full_models_dir):
@@ -649,6 +637,9 @@ def organize_output_folder(output_dir):
                 shutil.move(src, dst)
             except Exception as e:
                 print(f"   Warning: could not move {f}: {e}")
+
+    # ── Pass 3: One sub-folder per target in full_models/ ─────────────────
+    sort_full_models(output_dir)
 
 if __name__ == "__main__":
     validate_full_config()

@@ -6,12 +6,13 @@ Design: Multi-branch training for richer gradients, which can be
 mathematically folded into a single VGG-like conv block for inference.
 Zero inference overhead while benefiting from complex training dynamics.
 
-Call `model.reparameterize()` before TFLite export!
+The exporters fold the branches with models/_reparam.py:deploy_model().
 """
 
 import tensorflow as tf
 import numpy as np
 import config as params
+from models._reparam import batchnorm_scale_bias, fuse_branches
 
 try:
     import tensorflow_model_optimization as tfmot
@@ -27,7 +28,7 @@ class RepVGGBlock(tf.keras.layers.Layer):
     During inference (after reparameterization): uses a single 3x3 conv.
     """
     def __init__(self, in_channels, out_channels, stride=1, deploy=False, name_prefix='rep', **kwargs):
-        super(RepVGGBlock, self).__init__(name=name_prefix, **kwargs)
+        super().__init__(**{'name': name_prefix, **kwargs})   # a saved config has a name too
         self.in_channels = in_channels
         self.out_channels = out_channels
         self.stride = stride
@@ -87,76 +88,26 @@ class RepVGGBlock(tf.keras.layers.Layer):
                          self.rbr_1x1(inputs, training=training) +
                          id_out)
 
-    def get_equivalent_kernel_bias(self):
-        """Fuses the 3 branches into a single 3x3 kernel and bias."""
-        kernel3x3, bias3x3 = self._fuse_bn_tensor(self.rbr_dense.layers[0], self.rbr_dense.layers[1])
-        kernel1x1, bias1x1 = self._fuse_bn_tensor(self.rbr_1x1.layers[0], self.rbr_1x1.layers[1])
-        kernelid, biasid = self._fuse_bn_tensor(None, self.rbr_identity)
+    def fused_weights(self):
+        """Kernel and bias of the single 3x3 convolution that equals the branches."""
+        if self.deploy:
+            return self.rbr_reparam.get_weights()
+        branches = []
+        for conv, bn in (self.rbr_dense.layers, self.rbr_1x1.layers):
+            scale, bias = batchnorm_scale_bias(bn)
+            branches.append((np.asarray(conv.kernel) * scale, bias))
+        if self.rbr_identity is not None:
+            scale, bias = batchnorm_scale_bias(self.rbr_identity)
+            branches.append((np.diag(scale)[None, None], bias))
+        return list(fuse_branches(branches, 3, self.stride, self.input.shape[1:3]))
 
-        return kernel3x3 + self._pad_1x1_to_3x3_tensor(kernel1x1) + kernelid, bias3x3 + bias1x1 + biasid
-
-    def _pad_1x1_to_3x3_tensor(self, kernel1x1):
-        if kernel1x1 is None:
-            return 0
-        else:
-            return tf.pad(kernel1x1, [[1, 1], [1, 1], [0, 0], [0, 0]])
-
-    def _fuse_bn_tensor(self, conv_layer, bn_layer):
-        if bn_layer is None:
-            return 0, 0
-        if conv_layer is None:
-            # Identity branch: construct a 3x3 kernel with 1s in the center
-            input_dim = self.in_channels
-            kernel_value = np.zeros((3, 3, input_dim, input_dim), dtype=np.float32)
-            for i in range(input_dim):
-                kernel_value[1, 1, i, i] = 1
-            kernel = tf.constant(kernel_value)
-        else:
-            kernel = conv_layer.kernel
-
-        gamma = bn_layer.gamma
-        beta = bn_layer.beta
-        moving_mean = bn_layer.moving_mean
-        moving_variance = bn_layer.moving_variance
-        eps = bn_layer.epsilon
-
-        std = tf.sqrt(moving_variance + eps)
-        t = gamma / std
-        
-        # Reshape t to broadcast with kernel
-        t_reshaped = tf.reshape(t, (1, 1, 1, -1))
-        
-        fused_kernel = kernel * t_reshaped
-        fused_bias = beta - moving_mean * t
-        return fused_kernel, fused_bias
-
-    def switch_to_deploy(self):
-        if hasattr(self, 'rbr_reparam'):
-            return
-        kernel, bias = self.get_equivalent_kernel_bias()
-        self.rbr_reparam = tf.keras.layers.Conv2D(
-            filters=self.out_channels, kernel_size=3, strides=self.stride,
-            padding='same', use_bias=True, name=f'{self.name_prefix}_reparam_conv'
-        )
-        # Build the layer by calling it on dummy input
-        dummy_input = tf.keras.Input(shape=(None, None, self.in_channels))
-        self.rbr_reparam(dummy_input)
-        self.rbr_reparam.set_weights([kernel.numpy(), bias.numpy()])
-        
-        # Delete training branches
-        del self.rbr_dense
-        del self.rbr_1x1
-        if hasattr(self, 'rbr_identity'):
-            del self.rbr_identity
-        self.deploy = True
+    def to_deploy(self):
+        return tf.keras.layers.Conv2D(self.out_channels, 3, strides=self.stride, padding='same',
+                                      activation='relu6', name=self.name)
 
 
 class RepVGGModel(tf.keras.Model):
-    def reparameterize(self):
-        for layer in self.layers:
-            if isinstance(layer, RepVGGBlock):
-                layer.switch_to_deploy()
-        print("Model reparameterized successfully for deployment!")
+    """Kept so that saved v38 models, which name this class, still load."""
 
 
 def create_digit_recognizer_v38(num_classes=None, input_shape=None, deploy=False, **kwargs):
