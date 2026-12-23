@@ -163,3 +163,24 @@ def test_validation_sees_flags_changed_after_import(monkeypatch):
     monkeypatch.setattr(params, "USE_QAT", True)
     monkeypatch.setattr(params, "USE_TQT_PIPELINE", True)
     assert validate_quantization_flags()
+
+
+@pytest.mark.parametrize("logging_works", [True, False])
+def test_mlflow_run_is_always_closed(tmp_path, monkeypatch, logging_works):
+    calls = []
+
+    def log_metric(name, value):
+        if not logging_works:
+            raise OSError("server unreachable")
+        calls.append((name, value))
+
+    monkeypatch.setattr(train, "MLFLOW_AVAILABLE", True)
+    monkeypatch.setattr(train, "mlflow", SimpleNamespace(
+        log_metric=log_metric, log_artifact=lambda path: calls.append("artifact"),
+        end_run=lambda: calls.append("end")))
+    (tmp_path / "m.tflite").write_bytes(b"")
+
+    train.finish_mlflow_run(object(), str(tmp_path), 0.97, 0.96)
+
+    assert calls == ([("test_accuracy", 0.97), ("tflite_accuracy", 0.96), "artifact", "end"]
+                     if logging_works else ["end"])

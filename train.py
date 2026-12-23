@@ -522,6 +522,23 @@ def apply_quantization_overrides(args):
         setattr(_cfg_q, name, value)
 
 
+def finish_mlflow_run(active_run, training_dir, test_accuracy, tflite_accuracy):
+    """Log the final results and close the run, so that the next model can start its own."""
+    if not MLFLOW_AVAILABLE or not active_run:
+        return
+    try:
+        mlflow.log_metric("test_accuracy", test_accuracy)
+        mlflow.log_metric("tflite_accuracy", tflite_accuracy)
+        for root, _, files in os.walk(training_dir):
+            for file in files:
+                if file.endswith(".tflite"):
+                    mlflow.log_artifact(os.path.join(root, file))
+    except Exception as e:
+        print(f"⚠️ MLflow logging failed: {e}")
+    finally:
+        mlflow.end_run()
+
+
 # --------------------------------------------------------------------------- #
 #  Entry point – parse arguments and dispatch to the appropriate mode
 # --------------------------------------------------------------------------- #
@@ -1376,19 +1393,8 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
                 print("🔍 Debug mode - skipping cleanup")
             if no_cleanup:
                 print("🚫 Cleanup disabled - keeping checkpoints")
-            
-            if MLFLOW_AVAILABLE:
-                mlflow.log_metric("test_accuracy", test_accuracy)
-                mlflow.log_metric("tflite_accuracy", tflite_accuracy)
-                
-                # Log the optimized TFLite model as an artifact
-                for root, dirs, files in os.walk(training_dir):
-                    for file in files:
-                        if file.endswith(".tflite"):
-                            mlflow.log_artifact(os.path.join(root, file))
-                
-                if active_run:
-                    mlflow.end_run()
+
+        finish_mlflow_run(active_run, training_dir, test_accuracy, tflite_accuracy)
 
         return model, history, training_dir
 
