@@ -12,6 +12,7 @@ import config as params
 import train
 from benchmark import data as bench_data
 from benchmark import results as bench_results
+from benchmark.predictor import TFLiteDigitPredictor
 from utils import multi_source_loader as loader
 from utils.predictions import FAILED, accuracy_summary, predicted_classes, tflite_scores
 from utils.run_record import RunRecord
@@ -184,10 +185,13 @@ def _only_run(folder):
     return next((folder / "exported_models").glob("*/*/run.json")).parent
 
 
-def test_training_then_held_out_benchmark(quick_training, monkeypatch):
+@pytest.mark.parametrize("logits", [False, True], ids=["softmax", "logits"])
+def test_training_then_held_out_benchmark(quick_training, monkeypatch, logits):
+    monkeypatch.setattr(params, "USE_LOGITS", logits)
     model, _, out = train.train_model(full_analysis=False)
     assert model is not None
     out = _only_run(quick_training)
+    assert ("LOGITS" if logits else "SOFTMAX") in out.name
     record = json.loads((out / "run.json").read_text(encoding="utf-8"))
     assert record["status"] == "completed" and record["training_seed"] == 5
     assert record["epochs_run"] == 1 and record["best_epoch"] == 0
@@ -199,6 +203,9 @@ def test_training_then_held_out_benchmark(quick_training, monkeypatch):
     np.testing.assert_array_equal(saved["name"], names)
     np.testing.assert_array_equal(saved["source"], sources)
     assert saved["scores_float"].shape == saved["scores_uint8"].shape == (len(images), 10)
+    assert str(saved["output"]) == ("logits" if logits else "softmax")
+    sums = saved["scores_float"].sum(axis=1)                # raw output: logits do not sum to 1
+    assert np.allclose(sums, 1.0, atol=1e-3) != logits
     quantized = accuracy_summary(labels, predicted_classes(saved["scores_uint8"]), 10)
     assert record["results"]["test"]["tflite"] == quantized
 
@@ -210,6 +217,7 @@ def test_training_then_held_out_benchmark(quick_training, monkeypatch):
                                                  predictions_path=str(target))
     with np.load(target) as f:
         np.testing.assert_array_equal(f["scores_uint8"], saved["scores_uint8"])
+        assert str(f["output"]) == str(saved["output"])
         assert "scores_float" not in f.files                # no float file was run
     assert result[1] == len(images)
     assert result[-1] == {"float32": None, "uint8": quantized, "same_split": True}
@@ -219,6 +227,47 @@ def test_training_then_held_out_benchmark(quick_training, monkeypatch):
     failed = bench_results.test_model_on_dataset(tflite, split="test")
     assert failed[0] == 0.0 and failed[1] == len(images) == len(failed[4])
     assert failed[-1]["uint8"]["failed"] == len(images)
+
+
+def _tflite(model, path):
+    """uint8 file of a Keras model, calibrated on random pixels."""
+    pixels = np.random.default_rng(0).random((50, 1, *model.input_shape[1:]), dtype=np.float32)
+    converter = tf.lite.TFLiteConverter.from_keras_model(model)
+    converter.optimizations = [tf.lite.Optimize.DEFAULT]
+    converter.representative_dataset = lambda: ([p] for p in pixels)
+    converter.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]
+    converter.inference_input_type = converter.inference_output_type = tf.uint8
+    path.write_bytes(converter.convert())
+    return str(path)
+
+
+def test_softmax_and_logits_are_a_fair_pair(quick_training, monkeypatch):
+    """Same seed: same start and same loss, so only the output differs between the two."""
+    from models import compile_model, create_model
+
+    images = np.random.default_rng(1).integers(0, 255, (40, *params.INPUT_SHAPE), dtype=np.uint8)
+    labels = np.arange(40) % 10
+    x = images.astype(np.float32) / 255.0
+    models, losses, quantized = [], [], []
+    for logits in (False, True):
+        monkeypatch.setattr(params, "USE_LOGITS", logits)
+        train.set_all_seeds(3)
+        model = compile_model(create_model())
+        models.append(model)
+        losses.append(float(model.loss(labels, model(x, training=False))))
+        quantized.append(TFLiteDigitPredictor(_tflite(model, quick_training / f"{logits}.tflite")))
+
+    for a, b in zip(models[0].get_weights(), models[1].get_weights()):
+        np.testing.assert_array_equal(a, b)
+    probabilities, scores = (m.predict(x, verbose=0) for m in models)
+    np.testing.assert_allclose(tf.nn.softmax(scores), probabilities, atol=1e-5)
+    assert losses[0] == pytest.approx(losses[1], rel=1e-3)
+
+    # The predictor turns logits into probabilities and keeps the raw output
+    _, confidence, vector = quantized[1].predict_esp32(images[0])
+    np.testing.assert_allclose(vector, tf.nn.softmax(quantized[1].last_scores), atol=1e-6)
+    assert confidence == pytest.approx(vector.max())
+    assert confidence == pytest.approx(quantized[0].predict_esp32(images[0])[1], abs=0.05)
 
 
 def test_failed_tflite_evaluation_fails_the_run(quick_training, monkeypatch):
