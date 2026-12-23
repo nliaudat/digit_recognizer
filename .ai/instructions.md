@@ -63,7 +63,7 @@ After each training run, `organize_output_folder()` leaves only these files at r
 - `*_float32.tflite` — use this for PC benchmarking
 - `.keras`, `.onnx` — source artifacts for retraining
 
-Everything else (`.espdl`, `*_integer_quant_float32.tflite`, per-chip variants, legacy names) is moved to `full_models/`.
+Everything else (`.espdl`, `*_integer_quant_float32.tflite`, per-chip variants, legacy names) is moved to `full_models/`, then sorted into one folder per target by `sort_full_models()` (see `documentations/model_files.md`).
 
 #### Generation Order (tflite_suite_export)
 1. Run integer_quant_float32 FIRST (this creates saved_model/ via onnx2tf)

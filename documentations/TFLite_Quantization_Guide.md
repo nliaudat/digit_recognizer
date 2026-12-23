@@ -90,7 +90,7 @@ The TQT pipeline produces 3 TFLite files per model:
 **File organization:**
 
 - **Root directory** keeps only: `*_integer_quant_uint8.tflite`, `*_float32.tflite`, `.keras`, `.onnx`.
-- **`full_models/` directory** stores all intermediate pipeline artifacts (`.espdl`, `*_integer_quant_float32`, per-chip variants, legacy names).
+- **`full_models/` directory** stores all intermediate pipeline artifacts (`.espdl`, `*_integer_quant_float32`, per-chip variants, legacy names), sorted into one folder per target. See [Model files](model_files.md).
 
 ### 3. PTQ (Post-Training Quantization)
 

@@ -10,6 +10,7 @@ import argparse
 import tensorflow as tf
 import numpy as np
 import torch
+import re
 import shutil
 import subprocess
 import time
@@ -387,9 +388,8 @@ def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
     the conversion and produces un-quantized (float32-size) output.
     """
     output_dir = os.path.dirname(espdl_path)
-    # Normalize: if espdl is in full_models/, output to parent (root) directory
-    if os.path.basename(output_dir) == "full_models":
-        output_dir = os.path.dirname(output_dir)
+    # Normalize: if espdl is under full_models/, output to the export root
+    output_dir = export_root_of(output_dir)
     model_base_name = os.path.basename(espdl_path).replace(".espdl", "")
     
     # Detect TQT-quantized ONNX (produced by the TQT worker)
@@ -546,6 +546,47 @@ def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
         p = os.path.join(output_dir, folder)
         if os.path.exists(p): shutil.rmtree(p)
 
+def export_root_of(directory):
+    """Return the export folder for a folder that may be under full_models/."""
+    if os.path.basename(directory) == "full_models":
+        return os.path.dirname(directory)
+    parent = os.path.dirname(directory)
+    if os.path.basename(parent) == "full_models":
+        return os.path.dirname(parent)
+    return directory
+
+def model_folder(filename):
+    """Name of the full_models/ sub-folder for a model file, or None."""
+    chip = re.search(r"_(esp32(?:s3|p4)?)[._]", filename)
+    if chip and filename.endswith((".espdl", ".tflite", ".onnx", ".info", ".json")):
+        return chip.group(1)
+    if filename.endswith("_integer_quant_uint8.tflite"):
+        return "tflite_micro"
+    if filename.endswith("_float32.tflite") and "_integer_quant" not in filename:
+        return "pc"
+    return None
+
+def sort_full_models(output_dir):
+    """Group the models into one full_models/ sub-folder per target.
+
+    Files at the root are copied, so the tools that read them there still work.
+    Files lying directly in full_models/ are moved.
+    """
+    full_models_dir = os.path.join(output_dir, "full_models")
+
+    def place(source_dir, filename, folder, transfer):
+        target_dir = os.path.join(full_models_dir, folder)
+        os.makedirs(target_dir, exist_ok=True)
+        transfer(os.path.join(source_dir, filename), os.path.join(target_dir, filename))
+
+    for f in sorted(os.listdir(output_dir)):
+        if os.path.isfile(os.path.join(output_dir, f)) and model_folder(f):
+            place(output_dir, f, model_folder(f), shutil.copy2)
+
+    for f in sorted(os.listdir(full_models_dir)):
+        if os.path.isfile(os.path.join(full_models_dir, f)) and not f.startswith("."):
+            place(full_models_dir, f, model_folder(f) or "other", os.replace)
+
 def organize_output_folder(output_dir):
     """Clean root directory keeping ONLY production-essential artifacts.
     
@@ -565,6 +606,8 @@ def organize_output_folder(output_dir):
       - *integer_quant_uint8.tflite
       - *float32.tflite
       - .keras, .onnx
+
+    Pass 3 (sort) — see sort_full_models().
     """
     full_models_dir = os.path.join(output_dir, "full_models")
     if not os.path.exists(full_models_dir):
@@ -649,6 +692,9 @@ def organize_output_folder(output_dir):
                 shutil.move(src, dst)
             except Exception as e:
                 print(f"   Warning: could not move {f}: {e}")
+
+    # ── Pass 3: One sub-folder per target in full_models/ ─────────────────
+    sort_full_models(output_dir)
 
 if __name__ == "__main__":
     validate_full_config()
