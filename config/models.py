@@ -52,6 +52,7 @@ AVAILABLE_MODELS = [
     "digit_recognizer_v44", # Large 100-class model for a computer (PC-only)
     "digit_recognizer_v45", # v16 backbone + in-model grey and contrast stretch (IoT)
     "digit_recognizer_v46", # Re-parameterized inverted bottlenecks + v43 head (IoT, ~95KB INT8)
+    "digit_recognizer_v47", # v46 without its extra training branches (IoT, ~95KB INT8)
     # "esp_quantization_ready", # ~70kB | Minimal Depthwise CNN for smooth INT8
     # "high_accuracy_validator", # strictly for PC validation (not for ESP32)
     # "super_high_accuracy_validator", # GPU-only deep SE-ResNet validator (2026 SOTA)
