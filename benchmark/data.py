@@ -77,7 +77,10 @@ def _get_paired_tflite_files(dir_path):
 # ── Model Path Finding ────────────────────────────────────────────────────
 
 def load_image_from_path(image_path, input_channels):
-    """Load image from specified path based on model's input requirements"""
+    """Load image from specified path based on model's input requirements.
+
+    Colour images stay in OpenCV's BGR order: the models are trained on it.
+    """
     if not os.path.exists(image_path):
         return None
 
@@ -85,8 +88,6 @@ def load_image_from_path(image_path, input_channels):
         image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
     else:
         image = cv2.imread(image_path, cv2.IMREAD_COLOR)
-        if image is not None:
-            image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
     return image
 
 

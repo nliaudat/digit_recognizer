@@ -248,11 +248,8 @@ def load_random_image_from_dataset(input_channels):
         # Model expects grayscale - load as 2D array
         image = cv2.imread(str(random_image_path), cv2.IMREAD_GRAYSCALE)
     else:
-        # Model expects color (RGB) - load as 3D array with 3 channels
+        # Colour models are trained on OpenCV's BGR order, so no conversion
         image = cv2.imread(str(random_image_path), cv2.IMREAD_COLOR)
-        if image is not None:
-            # Convert BGR to RGB
-            image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
     
     if image is None:
         print(f"Failed to load image: {random_image_path}")
@@ -272,11 +269,8 @@ def load_image_from_path(image_path, input_channels):
         # Model expects grayscale - load as 2D array
         image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
     else:
-        # Model expects color (RGB) - load as 3D array with 3 channels
+        # Colour models are trained on OpenCV's BGR order, so no conversion
         image = cv2.imread(image_path, cv2.IMREAD_COLOR)
-        if image is not None:
-            # Convert BGR to RGB
-            image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
     
     if image is None:
         print(f"Failed to load image: {image_path}")
