@@ -39,7 +39,7 @@ def group_key(filename: str) -> str:
     stamp = _TIME.search(stem)
     if stamp:                               # capture time: survives relabelled and renamed copies
         return stamp.group(0)
-    return re.sub(r"^(\d+\.\d+_)+", "", stem)   # leading labels differ between copies
+    return re.sub(r"^(\d(\.\d+)?_)+", "", stem)   # leading labels differ between copies
 
 
 def _merge_identical(images, groups):

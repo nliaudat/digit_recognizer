@@ -38,3 +38,8 @@ def test_nothing_crosses_sides():
         assert not np.array(augmented)[held_out].any()
         assert len(set(names[held_out])) == len(held_out)      # each original once
     assert 0.15 < len(test) / originals < 0.25
+
+
+def test_single_digit_and_tenth_prefixes_name_the_same_original():
+    assert group_key("4_digit5_crop.jpg") == group_key("4.0_digit5_crop.jpg") == "digit5_crop"
+    assert group_key("10_dig7_a.jpg") == "10_dig7_a"   # two digits are not a label
