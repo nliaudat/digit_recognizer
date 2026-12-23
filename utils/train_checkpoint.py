@@ -131,6 +131,26 @@ def save_training_state(filepath, controller_callbacks, model):
         json.dump(state, f, indent=2)
 
 
+def add_missing_log_columns(log_path, columns):
+    """Give an older training_log.csv the given columns ("NA"), in the order CSVLogger writes.
+
+    CSVLogger appends rows without looking at the header, so rows with more columns
+    would not line up with it.
+    """
+    if not os.path.exists(log_path):
+        return
+    with open(log_path, newline="") as f:
+        reader = csv.DictReader(f)
+        rows, header = list(reader), list(reader.fieldnames or [])
+    if not header or set(columns) <= set(header):
+        return
+    fields = ["epoch"] + sorted((set(header) | set(columns)) - {"epoch"})
+    with open(log_path, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fields, restval="NA")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def restore_previous_run(resume_dir, training_dir, controller_callbacks, model, initial_epoch=0):
     """
     Carry a previous run over into the new output folder.

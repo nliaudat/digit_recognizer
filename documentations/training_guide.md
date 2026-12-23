@@ -32,6 +32,12 @@ You can override the `MODEL_ARCHITECTURE` dynamically using arguments, which all
 - `--use_tuner`: Run hyperparameter tuning before initiating the main training loop.
 - `--debug`: Enable verbose TensorFlow logging and extra prints.
 - `--no_cleanup`: Skip the automatic cleanup of checkpoint files post-training.
+- `--seed N`: Seed for initial weights, batch order and augmentation. The images used and the train/validation/test split stay the same, so runs with different seeds can be compared.
+- `--exclude-source NAME [NAME ...]`: Keep these data sources out of training, with every copy of their images in other folders. Mixup images are left out too. The model is then also scored on the excluded images, as a meter it has never seen.
+  ```bash
+  python train.py --model digit_recognizer_v16 --classes 10 --color rgb --seed 2
+  python train.py --model digit_recognizer_v16 --classes 10 --color rgb --exclude-source GWF_watermeter
+  ```
 
 ### Output
 Models are heavily processed and exported to the `exported_models/` directory, saving:
@@ -39,6 +45,11 @@ Models are heavily processed and exported to the `exported_models/` directory, s
 - `<model>_quantized.tflite`
 - `<model>_float.tflite`
 - A visual training history plot.
+- `training_log.csv`: one row per epoch, with the loss and learning-rate phase it was trained with (`focal_gamma`, `loss_phase`, `lr_phase`).
+- `run.json`: seeds, code version, all settings, library versions, GPU, split sizes and hashes, best epoch, duration, and exact accuracy of the float and TFLite models. It is written at the start, so an interrupted run keeps its settings. `status` is `running`, `completed`, `failed` or `interrupted`.
+- `predictions_val.npz`, `predictions_test.npz` and, with `--exclude-source`, `predictions_unseen.npz`: name, source, true label and every class score of each image (format in `utils/predictions.py`).
+
+If the TFLite model cannot be evaluated, the run ends as `failed`, with its files kept, instead of recording an accuracy of 0.
 
 ## 3. Fine-Tuning Models (`fine-tune.py`)
 If you have a pre-trained model and want to adapt it to new data (e.g., augmented datasets or correcting bad predictions) without starting from scratch, use `fine-tune.py`. By default, this script handles loading original datasets combined with heavily augmented data to avoid *catastrophic forgetting*.

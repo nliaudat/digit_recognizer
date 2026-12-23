@@ -7,6 +7,7 @@ Extracted from bench_predict.py.
 """
 
 import hashlib
+import importlib
 import json
 import logging
 import os
@@ -304,6 +305,49 @@ def _decode_bench_image(image_path, label, fname, target_h, target_w,
     return (img, label, fname, is_augmented)
 
 
+_held_out = None   # (parameters, (test_data, names, sources, hash)) of the last load_held_out_test()
+
+
+def load_held_out_test(num_samples=0):
+    """
+    Test side of the split that train.py uses: real originals, each once, never trained on.
+
+    Returns (test_data, names, sources, split hash). test_data has the same tuples as
+    load_test_dataset_with_labels(). num_samples > 0 takes a random but fixed subset.
+    """
+    global _held_out
+    from utils import multi_source_loader as loader
+
+    current = (params.NB_CLASSES, params.INPUT_CHANNELS, params.INPUT_WIDTH, params.INPUT_HEIGHT)
+    if _held_out is None or _held_out[0] != current:
+        loader.get_data_splits()
+        # With EXCLUDE_SOURCES, the test set still covers every source
+        images, labels, names, sources = loader.get_last_split("test_all_sources")
+        test_data = [(x, int(y), os.path.splitext(n)[0], False) for x, y, n in zip(images, labels, names)]
+        _held_out = (current, (test_data, names, sources, loader.split_hash("test_all_sources")))
+
+    test_data, names, sources, digest = _held_out[1]
+    if 0 < num_samples < len(test_data):
+        rows = np.sort(np.random.default_rng(0).choice(len(test_data), num_samples, replace=False))
+        return [test_data[i] for i in rows], names[rows], sources[rows], digest
+    return test_data, names, sources, digest
+
+
+def trained_on_same_split(model_path, digest):
+    """Whether run.json says that this model was trained with the split of this test set.
+
+    None when there is no run.json (models made before it existed): the test images may
+    then have been in the training data.
+    """
+    for folder in list(Path(model_path).resolve().parents)[:2]:
+        record = folder / "run.json"
+        if record.is_file():
+            with open(record, encoding="utf-8") as f:
+                splits = json.load(f).get("splits", {})
+            return splits.get("test_all_sources", {}).get("hash") == digest
+    return None
+
+
 def load_test_dataset_with_labels(num_samples=0, use_all_datasets=True):
     """
     Load test dataset with proper labels, tracking original filenames.
@@ -498,10 +542,9 @@ def configure_parameters_for_model(model_name_or_dir, override_classes=None,
         # Refresh derived parameters
         params.update_derived_parameters()
 
-        # Update labels file in data sources based on new NB_CLASSES
-        for source in params.DATA_SOURCES:
-            if 'labels' in source or source.get('type') == 'label_file':
-                source['labels'] = f'labels_{params.NB_CLASSES}_shuffle.txt'
+        # The list of sources depends on NB_CLASSES, not only their label files
+        import config.data_sources as data_sources
+        params.DATA_SOURCES = importlib.reload(data_sources).DATA_SOURCES
 
         # Clear the dataset cache
         clear_cache()

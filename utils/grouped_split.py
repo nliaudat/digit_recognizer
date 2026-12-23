@@ -61,6 +61,23 @@ def _merge_identical(images, groups):
     return [find(g) for g in groups], hashes
 
 
+def rows_from_source(images, groups, augmented, from_source):
+    """Return (mask, originals) for the rows marked in from_source.
+
+    mask: every row that shows one of their images, copies in other folders included.
+    originals: the marked real images, each one once.
+    """
+    merged, hashes = _merge_identical(images, [str(g) for g in groups])
+    marked = {g for g, m in zip(merged, from_source) if m}
+    mask = np.array([g in marked for g in merged], dtype=bool)
+    originals, seen = [], set()
+    for i, (h, a, m) in enumerate(zip(hashes, augmented, from_source)):
+        if m and not a and h not in seen:
+            seen.add(h)
+            originals.append(i)
+    return mask, np.array(originals, dtype=np.int64)
+
+
 def split_indices(images, groups, augmented, val_fraction, test_fraction=0.2, seed=0):
     """Return (train, val, test) row indices. val_fraction is taken from what is not test."""
     merged, hashes = _merge_identical(images, [str(g) for g in groups])

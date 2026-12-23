@@ -96,6 +96,43 @@ class StateCheckpointCallback(tf.keras.callbacks.Callback):
             save_training_state(state_path, controllers, self.model)
 
 
+class PhaseLogger(tf.keras.callbacks.Callback):
+    """Adds the loss and learning-rate phase that the epoch was trained with to its logs.
+
+    focal_gamma  gamma of the loss (0 = plain cross-entropy)
+    loss_phase   number of FOCAL_GAMMA_VALUES switched on so far
+    lr_phase     index in LR_SCHEDULER_SEQUENCE
+
+    Must run before the controllers, which change these values at the end of an epoch.
+    """
+    COLUMNS = ("focal_gamma", "loss_phase", "lr_phase")
+
+    def __init__(self, callbacks):
+        super().__init__()
+        self.callbacks = callbacks     # the live list: controllers are added to it later
+
+    def on_epoch_end(self, epoch, logs=None):
+        if logs is None:
+            return
+        focal = next((c for c in self.callbacks if hasattr(c, "current_gamma")), None)
+        schedule = next((c for c in self.callbacks if hasattr(c, "current_phase")), None)
+
+        loss = getattr(self.model, "loss", None)
+        if isinstance(loss, dict):
+            loss = next(iter(loss.values()), None)
+        gamma = getattr(loss, "gamma", None)
+        if gamma is None:
+            gamma = focal.current_gamma if focal else 0.0
+        logs["focal_gamma"] = float(gamma)
+
+        reached = 0.0
+        if focal:
+            ramping = getattr(focal, "_ramp_start_epoch", -1) >= 0
+            reached = focal._ramp_target_gamma if ramping else focal.current_gamma
+        logs["loss_phase"] = float(sum(reached >= g - 1e-6 for g in focal.gammas)) if focal else 0.0
+        logs["lr_phase"] = float(schedule.current_phase) if schedule else 0.0
+
+
 def create_callbacks(output_dir, tflite_manager, representative_data, total_epochs, monitor, debug=False, validation_data=None, x_train_raw=None):
     """Create comprehensive training callbacks with robust error handling"""
     
@@ -287,6 +324,8 @@ def create_callbacks(output_dir, tflite_manager, representative_data, total_epoc
         if debug:
             print(f"🔄 Using fallback path: {csv_path}")
     
+    callbacks.append(PhaseLogger(callbacks))   # before CSVLogger, which writes what it adds
+
     csv_logger = tf.keras.callbacks.CSVLogger(
         filename=csv_path,
         separator=',',

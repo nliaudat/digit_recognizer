@@ -165,10 +165,17 @@ def main():
     # Dataset and Testing Configuration
     parser.add_argument('--test_images', type=int, default=0,
                         help='Number of images to test per model. 0 means use the entire dataset.')
+    parser.add_argument('--split', choices=['all', 'test'], default=None,
+                        help="'test': only real images that train.py keeps out of training. Results go to "
+                             "held_out/ in the input directory, with every class score. "
+                             "'all' (default): every image, training images included.")
+    parser.add_argument('--sensor-noise', action='store_true',
+                        help='Add ±1 noise to the pixels in the ESP32 simulation (same noise in every run). '
+                             'A robustness test, not a measurement on an ESP32.')
     parser.add_argument('--all_datasets', action='store_true', default=True,
                         help='Use images from all available data sources (True by default).')
     parser.add_argument('--no-all_datasets', action='store_false', dest='all_datasets',
-                        help='Restrict testing to the standard test set only.')
+                        help='Same as --split test.')
 
     # Output and Debugging
     parser.add_argument('--list-failed', action='store_true',
@@ -186,9 +193,11 @@ def main():
     parser.add_argument('--no-simulate-esp32', action='store_false', dest='simulate_esp32',
                         help='Disable ESP32 simulation (faster benchmark, PC-only accuracy).')
     parser.add_argument('--simulate-esp32', action='store_true', default=True,
-                        help='Simulate ESP32 inference with uint8 I/O + sensor noise (default: True).')
+                        help='Simulate ESP32 inference with uint8 I/O (default: True).')
 
     args, unknown = parser.parse_known_args()
+    if args.split is None:
+        args.split = 'all' if args.all_datasets else 'test'
 
     # Handle --espdl inspection mode
     if args.espdl:
@@ -265,6 +274,7 @@ def main():
             model_list=[model_dir.name], tolerance=args.tolerance,
             update_csv=True, iot_compat=False,
             simulate_esp32=args.simulate_esp32,
+            split=args.split, sensor_noise=args.sensor_noise,
         )
         return
 
@@ -288,7 +298,7 @@ def main():
             list_failed=args.list_failed, save_failed=args.save_failed,
             output_dir=args.input_dir,
             override_classes=args.classes, override_color=args.color,
-            tolerance=args.tolerance,
+            tolerance=args.tolerance, split=args.split,
         )
         return
 
@@ -303,6 +313,7 @@ def main():
             override_classes=args.classes, override_color=args.color,
             model_list=args.model_list, tolerance=args.tolerance,
             iot_compat=args.iot_compat, simulate_esp32=args.simulate_esp32,
+            split=args.split, sensor_noise=args.sensor_noise,
         )
         return
 
@@ -323,6 +334,7 @@ def main():
         override_classes=args.classes, override_color=args.color,
         model_list=args.model_list, tolerance=args.tolerance,
         iot_compat=args.iot_compat, simulate_esp32=args.simulate_esp32,
+        split=args.split, sensor_noise=args.sensor_noise,
     )
 
 
