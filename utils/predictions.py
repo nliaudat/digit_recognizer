@@ -5,7 +5,7 @@ train.py and bench_predict.py write the same .npz file:
     name, source, label   one entry per image
     scores_float          float model, one row per image, one column per class
     scores_uint8          quantized model, dequantized
-    output                "softmax" or "logits": what the scores are
+    output                "softmax", "logits" or "unknown": what the scores are
 
 Scores are the raw model output: probabilities for a softmax model, logits for a logits
 model. A row of NaN means that the inference failed. A two-head model (v41, v42) has no
@@ -68,10 +68,18 @@ def tflite_scores(tflite_path, images):
 
 
 def output_type(scores):
-    """"softmax" when every score is a probability, else "logits". Give it many images."""
+    """What the rows of scores are: "softmax", "logits", or "unknown" if every inference failed.
+
+    Probabilities lie between 0 and 1 and each row sums to 1; logits can do the first
+    without the second. The median row is used, because a uint8 softmax rounds its sums.
+    """
     scores = np.asarray(scores)
-    scores = scores[~np.isnan(scores)]
-    return "softmax" if scores.size and scores.min() >= -0.01 and scores.max() <= 1.01 else "logits"
+    rows = scores[~np.isnan(scores).any(axis=1)]
+    if not rows.size:
+        return "unknown"
+    in_range = rows.min() >= -0.01 and rows.max() <= 1.01
+    sums_to_one = np.median(np.abs(rows.sum(axis=1) - 1.0)) <= 0.1
+    return "softmax" if in_range and sums_to_one else "logits"
 
 
 def save_predictions(path, names, sources, labels, scores_float=None, scores_uint8=None):

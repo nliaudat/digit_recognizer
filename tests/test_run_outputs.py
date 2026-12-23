@@ -14,7 +14,7 @@ from benchmark import data as bench_data
 from benchmark import results as bench_results
 from benchmark.predictor import TFLiteDigitPredictor
 from utils import multi_source_loader as loader
-from utils.predictions import FAILED, accuracy_summary, predicted_classes, tflite_scores
+from utils.predictions import FAILED, accuracy_summary, output_type, predicted_classes, tflite_scores
 from utils.run_record import RunRecord
 from utils.train_callbacks import PhaseLogger
 from utils.train_checkpoint import add_missing_log_columns
@@ -278,3 +278,14 @@ def test_failed_tflite_evaluation_fails_the_run(quick_training, monkeypatch):
     assert record["status"] == "failed" and "TFLite" in record["error"]
     assert "0.0000" not in [l.split()[-1] for l in (out / "training_config.txt").read_text(
         encoding="utf-8").splitlines() if "TFLite)" in l]
+
+
+def test_output_type_needs_rows_that_sum_to_one():
+    failed = [np.nan] * 10
+    one_hot = np.eye(10, dtype=np.float32)
+    assert output_type(one_hot) == "softmax"
+    assert output_type(np.vstack([one_hot, [failed]])) == "softmax"
+    assert output_type(np.full((3, 10), 0.2)) == "logits"      # in range, but sums to 2
+    assert output_type(np.full((3, 10), 0.1015625)) == "softmax"   # uint8 rounding
+    assert output_type([[4.0, -2.0], [1.0, 0.0]]) == "logits"
+    assert output_type([failed, failed]) == "unknown"
