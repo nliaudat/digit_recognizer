@@ -5,6 +5,8 @@ Handles: early stopping, model checkpointing, LR scheduling, CSV logging, etc.
 """
 
 import os
+from contextlib import contextmanager, nullcontext
+
 import numpy as np
 import tensorflow as tf
 
@@ -19,6 +21,50 @@ from utils.train_helpers import (
     PerClassAccuracyCallback
 )
 from utils.train_progressbar import TQDMProgressBar
+
+
+class EMAWeights(tf.keras.callbacks.SwapEMAWeights):
+    """Validate, checkpoint and restore the averaged weights instead of the raw ones.
+
+    Must be the first callback, so that all others see the averaged weights in
+    on_epoch_end. Does nothing if the optimizer was built without use_ema.
+    """
+
+    def __init__(self):
+        super().__init__(swap_on_epoch=True)
+        self._swapped_optimizer = None
+
+    def _uses_ema(self):
+        optimizer = self.model.optimizer
+        optimizer = getattr(optimizer, 'inner_optimizer', optimizer)   # LossScaleOptimizer
+        return getattr(optimizer, 'use_ema', False)
+
+    def _swap_variables(self):
+        if self._uses_ema():
+            super()._swap_variables()
+            self._swapped_optimizer = self.model.optimizer
+
+    def _finalize_ema_values(self):
+        if self._uses_ema():
+            super()._finalize_ema_values()
+
+    def on_epoch_begin(self, epoch, logs=None):
+        if self._ema_weights_in_model and self.model.optimizer is not self._swapped_optimizer:
+            self._ema_weights_in_model = False   # optimizer replaced: nothing to swap back
+        super().on_epoch_begin(epoch, logs)
+
+    @contextmanager
+    def raw_weights(self):
+        """Put the raw weights back in the model, and the averages in the optimizer."""
+        swap = self._ema_weights_in_model and self.model.optimizer is self._swapped_optimizer
+        if swap:
+            self._swap_variables()
+        try:
+            yield
+        finally:
+            if swap:
+                self._swap_variables()
+
 
 class StateCheckpointCallback(tf.keras.callbacks.Callback):
     """
@@ -45,7 +91,9 @@ class StateCheckpointCallback(tf.keras.callbacks.Callback):
         # but we still call save_training_state so optimizer weights are saved.
         controllers = [cb for cb in self.callbacks if hasattr(cb, 'get_state')]
         state_path = os.path.join(self.training_dir, "training_state.json")
-        save_training_state(state_path, controllers, self.model)
+        ema = next((cb for cb in self.callbacks if isinstance(cb, EMAWeights)), None)
+        with ema.raw_weights() if ema else nullcontext():
+            save_training_state(state_path, controllers, self.model)
 
 
 def create_callbacks(output_dir, tflite_manager, representative_data, total_epochs, monitor, debug=False, validation_data=None, x_train_raw=None):
@@ -369,5 +417,8 @@ def create_callbacks(output_dir, tflite_manager, representative_data, total_epoc
         callbacks.insert(0, _multihead_cb)
         if debug:
             print("🎯 CombinedAccuracyCallback prepended (multi-head val_accuracy)")
+
+    if getattr(params, 'USE_EMA', False):
+        callbacks.insert(0, EMAWeights())
 
     return callbacks
