@@ -863,8 +863,11 @@ class IntelligentFocalLossController(AdaptiveFocalLossController):
                                   f"(ε={epsilon}, cap=[{cap_min}, {cap_max}], "
                                   f"max weight: {np.max(class_weights):.2f}x)")
 
-                        # Force recompilation with same gamma but new alpha
-                        self._switch_to_focal_loss(epoch, self.current_gamma,
+                        # New alpha, and the next gamma even if its accuracy threshold
+                        # was not reached: the data may not allow that accuracy
+                        next_gamma = next((g for g in self.gammas if g > self.current_gamma),
+                                          self.current_gamma)
+                        self._switch_to_focal_loss(epoch, next_gamma,
                                                    f"{by_what} alpha adjustment")
                         self.plateau_count = 0
 
@@ -1031,6 +1034,7 @@ class DynamicSchedulerController(tf.keras.callbacks.Callback):
 
     Parameters are read from parameters.py:
         LR_SCHEDULER_THRESHOLDS  – list of val_acc values that trigger a switch
+        LR_SCHEDULER_STALL_EPOCHS – also switch after this many epochs without progress
         LR_SCHEDULER_SEQUENCE    – scheduler name for each phase (len = thresholds+1)
         LR_SCHEDULER_RESET_FRACTION – restore LR to this × LEARNING_RATE on switch
                                       (None = keep the current decayed LR)
@@ -1051,6 +1055,10 @@ class DynamicSchedulerController(tf.keras.callbacks.Callback):
 
         self.current_phase = 0
         self.phase_switched_epoch = {}   # threshold → epoch it fired
+        self.stall_epochs = getattr(params, 'LR_SCHEDULER_STALL_EPOCHS', None)
+        self.min_delta = getattr(params, 'EARLY_STOPPING_MIN_DELTA', 0.0)
+        self.best_acc = 0.0
+        self.stalled = 0                 # epochs since val_accuracy last improved
 
     # ------------------------------------------------------------------
     def on_train_begin(self, logs=None):
@@ -1082,6 +1090,12 @@ class DynamicSchedulerController(tf.keras.callbacks.Callback):
             return
         val_acc = logs.get('val_accuracy', 0.0)
 
+        if val_acc > self.best_acc + self.min_delta:
+            self.best_acc = val_acc
+            self.stalled = 0
+        else:
+            self.stalled += 1
+
         # Walk thresholds in order; only fire if still in the corresponding phase
         for i, threshold in enumerate(self.thresholds):
             target_phase = i + 1
@@ -1092,7 +1106,16 @@ class DynamicSchedulerController(tf.keras.callbacks.Callback):
                           f"→ switching to phase {target_phase} "
                           f"({self.scheduler_sequence[target_phase]})")
                     self._activate_phase(target_phase, epoch + 1)
-                break   # only one switch per epoch
+                    self.stalled = 0
+                return   # only one switch per epoch
+
+        target_phase = self.current_phase + 1
+        if self.stall_epochs and self.stalled >= self.stall_epochs and target_phase <= len(self.thresholds):
+            self.phase_switched_epoch[self.thresholds[target_phase - 1]] = epoch
+            print(f"\n🔀 Epoch {epoch+1}: no better val_acc for {self.stalled} epochs "
+                  f"→ switching to phase {target_phase} ({self.scheduler_sequence[target_phase]})")
+            self._activate_phase(target_phase, epoch + 1)
+            self.stalled = 0
 
     # ------------------------------------------------------------------
     def _activate_phase(self, phase, epoch):
@@ -1210,6 +1233,8 @@ class DynamicSchedulerController(tf.keras.callbacks.Callback):
         state = {
             'current_phase': int(self.current_phase),
             'epoch_offset': int(self.lr_proxy.epoch_offset),
+            'best_acc': float(self.best_acc),
+            'stalled': int(self.stalled),
             'phase_switched_epoch': {str(k): int(v) for k, v in self.phase_switched_epoch.items()},
         }
         return state
@@ -1218,6 +1243,8 @@ class DynamicSchedulerController(tf.keras.callbacks.Callback):
         """Restore mutable state from a dict previously returned by :meth:`get_state`."""
         self.current_phase = int(state.get('current_phase', 0))
         self.lr_proxy.epoch_offset = int(state.get('epoch_offset', 0))
+        self.best_acc = float(state.get('best_acc', 0.0))
+        self.stalled = int(state.get('stalled', 0))
         self.phase_switched_epoch = {float(k): int(v) for k, v in state.get('phase_switched_epoch', {}).items()}
         # Store restored phase so on_train_begin doesn't reset to phase 0
         self._restored_phase = self.current_phase

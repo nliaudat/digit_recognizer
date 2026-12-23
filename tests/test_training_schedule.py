@@ -90,3 +90,52 @@ def test_averaged_weights_are_validated_saved_and_kept(tmp_path, monkeypatch, us
 
 # Validation accuracy levels off at 0.96, as the 10-class runs do: no threshold is ever reached
 PLATEAU = [0.90, 0.94, 0.95, 0.96] + [0.96] * 40
+
+
+def _scheduler(monkeypatch):
+    for name, value in (("LR_SCHEDULER_THRESHOLDS", [0.985, 0.992]), ("LR_SCHEDULER_RESET_FRACTION", [0.5, 0.4]),
+                        ("LR_SCHEDULER_SEQUENCE", ["reduce_on_plateau", "reduce_on_plateau", "cosine"])):
+        monkeypatch.setattr(params, name, value)
+    controller = DynamicSchedulerController(DynamicLRProxy())
+    controller.set_model(_model())
+    controller.on_train_begin()
+    return controller
+
+
+def test_scheduler_reaches_its_last_phase_without_the_thresholds(monkeypatch):
+    controller = _scheduler(monkeypatch)
+    phases = []
+    for epoch, accuracy in enumerate(PLATEAU):
+        controller.on_epoch_end(epoch, {"val_accuracy": accuracy})
+        phases.append(controller.current_phase)
+
+    assert phases[3] == 0                                   # not while it still improves
+    assert phases[3 + params.EARLY_STOPPING_PATIENCE - 1] == 2   # before training is stopped
+
+
+def test_scheduler_stall_count_survives_a_resume(monkeypatch):
+    first = _scheduler(monkeypatch)
+    for epoch in range(6):
+        first.on_epoch_end(epoch, {"val_accuracy": 0.96})
+    resumed = _scheduler(monkeypatch)
+    resumed.set_state(json.loads(json.dumps(first.get_state())))
+    assert (resumed.best_acc, resumed.stalled) == (first.best_acc, first.stalled) == (0.96, 5)
+
+
+def test_focal_gamma_rises_on_a_plateau_below_the_thresholds(monkeypatch):
+    monkeypatch.setattr(params, "FOCAL_GAMMA_RAMP_EPOCHS", 3)
+    model = _model()
+    model.loss = DynamicSparseFocalLoss(gamma=0.0, alpha=0.45, from_logits=False)
+    controller = IntelligentFocalLossController([0.992, 0.995, 0.997], [0.5, 1.0, 2.0], plateau_patience=8)
+    controller.set_model(model)
+    controller.val_ds = object()
+    monkeypatch.setattr(controller, "_get_per_class_accuracy", lambda: np.full(params.NB_CLASSES, 0.96))
+
+    gammas = []
+    for epoch, accuracy in enumerate(PLATEAU):
+        controller.on_epoch_end(epoch, {"val_accuracy": accuracy})
+        gammas.append(float(model.loss.gamma.numpy()))
+
+    assert gammas[4] == 0.0
+    assert gammas == sorted(gammas)
+    assert 0.5 in gammas and gammas[-1] == 2.0
