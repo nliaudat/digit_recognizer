@@ -37,3 +37,27 @@ def test_training_conversion_keeps_div_in_float(tmp_path, monkeypatch, method, u
     expected = np.uint8 if uint8_io else np.float32
     assert interpreter.get_input_details()[0]["dtype"] == expected
     assert interpreter.get_output_details()[0]["dtype"] == expected
+
+
+def test_backup_calibration_has_the_training_range(tmp_path, monkeypatch):
+    params = modelmanager.params
+    # Inference preprocessing returns int8 here, which is not what the model was trained on
+    for name, value in (("QUANTIZE_MODEL", True), ("ESP_DL_QUANTIZE", True), ("USE_QAT", False)):
+        monkeypatch.setattr(params, name, value)
+    manager = modelmanager.TFLiteModelManager(str(tmp_path))
+    ramp = np.linspace(0, 255, int(np.prod(params.INPUT_SHAPE))).astype(np.uint8)
+    manager.cached_x_train = np.stack([ramp.reshape(params.INPUT_SHAPE)] * 2)
+    converters = []
+
+    def stop_before_converting(converter, quantize=False):
+        converters.append(converter)
+        raise RuntimeError("stop")
+
+    monkeypatch.setattr(manager, "_apply_xnnpack_fix", stop_before_converting)
+    monkeypatch.setattr(manager, "save_as_tflite_simple_keras3", lambda *a, **k: (None, 0))
+    manager._convert_standard_quantized(_model_with_div(), "m.tflite")
+
+    samples = np.concatenate([s[0] for s in converters[0].representative_dataset()])
+    assert samples.dtype == np.float32
+    assert samples.min() == pytest.approx(0.0, abs=0.01)
+    assert samples.max() == pytest.approx(1.0, abs=0.01)

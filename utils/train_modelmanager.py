@@ -331,7 +331,7 @@ class TFLiteModelManager:
                         (x_train_raw, _), _, _ = get_data_splits()
                     
                     calibration_data = x_train_raw[:params.QUANTIZE_NUM_SAMPLES]
-                    calibration_processed = preprocess_for_inference(calibration_data)
+                    calibration_processed = preprocess_for_training(calibration_data)
                     
                     # Ensure proper format for quantization
                     if calibration_processed.dtype != np.float32:
@@ -899,7 +899,7 @@ class TFLiteModelManager:
                         calibration_data = x_train_raw[:num_samples]
                         
                         # Preprocess properly
-                        calibration_processed = preprocess_for_inference(calibration_data)
+                        calibration_processed = preprocess_for_training(calibration_data)
                         
                         # Ensure proper format
                         if calibration_processed.dtype != np.float32:
