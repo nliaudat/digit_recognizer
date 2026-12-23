@@ -237,8 +237,7 @@ def create_augmentation_pipeline():
         augmentation_layers.append(
             tf.keras.layers.RandomRotation(
                 factor=rotation_factor,
-                fill_mode='constant',
-                fill_value=0.0,
+                fill_mode='nearest',
                 name='random_rotation'
             )
         )
@@ -269,8 +268,7 @@ def create_augmentation_pipeline():
             tf.keras.layers.RandomTranslation(
                 height_factor=params.AUGMENTATION_HEIGHT_SHIFT_RANGE,
                 width_factor=params.AUGMENTATION_WIDTH_SHIFT_RANGE,
-                fill_mode='constant',
-                fill_value=0.0,
+                fill_mode='nearest',
                 name='random_translation'
             )
         )
@@ -281,8 +279,7 @@ def create_augmentation_pipeline():
             tf.keras.layers.RandomZoom(
                 height_factor=params.AUGMENTATION_ZOOM_RANGE,
                 width_factor=params.AUGMENTATION_ZOOM_RANGE,
-                fill_mode='constant',
-                fill_value=0.0,
+                fill_mode='nearest',
                 name='random_zoom'
             )
         )
