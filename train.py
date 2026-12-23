@@ -57,7 +57,7 @@ from config import (
 )
 from tuner import run_architecture_tuning
 from utils import (
-    get_calibration_data, get_data_splits, preprocess_for_inference,
+    get_calibration_data, get_data_splits,
     preprocess_for_training, suppress_all_output
 )
 from utils.augmentation import (
@@ -413,6 +413,12 @@ def run_comprehensive_analysis(model, history, training_dir, x_test, y_test, deb
         return False
 
 
+def _saved_test_accuracy(training_dir):
+    """Test accuracy that train_model measured, with the preprocessing the Keras model expects."""
+    with open(os.path.join(training_dir, "training_config.json"), encoding="utf-8") as f:
+        return json.load(f)["test_accuracy_keras"]
+
+
 # --------------------------------------------------------------------------- #
 #  Helper: quick sanity check of every architecture (used by --test_all_models)
 # --------------------------------------------------------------------------- #
@@ -431,16 +437,7 @@ def test_all_models(debug: bool = False):
             model, hist, out_dir = train_model(debug=debug)
             if model is None:
                 raise RuntimeError("Training returned None")
-            # Load test data for a quick evaluation
-            (_, _), (_, _), (x_test_raw, y_test_raw) = get_data_splits()
-            x_test = preprocess_for_inference(x_test_raw)
-            if arch == "original_haverland":
-                y_test = tf.keras.utils.to_categorical(
-                    y_test_raw, params.NB_CLASSES
-                )
-            else:
-                y_test = y_test_raw
-            test_acc = model.evaluate(x_test, y_test, verbose=0)[1]
+            test_acc = _saved_test_accuracy(out_dir)
             results[arch] = {"accuracy": test_acc, "dir": out_dir}
             print(f"✅ {arch} – test accuracy: {test_acc:.4f}")
         except Exception as exc:
@@ -481,16 +478,7 @@ def train_specific_models(models_to_train, debug: bool = False, no_cleanup: bool
             model, hist, out_dir = train_model(debug=debug, no_cleanup=no_cleanup, full_analysis=full_analysis)
             if model is None:
                 raise RuntimeError("Training returned None")
-            # Quick test accuracy
-            (_, _), (_, _), (x_test_raw, y_test_raw) = get_data_splits()
-            x_test = preprocess_for_inference(x_test_raw)
-            if arch == "original_haverland":
-                y_test = tf.keras.utils.to_categorical(
-                    y_test_raw, params.NB_CLASSES
-                )
-            else:
-                y_test = y_test_raw
-            test_acc = model.evaluate(x_test, y_test, verbose=0)[1]
+            test_acc = _saved_test_accuracy(out_dir)
             results[arch] = {"accuracy": test_acc, "dir": out_dir}
             print(f"✅ {arch} – test accuracy: {test_acc:.4f}")
         except Exception as exc:
@@ -752,12 +740,31 @@ def main():
             print("   Reason: model object is None (check logs above for architecture/compilation errors)")
 
 
+def apply_tuned_hyperparameters(best_hps):
+    """Put the tuner's best trial into params, matching how tuner.py trained it."""
+    params.OPTIMIZER_TYPE = best_hps['optimizer']
+    params.LEARNING_RATE = float(best_hps['learning_rate'])
+    params.BATCH_SIZE = int(best_hps['batch_size'])
+    if best_hps.get('dropout_rate') not in (None, ''):
+        params.DEFAULT_DROPOUT_RATE = float(best_hps['dropout_rate'])
+
+    one_hot = params.MODEL_ARCHITECTURE == "original_haverland"
+    if best_hps.get('gamma', 0.0) > 0:
+        params.LOSS_TYPE = "focal_loss"
+        params.FOCAL_GAMMA = float(best_hps['gamma'])
+        params.FOCAL_ALPHA = float(best_hps['alpha'])
+    else:
+        params.LOSS_TYPE = "categorical_crossentropy" if one_hot else "sparse_categorical_crossentropy"
+        params.LABEL_SMOOTHING = float(best_hps.get('label_smoothing', 0.0))
+
+
 def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, full_analysis: bool = True):
     """Main training function with comprehensive quantization handling"""
     try:
         setup_tensorflow_logging(debug)
         set_all_seeds(params.SHUFFLE_SEED)
-        
+        if best_hps:
+            apply_tuned_hyperparameters(best_hps)
 
         
         # Validate quantization parameters
@@ -906,10 +913,12 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
         # -----------------------------------------------------------------
         #  Resume Training Logic (Phase 1: model weights)
         # -----------------------------------------------------------------
+        resume_dir = None   # folder of the run being resumed, once its weights are loaded
         if hasattr(params, 'RESUME_MODEL_PATH') and params.RESUME_MODEL_PATH:
             print(f"🔄 Resuming from checkpoint: {params.RESUME_MODEL_PATH}")
             try:
                 model.load_weights(params.RESUME_MODEL_PATH)
+                resume_dir = os.path.dirname(os.path.abspath(params.RESUME_MODEL_PATH))
                 print("   ✅ Model weights loaded successfully")
             except Exception as e:
                 print(f"   ❌ Failed to load weights: {e}")
@@ -1048,27 +1057,12 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
         #  Resume Training Logic (Phase 2: controller states + optimizer)
         #  Must come AFTER create_callbacks so controller callbacks exist.
         # -----------------------------------------------------------------
-        if hasattr(params, 'RESUME_MODEL_PATH') and params.RESUME_MODEL_PATH:
-            # Auto-detect INITIAL_EPOCH from training_log.csv
-            csv_path = os.path.join(training_dir, "training_log.csv")
-            if os.path.exists(csv_path):
-                try:
-                    import pandas as _pd
-                    df = _pd.read_csv(csv_path)
-                    if 'epoch' in df.columns and len(df) > 0:
-                        params.INITIAL_EPOCH = int(df['epoch'].max()) + 1
-                        print(f"   ✅ Auto-detected INITIAL_EPOCH = {params.INITIAL_EPOCH} from {csv_path}")
-                except Exception as e:
-                    print(f"   ⚠️  Could not read CSV for INITIAL_EPOCH: {e}")
-
-            # Restore controller states + optimizer weights
-            state_path = os.path.join(training_dir, "training_state.json")
-            if os.path.exists(state_path):
-                from utils.train_checkpoint import load_training_state
-                controllers = [cb for cb in callbacks if hasattr(cb, 'get_state')]
-                load_training_state(state_path, controllers, model)
-            else:
-                print("   ⚠️  No training_state.json found — optimizer/scheduler start fresh")
+        if resume_dir:
+            from utils.train_checkpoint import restore_previous_run
+            controllers = [cb for cb in callbacks if hasattr(cb, 'get_state')]
+            params.INITIAL_EPOCH = restore_previous_run(
+                resume_dir, training_dir, controllers, model, params.INITIAL_EPOCH
+            )
 
         # Start training
         print("\n🎯 Starting training...")

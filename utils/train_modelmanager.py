@@ -93,13 +93,7 @@ class TFLiteModelManager:
         if self.debug:
             print(f"Checkpoint saved: {ckpt_path}")
 
-        if accuracy > self.best_accuracy:
-            self.best_accuracy = accuracy
-            best_path = os.path.join(self.output_dir, "best_model.keras")
-            model.save(best_path)
-            if self.debug:
-                print(f"New best model saved: {best_path}")
-
+        # best_model.keras belongs to the ModelCheckpoint callback, which sees every epoch
         return ckpt_path
 
     # -----------------------------------------------------------------
@@ -953,6 +947,8 @@ class TFLiteModelManager:
         if not self.verify_model_for_conversion(model):
             print("Skipping TFLite conversion – model failed verification")
             return None
+
+        self.best_accuracy = accuracy
 
         if self.debug:
             print(f"New best accuracy: {accuracy:.4f} – converting to TFLite…")

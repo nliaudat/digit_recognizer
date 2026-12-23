@@ -41,9 +41,45 @@ def set_cached_in_memory(images: np.ndarray, labels: np.ndarray) -> None:
 # ---------------------------------------------------------------------------
 
 
+def _scan_files(folder: str):
+    """Yield (relative path, size, mtime) for every file below folder."""
+    pending = [folder]
+    while pending:
+        with os.scandir(pending.pop()) as entries:
+            for entry in entries:
+                if entry.is_dir():
+                    pending.append(entry.path)
+                else:
+                    info = entry.stat()
+                    yield os.path.relpath(entry.path, folder), info.st_size, info.st_mtime_ns
+
+
+def source_content_signature(source_configs: list) -> str:
+    """
+    Digest of what the sources hold on disk: the text of each label file, and the
+    name, size and modification time of each image.
+    """
+    digest = hashlib.md5()
+    for source in source_configs:
+        path = source.get("path")
+        if not path or not os.path.isdir(path):
+            continue
+        if source.get("type") == "label_file":
+            label_file = os.path.join(path, source.get("labels", "labels.txt"))
+            if os.path.isfile(label_file):
+                with open(label_file, "rb") as f:
+                    digest.update(f.read())
+            path = os.path.join(path, "images")
+            if not os.path.isdir(path):
+                continue
+        digest.update(repr((source.get("name"), sorted(_scan_files(path)))).encode())
+    return digest.hexdigest()
+
+
 def _fingerprint_sources(source_configs: list) -> str:
-    """Deterministic JSON fingerprint of a list of source dicts."""
-    return json.dumps(source_configs, sort_keys=True, default=str)
+    """Deterministic JSON fingerprint of a list of source dicts and their files."""
+    config = json.dumps(source_configs, sort_keys=True, default=str)
+    return f"{config}|content={source_content_signature(source_configs)}"
 
 
 def dataset_cache_key(source_configs: list, nb_classes: int,

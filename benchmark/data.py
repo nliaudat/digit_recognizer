@@ -19,7 +19,7 @@ import numpy as np
 from tqdm import tqdm
 
 import config as params
-from utils.cache import load_disk_cache, save_disk_cache, dataset_cache_path
+from utils.cache import load_disk_cache, save_disk_cache, dataset_cache_path, source_content_signature
 from utils.multi_source_loader import clear_cache
 from utils.preprocess import preprocess_for_inference
 from .predictor import get_model_metadata, is_valid_tflite_model
@@ -332,7 +332,8 @@ def load_test_dataset_with_labels(num_samples=0, use_all_datasets=True):
     cache_str = (f"{sources_fingerprint}|classes={params.NB_CLASSES}"
                  f"|channels={params.INPUT_CHANNELS}"
                  f"|w={params.INPUT_WIDTH}|h={params.INPUT_HEIGHT}"
-                 f"|all={use_all_datasets}")
+                 f"|all={use_all_datasets}"
+                 f"|content={source_content_signature(params.DATA_SOURCES)}")
     cache_key = hashlib.md5(cache_str.encode()).hexdigest()[:12]
     cache_dir = getattr(params, "DATASET_CACHE_DIR", ".dataset_cache")
     os.makedirs(cache_dir, exist_ok=True)
