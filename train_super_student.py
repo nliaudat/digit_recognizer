@@ -450,17 +450,9 @@ def run_super_student_training(
     opt_type = params.OPTIMIZER_TYPE
     if opt_type == "nadam":
         optimizer = tf.keras.optimizers.Nadam(learning_rate=lr)
-    elif opt_type == "adam" or opt_type == "adamw":
-        # AdamW needs tensorflow-addons; fall back to Adam if unavailable
-        try:
-            import tensorflow_addons as tfa
-            optimizer = tfa.optimizers.AdamW(
-                learning_rate=lr,
-                weight_decay=dist_cfg.SUPER_STUDENT_WEIGHT_DECAY,
-                beta_1=0.9, beta_2=0.999,
-            )
-        except ImportError:
-            optimizer = tf.keras.optimizers.Adam(learning_rate=lr, beta_1=0.9, beta_2=0.999)
+    elif opt_type == "adamw":
+        optimizer = tf.keras.optimizers.AdamW(
+            learning_rate=lr, weight_decay=dist_cfg.SUPER_STUDENT_WEIGHT_DECAY)
     elif opt_type == "rmsprop":
         optimizer = tf.keras.optimizers.RMSprop(learning_rate=lr)
     elif opt_type == "sgd":

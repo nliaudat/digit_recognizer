@@ -10,12 +10,6 @@ from tensorflow.keras.optimizers.schedules import (
     CosineDecayRestarts, ExponentialDecay
 )
 
-# Optional/Third-party Keras-related imports
-try:
-    import tensorflow_addons as tfa
-except ImportError:
-    tfa = None
-
 from utils.optimizers import SAMModelWrapper
 
 # Project imports
@@ -404,26 +398,15 @@ def compile_model(model, loss_type='sparse'):
         print(f"🔧 Using Nadam optimizer (beta1={params.ADAM_BETA_1}, beta2={params.ADAM_BETA_2})")
         
     elif params.OPTIMIZER_TYPE == "adamw":
-        # Note: AdamW might require tensorflow-addons or newer TF version
-        if tfa is not None:
-            optimizer = tfa.optimizers.AdamW(
-                learning_rate=params.LEARNING_RATE,
-                weight_decay=params.ADAMW_WEIGHT_DECAY,
-                beta_1=params.ADAMW_BETA_1,
-                beta_2=params.ADAMW_BETA_2,
-                epsilon=params.ADAMW_EPSILON,
-                **ema_kwargs
-            )
-            print(f"🔧 Using AdamW optimizer (weight_decay={params.ADAMW_WEIGHT_DECAY})")
-        else:
-            print("⚠️  tensorflow-addons not available, falling back to Adam")
-            optimizer = tf.keras.optimizers.Adam(
-                learning_rate=params.LEARNING_RATE,
-                beta_1=params.ADAM_BETA_1,
-                beta_2=params.ADAM_BETA_2,
-                epsilon=params.ADAM_EPSILON,
-                **ema_kwargs
-            )
+        optimizer = tf.keras.optimizers.AdamW(
+            learning_rate=params.LEARNING_RATE,
+            weight_decay=params.ADAMW_WEIGHT_DECAY,
+            beta_1=params.ADAMW_BETA_1,
+            beta_2=params.ADAMW_BETA_2,
+            epsilon=params.ADAMW_EPSILON,
+            **ema_kwargs
+        )
+        print(f"🔧 Using AdamW optimizer (weight_decay={params.ADAMW_WEIGHT_DECAY})")
     else:
         raise ValueError(f"❌ Unsupported optimizer type: {params.OPTIMIZER_TYPE}")
     

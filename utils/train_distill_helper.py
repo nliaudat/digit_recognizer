@@ -456,12 +456,7 @@ def train_student_distillation(
     if opt_type == "nadam":
         optimizer = tf.keras.optimizers.Nadam(learning_rate=lr)
     elif opt_type == "adamw":
-        try:
-            import tensorflow_addons as tfa
-            optimizer = tfa.optimizers.AdamW(learning_rate=lr, weight_decay=dist_cfg.SUPER_STUDENT_WEIGHT_DECAY)
-        except ImportError:
-            logger.warning("⚠️  tensorflow-addons not available, using Adam")
-            optimizer = tf.keras.optimizers.Adam(learning_rate=lr)
+        optimizer = tf.keras.optimizers.AdamW(learning_rate=lr, weight_decay=dist_cfg.SUPER_STUDENT_WEIGHT_DECAY)
     elif opt_type == "rmsprop":
         optimizer = tf.keras.optimizers.RMSprop(learning_rate=lr)
     elif opt_type == "sgd":
