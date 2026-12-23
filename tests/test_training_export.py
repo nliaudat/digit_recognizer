@@ -61,3 +61,24 @@ def test_backup_calibration_has_the_training_range(tmp_path, monkeypatch):
     assert samples.dtype == np.float32
     assert samples.min() == pytest.approx(0.0, abs=0.01)
     assert samples.max() == pytest.approx(1.0, abs=0.01)
+
+
+def test_each_export_name_gets_the_matching_variant(tmp_path, monkeypatch):
+    (tmp_path / "digit_recognizer_v24.tflite").write_text("written by train.py")
+
+    def fake_convert(output_integer_quantized_tflite=False, **kwargs):
+        suffixes = ["_dynamic_range_quant", "_float16", "_float32"]
+        if output_integer_quantized_tflite:
+            suffixes += ["_full_integer_quant", "_integer_quant"]
+        for suffix in suffixes:
+            (tmp_path / f"m{suffix}.tflite").write_text(suffix)
+
+    monkeypatch.setattr(quantize_espdl.onnx2tf, "convert", fake_convert)
+    quantize_espdl.tflite_suite_export(
+        str(tmp_path / "m.onnx"), [tf.zeros((1, 3, 4, 4))],
+        SimpleNamespace(target="esp32"), str(tmp_path / "m_esp32.espdl"))
+
+    assert (tmp_path / "m_esp32_quantized_integer_quant_float32.tflite").read_text() == "_integer_quant"
+    assert (tmp_path / "m_esp32_quantized_float32.tflite").read_text() == "_float32"
+    assert (tmp_path / "m_float32.tflite").read_text() == "_float32"
+    assert (tmp_path / "digit_recognizer_v24.tflite").read_text() == "written by train.py"

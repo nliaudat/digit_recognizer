@@ -343,6 +343,20 @@ print("[Worker] ESP-DL Quantization finished successfully!")
         print(f"❌ Export FAILED: {espdl_path} not found")
         sys.exit(1)
 
+def copy_onnx2tf_output(output_dir, onnx_path, suffix, target_path):
+    """Copy the one file onnx2tf wrote for this variant, e.g. <model>_float32.tflite.
+
+    onnx2tf writes several variants per call, so the name must match exactly.
+    """
+    stem = os.path.splitext(os.path.basename(onnx_path))[0]
+    source = os.path.join(output_dir, f"{stem}{suffix}.tflite")
+    if not os.path.isfile(source):
+        print(f"   ⚠️ onnx2tf did not write {os.path.basename(source)}")
+        return False
+    shutil.copy2(source, target_path)
+    print(f"   ✅ Saved: {os.path.basename(target_path)}")
+    return True
+
 def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
     """Generates the full suite of TFLite variants.
     
@@ -404,25 +418,7 @@ def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
             overwrite_input_shape=["input", 1, params.INPUT_CHANNELS, params.INPUT_HEIGHT, params.INPUT_WIDTH],
             output_integer_quantized_tflite=True,
         )
-        patterns = ["model_integer_only.tflite", "model.tflite"]
-        found = False
-        for p in patterns:
-            src = os.path.join(output_dir, p)
-            if os.path.exists(src):
-                if os.path.abspath(src) != os.path.abspath(int_quant_target):
-                    shutil.move(src, int_quant_target)
-                found = True; break
-        if not found:
-            # Scan only the top-level directory; never reach into full_models/
-            for f in os.listdir(output_dir):
-                if not f.endswith(".tflite"):
-                    continue
-                src = os.path.join(output_dir, f)
-                if os.path.isfile(src) and all(x not in f for x in ["quantized", "espdl"]):
-                    shutil.move(src, int_quant_target)
-                    found = True; break
-        if found:
-            print(f"   ✅ Saved: {os.path.basename(int_quant_target)}")
+        copy_onnx2tf_output(output_dir, onnx_path, "_integer_quant", int_quant_target)
     except Exception as e:
         print(f"   ⚠️ _integer_quant_float32 failed: {e}")
 
@@ -484,24 +480,7 @@ def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
                 overwrite_input_shape=["input", 1, params.INPUT_CHANNELS, params.INPUT_HEIGHT, params.INPUT_WIDTH],
                 **flags
             )
-            patterns = ["model_integer_only.tflite", "model.tflite"]
-            found = False
-            for p in patterns:
-                src = os.path.join(output_dir, p)
-                if os.path.exists(src):
-                    if os.path.abspath(src) != os.path.abspath(target_path):
-                        shutil.move(src, target_path)
-                    found = True; break
-            if not found:
-                # Scan only the top-level directory; never reach into full_models/
-                for f in os.listdir(output_dir):
-                    if not f.endswith(".tflite"):
-                        continue
-                    src = os.path.join(output_dir, f)
-                    if os.path.isfile(src) and all(x not in f for x in ["quantized", "espdl"]):
-                        shutil.move(src, target_path)
-                        found = True; break
-            if found: print(f"   ✅ Saved: {os.path.basename(target_path)}")
+            copy_onnx2tf_output(output_dir, onnx_path, suffix, target_path)
         except Exception as e:
             print(f"   ⚠️ Variant {suffix} failed: {e}")
 
