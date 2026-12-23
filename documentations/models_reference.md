@@ -63,7 +63,7 @@ v41 and v42 rank by their broken uint8 exports; their float32 accuracy is 93.12 
 ## Findings across models
 
 - **Logits exports beat softmax exports for the same architecture** after TQT in most July pairs, clearly for v16 (99.41 vs 98.61 at 10 classes, 96.05 vs 93.09 at 100). The exceptions are small: v39 at 10 classes, and v23 at 100 classes where softmax is higher by about 1 point. In April (QAT) the two were close and either could win.
-- **Distillation (July, softmax)** raised v16 (98.61 → 99.19), v23 (97.79 → 98.04) and v24 (97.95 → 98.45), but lowered v40 (99.03 → 97.20). None beats the logits export of the same model.
+- **Distillation (July, softmax)** raised v16 (98.61 → 99.19), v23 (97.79 → 98.04) and v24 (97.95 → 98.45), but lowered v40 (99.03 → 97.20). None beats the logits export of the same model. These runs also came out unsure: on real held-out images the distilled v16, v24 and v40 have a median confidence of about 0.5 and never reach 0.90, against 82-87 % of the images for the same models trained normally. The cause, a student compared at temperature 1 with softened targets, was fixed on 2026-12-23. No model has been distilled again since.
 - **Quantization cost** is below 0.1 point for most models. Exceptions: v24 (the `DIV` problem), v40 at 100 classes (about 0.35), v41 and v42 (broken).
 - **100 classes is much harder** for small models: April grayscale accuracy ranges from about 76 % to 95 %.
 
@@ -544,7 +544,7 @@ April 2026 benchmark: no result.
 **Parameters:** RGB 97,562 (10 classes), 106,292 (100). Grayscale 97,082 (10), 105,812 (100).
 
 - Each block trains with 3×3, 1×1 and identity branches. Widths 24, 32, 32, 48, 48, 64 → 1×1 head 96.
-- Call `reparameterize()` before export to fold the branches. The parameter counts above are for the multi-branch training form.
+- Every exporter folds the branches into single convolutions (`models/_reparam.py`), which leaves 86,730 parameters at 10 classes. The runs below were exported before this worked, with all their branches. The parameter counts above are for the multi-branch training form.
 
 **July 2026 benchmark (RGB, TQT)**
 
@@ -637,6 +637,19 @@ The uint8 export is broken (7.01 %). Float32 is 94.20 %.
 | 100 | TQT softmax 0712_1446 | 195.8 | 94.20 | 97.54 | 7.01 | 851 |
 
 April 2026 benchmark: no result.
+
+### v46: re-parameterized inverted bottlenecks
+
+**Source:** [`models/digit_recognizer_v46.py`](../models/digit_recognizer_v46.py)
+
+**Parameters:** RGB, 10 classes: 61,378 in training, 54,058 exported. 3.50 M multiply-accumulates, against 4.78 M for v16 and 4.42 M for v43.
+
+- Stem 16 → one fused inverted bottleneck (24) → four inverted bottlenecks (24, 40, 40, 40; depthwise 3×3 and 5×5), as in MobileNetV4.
+- Each of those four depthwise convolutions trains as k×k + 3×3 + 1×1 + identity, as in MobileOne and RepViT. The exporters fold them into one.
+- Head of v43: one weight per position instead of average pooling.
+- Same TFLite operators as v43. The uint8 file is about 91 KB (10 classes). A test export for ESP-DL (`esp32`, 8 bits) works.
+
+Not trained fully or benchmarked yet, so there is no accuracy to compare.
 
 ### original_haverland: reference baseline
 
