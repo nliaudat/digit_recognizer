@@ -70,3 +70,15 @@ def test_calibration_images_are_the_same_in_every_run():
     images = np.arange(1000)
     first, second = (quantize_espdl.get_progressive_calibration_data(images, 50) for _ in range(2))
     np.testing.assert_array_equal(first, second)
+
+
+@pytest.mark.parametrize("chip", ["esp32", "esp32s3", "esp32p4"])
+def test_every_chip_gets_an_integer_model(chip):
+    from esp_ppq.api.espdl_interface import get_target_platform
+    platform = get_target_platform(quantize_espdl.esp_ppq_target(chip), 8)
+    assert platform.name.endswith("INT8"), platform
+
+
+def test_unknown_chip_is_refused():
+    with pytest.raises(ValueError):
+        quantize_espdl.esp_ppq_target("esp32c3")

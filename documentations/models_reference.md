@@ -65,6 +65,7 @@ v41 and v42 rank by their broken uint8 exports; their float32 accuracy is 93.12 
 - **Logits exports beat softmax exports for the same architecture** after TQT in most July pairs, clearly for v16 (99.41 vs 98.61 at 10 classes, 96.05 vs 93.09 at 100). The exceptions are small: v39 at 10 classes, and v23 at 100 classes where softmax is higher by about 1 point. In April (QAT) the two were close and either could win.
 - **Distillation (July, softmax)** raised v16 (98.61 → 99.19), v23 (97.79 → 98.04) and v24 (97.95 → 98.45), but lowered v40 (99.03 → 97.20). None beats the logits export of the same model. These runs also came out unsure: on real held-out images the distilled v16, v24 and v40 have a median confidence of about 0.5 and never reach 0.90, against 82-87 % of the images for the same models trained normally. The cause, a student compared at temperature 1 with softened targets, was fixed on 2026-12-23. No model has been distilled again since.
 - **Quantization cost** is below 0.1 point for most models. Exceptions: v24 (the `DIV` problem), v40 at 100 classes (about 0.35), v41 and v42 (broken).
+- **ESP-DL files for the original ESP32** (`*_esp32.espdl`) made before 2026-12-23 are float models, because esp-ppq does not know a target of that name. Export them again with `quantize_espdl.py`. The `esp32s3`, `esp32p4` and TFLite files are not affected.
 - **100 classes is much harder** for small models: April grayscale accuracy ranges from about 76 % to 95 %.
 
 ## Models
@@ -647,7 +648,7 @@ April 2026 benchmark: no result.
 - Stem 16 → one fused inverted bottleneck (24) → four inverted bottlenecks (24, 40, 40, 40; depthwise 3×3 and 5×5), as in MobileNetV4.
 - Each of those four depthwise convolutions trains as k×k + 3×3 + 1×1 + identity, as in MobileOne and RepViT. The exporters fold them into one.
 - Head of v43: one weight per position instead of average pooling.
-- Same TFLite operators as v43. The uint8 file is about 91 KB (10 classes). A test export for ESP-DL (`esp32`, 8 bits) works.
+- Same TFLite operators as v43. At 10 classes the uint8 file is 94.6 KB and the 8-bit ESP-DL files are about 93 KB. All exports work; none has run on a chip yet.
 
 Not trained fully or benchmarked yet, so there is no accuracy to compare.
 

@@ -147,6 +147,17 @@ def get_progressive_calibration_data(x_train, steps, batch_size=32):
     indices = np.random.default_rng(0).choice(len(x_train), steps, replace=False)
     return x_train[indices]
 
+def esp_ppq_target(chip):
+    """The name esp-ppq has for a chip.
+
+    The original ESP32 has no vector instructions and runs ESP-DL's C code, which
+    esp-ppq calls "c". For a name it does not know, esp-ppq exports a float model.
+    """
+    targets = {"esp32": "c", "esp32s3": "esp32s3", "esp32p4": "esp32p4"}
+    if chip not in targets:
+        raise ValueError(f"No ESP-DL quantization for {chip!r}; choose from {', '.join(targets)}")
+    return targets[chip]
+
 def resolve_paths(args):
     model_name = args.model or params.MODEL_ARCHITECTURE
     
@@ -207,7 +218,7 @@ def main():
     if not validate_model_for_tqt(onnx_path):
         print("⚠️ Model may have issues with TQT, but continuing anyway.")
 
-    target_backend = args.target 
+    target_backend = esp_ppq_target(args.target)
     quantized = False   # an .espdl file may be left from an earlier run
     tqt_cfg = params._TQT_DEFAULTS.get(args.target, params._TQT_DEFAULTS.get("esp32"))
     
