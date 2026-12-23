@@ -143,8 +143,8 @@ def validate_model_for_tqt(onnx_path):
     return True
 
 def get_progressive_calibration_data(x_train, steps, batch_size=32):
-    """Generate calibration data with uniform sampling."""
-    indices = np.random.choice(len(x_train), steps, replace=False)
+    """Uniform sample of the training images; the same ones in every run, so exports are repeatable."""
+    indices = np.random.default_rng(0).choice(len(x_train), steps, replace=False)
     return x_train[indices]
 
 def resolve_paths(args):
@@ -208,14 +208,14 @@ def main():
         print("⚠️ Model may have issues with TQT, but continuing anyway.")
 
     target_backend = args.target 
+    quantized = False   # an .espdl file may be left from an earlier run
     tqt_cfg = params._TQT_DEFAULTS.get(args.target, params._TQT_DEFAULTS.get("esp32"))
     
+    calib_npy_path = os.path.join(os.path.dirname(espdl_path), "calib_data_nchw.npy")
+    worker_script = os.path.join(os.path.dirname(espdl_path), "_tqt_worker.py")
     try:
-        calib_npy_path = os.path.join(os.path.dirname(espdl_path), "calib_data_nchw.npy")
         calib_concat = torch.cat(calib_data, dim=0).numpy()
         np.save(calib_npy_path, calib_concat)
-        
-        worker_script = os.path.join(os.path.dirname(espdl_path), "_tqt_worker.py")
         
         worker_script_content = f'''#!/usr/bin/env python3
 import sys
@@ -312,9 +312,11 @@ print("[Worker] ESP-DL Quantization finished successfully!")
         for attempt in range(max_retries):
             try:
                 subprocess.check_call([sys.executable, worker_script], env=env, timeout=300) # 5 min timeout
+                quantized = True
                 break
             except subprocess.TimeoutExpired:
                 print(f"⚠️ TQT worker timed out (attempt {attempt+1}/{max_retries})")
+                if attempt == max_retries - 1: raise
             except subprocess.CalledProcessError as e:
                 print(f"⚠️ TQT worker failed (attempt {attempt+1}/{max_retries}): {e}")
                 if e.stdout:
@@ -324,9 +326,6 @@ print("[Worker] ESP-DL Quantization finished successfully!")
                 if attempt == max_retries - 1: raise
                 time.sleep(2)
         
-        if os.path.exists(calib_npy_path): os.remove(calib_npy_path)
-        if os.path.exists(worker_script): os.remove(worker_script)
-
         if args.tflite:
             tflite_suite_export(onnx_path, calib_data, args, espdl_path)
 
@@ -334,13 +333,16 @@ print("[Worker] ESP-DL Quantization finished successfully!")
         print(f"❌ Quantization error: {e}")
         import traceback
         traceback.print_exc()
+    finally:
+        for path in (calib_npy_path, worker_script):
+            if os.path.exists(path): os.remove(path)
 
-    if os.path.exists(espdl_path):
+    if quantized and os.path.exists(espdl_path):
         print(f"✅ Export complete: {espdl_path}")
         if args.organize:
             organize_output_folder(os.path.dirname(espdl_path))
     else:
-        print(f"❌ Export FAILED: {espdl_path} not found")
+        print(f"❌ Export FAILED: {espdl_path} was not written by this run")
         sys.exit(1)
 
 def copy_onnx2tf_output(output_dir, onnx_path, suffix, target_path):
