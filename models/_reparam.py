@@ -1,7 +1,7 @@
 """
 models/_reparam.py — structural re-parameterization
 ===================================================
-A layer with several parallel branches trains better than a single convolution, and
+A layer with several parallel branches can train better than a single convolution, and
 because every branch is linear, the branches can be added up into that single
 convolution afterwards. deploy_model() does so; the exporters call it, so the device
 never sees the branches.
@@ -41,57 +41,6 @@ def batchnorm_scale_bias(bn):
     gamma, beta, mean, variance = (np.asarray(w) for w in (bn.gamma, bn.beta, bn.moving_mean, bn.moving_variance))
     scale = gamma / np.sqrt(variance + bn.epsilon)
     return scale, beta - mean * scale
-
-
-@tf.keras.utils.register_keras_serializable(package='digit_recognizer')
-class RepDepthwiseConv2D(tf.keras.layers.Layer):
-    """Depthwise convolution trained as k×k + 3×3 + 1×1 + identity, each with batch norm.
-
-    Deployed, it is one DepthwiseConv2D with a bias. No activation.
-    """
-
-    def __init__(self, kernel_size=3, strides=1, **kwargs):
-        super().__init__(**kwargs)
-        self.kernel_size, self.strides = kernel_size, strides
-        self.sizes = sorted({kernel_size, 3, 1} - set(range(kernel_size + 1, 4)), reverse=True)
-        self.convs = [tf.keras.layers.DepthwiseConv2D(k, strides=strides, padding='same', use_bias=False,
-                                                      depthwise_initializer='he_normal', name=f'dw{k}')
-                      for k in self.sizes]
-        self.bns = [tf.keras.layers.BatchNormalization(name=f'bn{k}') for k in self.sizes]
-        self.identity_bn = tf.keras.layers.BatchNormalization(name='bn_identity') if strides == 1 else None
-
-    def build(self, input_shape):
-        for conv, bn in zip(self.convs, self.bns):
-            conv.build(input_shape)
-            bn.build(conv.compute_output_shape(input_shape))
-        if self.identity_bn is not None:
-            self.identity_bn.build(input_shape)
-        self.built = True
-
-    def call(self, inputs, training=None):
-        x = tf.add_n([bn(conv(inputs), training=training) for conv, bn in zip(self.convs, self.bns)])
-        if self.identity_bn is not None:
-            x += self.identity_bn(inputs, training=training)
-        return x
-
-    def compute_output_shape(self, input_shape):
-        return self.convs[0].compute_output_shape(input_shape)
-
-    def fused_weights(self):
-        branches = []
-        for conv, bn in zip(self.convs, self.bns):
-            scale, bias = batchnorm_scale_bias(bn)
-            branches.append((np.asarray(conv.kernel) * scale[None, None, :, None], bias))
-        if self.identity_bn is not None:
-            scale, bias = batchnorm_scale_bias(self.identity_bn)
-            branches.append((scale[None, None, :, None], bias))
-        return list(fuse_branches(branches, self.kernel_size, self.strides, self.input.shape[1:3]))
-
-    def to_deploy(self):
-        return tf.keras.layers.DepthwiseConv2D(self.kernel_size, strides=self.strides, padding='same', name=self.name)
-
-    def get_config(self):
-        return {**super().get_config(), 'kernel_size': self.kernel_size, 'strides': self.strides}
 
 
 def deploy_model(model):

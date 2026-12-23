@@ -639,36 +639,27 @@ The uint8 export is broken (7.01 %). Float32 is 94.20 %.
 
 April 2026 benchmark: no result.
 
-### v46: re-parameterized inverted bottlenecks
+### v46: universal inverted bottlenecks
 
 **Source:** [`models/digit_recognizer_v46.py`](../models/digit_recognizer_v46.py)
 
-**Parameters:** RGB, 10 classes: 61,378 in training, 54,058 exported. 3.50 M multiply-accumulates, against 4.78 M for v16 and 4.42 M for v43.
+**Parameters:** RGB, 10 classes: 55,282. 3.50 M multiply-accumulates, against 4.78 M for v16 and 4.42 M for v43.
 
 - Stem 16 → one fused inverted bottleneck (24) → four inverted bottlenecks (24, 40, 40, 40; depthwise 3×3 and 5×5), as in MobileNetV4.
-- Each of those four depthwise convolutions trains as k×k + 3×3 + 1×1 + identity, as in MobileOne and RepViT. The exporters fold them into one.
 - Head of v43: one weight per position instead of average pooling.
-- Same TFLite operators as v43. At 10 classes the uint8 file is 94.6 KB and the 8-bit ESP-DL files are about 93 KB. All exports work; none has run on a chip yet.
+- Same TFLite operators as v43. At 10 classes the uint8 and 8-bit ESP-DL files are each about 95 KB. None has run on a chip yet.
 
-Not trained fully or benchmarked yet. A short comparison is under v47.
-
-### v47: v46 without the training branches
-
-**Source:** [`models/digit_recognizer_v47.py`](../models/digit_recognizer_v47.py)
-
-**Parameters:** RGB, 10 classes: 55,282. The exported layers are the same as those of v46.
-
-Made because the extra branches of v46 did not help in a short comparison on 2026-12-23: 10 epochs on 50,000 images, cross-entropy, 8,000 validation images, float models. These figures only compare the models with each other.
+Not trained fully or benchmarked yet. The figures below only compare the models with each other. They come from a short comparison on 2026-12-23: 10 epochs on 50,000 images, cross-entropy, 8,000 validation images, float models.
 
 | Model | Seed 0 | Seed 1 | Mean % |
 |---|---|---|---|
 | v16 | 95.72 | 96.15 | 95.94 |
-| v47 | 95.53 | 95.62 | 95.58 |
-| v46 | 95.21 | 95.53 | 95.37 |
+| v46 | 95.53 | 95.62 | 95.58 |
+| v46 with training branches | 95.21 | 95.53 | 95.37 |
 | v43 | 95.35 | 95.40 | 95.37 |
 | v24 | 92.27 | 93.61 | 92.94 |
 
-The gap between v46 and v47 is too small to be sure of. Full trainings are still to be done.
+**An earlier v46** (commits `0606b679a` to `0d827b0c3`) had extra depthwise branches in training, folded at export. They did not help and were removed. Do not mix its runs with those of the current v46: their `model_summary.txt` lists `RepDepthwiseConv2D` layers, and their `.keras` files no longer load. In between, the current design was called v47.
 
 ### original_haverland: reference baseline
 

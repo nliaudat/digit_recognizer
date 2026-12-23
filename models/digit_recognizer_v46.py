@@ -1,11 +1,10 @@
 """
-digit_recognizer_v46 – re-parameterized universal inverted bottlenecks (IoT)
+digit_recognizer_v46 – universal inverted bottlenecks with a position-aware head (IoT)
 """
 
 import tensorflow as tf
 
 import config as params
-from models._reparam import RepDepthwiseConv2D
 
 STEM = 16
 # (kind, output channels, expansion, depthwise kernel, stride)
@@ -21,6 +20,13 @@ def _conv_bn(x, filters, kernel, name, stride=1, activation=True):
     return tf.keras.layers.ReLU(max_value=6.0, name=f'{name}_relu6')(x) if activation else x
 
 
+def _depthwise_bn(x, kernel, name, stride=1, padding='same'):
+    x = tf.keras.layers.DepthwiseConv2D(kernel, strides=stride, padding=padding, use_bias=False,
+                                        depthwise_initializer='he_normal', name=name)(x)
+    x = tf.keras.layers.BatchNormalization(name=f'{name}_bn')(x)
+    return tf.keras.layers.ReLU(max_value=6.0, name=f'{name}_relu6')(x)
+
+
 def _block(x, kind, filters, expansion, kernel, stride, name):
     shortcut = x
     wide = x.shape[-1] * expansion
@@ -28,8 +34,7 @@ def _block(x, kind, filters, expansion, kernel, stride, name):
         y = _conv_bn(x, wide, kernel, f'{name}_fused', stride)
     else:
         y = _conv_bn(x, wide, 1, f'{name}_expand')
-        y = RepDepthwiseConv2D(kernel, strides=stride, name=f'{name}_dw')(y)
-        y = tf.keras.layers.ReLU(max_value=6.0, name=f'{name}_dw_relu6')(y)
+        y = _depthwise_bn(y, kernel, f'{name}_dw', stride)
     y = _conv_bn(y, filters, 1, f'{name}_project', activation=False)
     if stride == 1 and shortcut.shape[-1] == filters:
         y = tf.keras.layers.Add(name=f'{name}_add')([shortcut, y])
@@ -43,10 +48,7 @@ def create_digit_recognizer_v46():
         x = _block(x, kind, filters, expansion, kernel, stride, f'b{i}')
     x = _conv_bn(x, HEAD, 1, 'head')
     # One weight per position instead of average pooling: where the digit sits matters
-    x = tf.keras.layers.DepthwiseConv2D((x.shape[1], x.shape[2]), use_bias=False,
-                                        depthwise_initializer='he_normal', name='gdconv')(x)
-    x = tf.keras.layers.BatchNormalization(name='gd_bn')(x)
-    x = tf.keras.layers.ReLU(max_value=6.0, name='gd_relu6')(x)
+    x = _depthwise_bn(x, (x.shape[1], x.shape[2]), 'gdconv', padding='valid')
     x = tf.keras.layers.Flatten(name='flatten')(x)
     x = tf.keras.layers.Dropout(0.2, name='dropout')(x)
     activation = None if params.USE_LOGITS else 'softmax'
