@@ -16,6 +16,7 @@ from utils import (
 from utils.custom_logger import log_print
 from utils.model_distiller_utils import create_tflite_interpreter
 from utils.preprocess import preprocess_for_inference, preprocess_for_training
+from utils.tflite_div import keep_div_in_float
 from utils.train_qat_helper import _is_qat_model
 
 
@@ -250,6 +251,8 @@ class TFLiteModelManager:
             # Convert with output suppression
             with suppress_all_output(self.debug):
                 tflite_model = converter.convert()
+                tflite_model = keep_div_in_float(
+                    converter, converter.representative_dataset, tflite_model)
             
             # Validate no delegates baked in
             self._validate_no_delegates(tflite_model, filename)
@@ -354,6 +357,8 @@ class TFLiteModelManager:
             # Convert with output suppression
             with suppress_all_output(self.debug):
                 tflite_model = converter.convert()
+                tflite_model = keep_div_in_float(
+                    converter, converter.representative_dataset, tflite_model)
             
             # Validate no delegates baked in
             self._validate_no_delegates(tflite_model, filename)
