@@ -173,7 +173,7 @@ class QuantizationAnalyzer:
             start_time = tf.timestamp()
             _ = keras_model.predict(sample_data, verbose=0)
             end_time = tf.timestamp()
-            keras_time = (end_time - start_time).numpy() * 1000  # ms
+            keras_time = (end_time - start_time).numpy() * 1000 / len(sample_data)  # ms per sample
             performance_results['keras_inference_ms'] = keras_time
         except Exception as e:
             print(f"!  Keras performance test failed: {e}")
@@ -192,7 +192,7 @@ class QuantizationAnalyzer:
                 interpreter.set_tensor(input_details[0]['index'], sample_data[i:i+1])
                 interpreter.invoke()
             end_time = tf.timestamp()
-            tflite_time = (end_time - start_time).numpy() * 1000  # ms
+            tflite_time = (end_time - start_time).numpy() * 1000 / len(sample_data)  # ms per sample
             performance_results['tflite_inference_ms'] = tflite_time
             
             # Calculate speedup
@@ -294,26 +294,38 @@ class QuantizationAnalyzer:
             f.write(f"  ESP-DL Quantization: {params.ESP_DL_QUANTIZE}\n")
             f.write(f"  Calibration Samples: {params.QUANTIZE_NUM_SAMPLES}\n\n")
             
-            f.write("ACCURACY ANALYSIS:\n")
-            f.write(f"  Keras Model Accuracy: {self.analysis_results.get('keras_accuracy', 0):.4f}\n")
-            f.write(f"  TFLite Model Accuracy: {self.analysis_results.get('tflite_accuracy', 0):.4f}\n")
-            f.write(f"  Accuracy Drop: {self.analysis_results.get('accuracy_drop', 0):.4f}\n\n")
-            
-            f.write("SIZE ANALYSIS:\n")
-            f.write(f"  Keras Model Size: {self.analysis_results.get('keras_size_kb', 0):.1f} KB\n")
-            f.write(f"  TFLite Model Size: {self.analysis_results.get('tflite_size_kb', 0):.1f} KB\n")
-            f.write(f"  Size Reduction: {self.analysis_results.get('size_reduction_percent', 0):.1f}%\n\n")
-            
-            f.write("STRUCTURAL VALIDATION:\n")
-            structural = self.analysis_results.get('structural_quantization', {})
-            f.write(f"  Quantization Level: {structural.get('quantization_level', 'N/A')}\n")
-            f.write(f"  Is Valid Quantized Model: {structural.get('is_valid', False)}\n")
-            f.write(f"  Tensors with Scales: {structural.get('tensors_with_scales', 0)}\n\n")
+            results = self.analysis_results
 
-            f.write("PERFORMANCE ANALYSIS:\n")
-            f.write(f"  Keras Inference Time: {self.analysis_results.get('keras_inference_ms', 0):.2f} ms\n")
-            f.write(f"  TFLite Inference Time: {self.analysis_results.get('tflite_inference_ms', 0):.2f} ms\n")
-            f.write(f"  Inference Speedup: {self.analysis_results.get('inference_speedup', 0):.1f}x\n\n")
+            def measured(key, fmt, unit=''):
+                # 0 or missing means the step was skipped or failed, not a real value
+                value = results.get(key)
+                return f"{value:{fmt}}{unit}" if value else "not measured"
+
+            f.write("ACCURACY ANALYSIS:\n")
+            if results.get('tflite_file'):
+                f.write(f"  TFLite File: {results['tflite_file']}\n")
+            f.write(f"  Keras Model Accuracy: {results.get('keras_accuracy', 0):.4f}\n")
+            f.write(f"  TFLite Model Accuracy: {results.get('tflite_accuracy', 0):.4f}\n")
+            f.write(f"  Accuracy Drop: {results.get('accuracy_drop', 0):.4f}\n\n")
+
+            f.write("SIZE ANALYSIS:\n")
+            f.write(f"  Keras Model Size: {measured('keras_size_kb', '.1f', ' KB')}\n")
+            f.write(f"  TFLite Model Size: {measured('tflite_size_kb', '.1f', ' KB')}\n")
+            f.write(f"  Size Reduction: {measured('size_reduction_percent', '.1f', '%')}\n\n")
+
+            f.write("STRUCTURAL VALIDATION:\n")
+            structural = results.get('structural_quantization')
+            if structural and structural.get('tensors_scanned'):
+                f.write(f"  Quantization Level: {structural['quantization_level']}\n")
+                f.write(f"  Is Valid Quantized Model: {structural['is_valid']}\n")
+                f.write(f"  Tensors with Scales: {structural['tensors_with_scales']}\n\n")
+            else:
+                f.write("  not checked\n\n")
+
+            f.write("PERFORMANCE ANALYSIS (per sample, on this computer):\n")
+            f.write(f"  Keras Inference Time: {measured('keras_inference_ms', '.2f', ' ms')}\n")
+            f.write(f"  TFLite Inference Time: {measured('tflite_inference_ms', '.2f', ' ms')}\n")
+            f.write(f"  Inference Speedup: {measured('inference_speedup', '.1f', 'x')}\n\n")
             
             if params.USE_QAT:
                 f.write("QAT EFFECTIVENESS:\n")
