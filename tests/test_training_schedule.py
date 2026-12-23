@@ -139,3 +139,27 @@ def test_focal_gamma_rises_on_a_plateau_below_the_thresholds(monkeypatch):
     assert gammas[4] == 0.0
     assert gammas == sorted(gammas)
     assert 0.5 in gammas and gammas[-1] == 2.0
+
+
+@pytest.mark.parametrize("option, qat, tqt, esp_dl", [
+    ("qat", True, False, False), ("tqt", False, True, True), ("no_tqt", False, False, False)])
+def test_quantization_options_give_a_valid_config(monkeypatch, option, qat, tqt, esp_dl):
+    start = {"USE_QAT": option == "tqt", "USE_TQT_PIPELINE": option != "tqt",
+             "ESP_DL_QUANTIZE": option != "tqt", "QUANTIZE_MODEL": True, "QUANTIZATION_MODE": "tqt"}
+    for module in (params, config.quantization):
+        for name, value in start.items():
+            monkeypatch.setattr(module, name, value, raising=False)
+    args = SimpleNamespace(**{"qat": False, "no_qat": False, "tqt": False, "no_tqt": False, option: True})
+
+    train.apply_quantization_overrides(args)
+
+    for module in (params, config.quantization):
+        assert (module.USE_QAT, module.USE_TQT_PIPELINE, module.ESP_DL_QUANTIZE) == (qat, tqt, esp_dl)
+    assert validate_quantization_flags() == []
+    assert validate_quantization_parameters()[0]
+
+
+def test_validation_sees_flags_changed_after_import(monkeypatch):
+    monkeypatch.setattr(params, "USE_QAT", True)
+    monkeypatch.setattr(params, "USE_TQT_PIPELINE", True)
+    assert validate_quantization_flags()

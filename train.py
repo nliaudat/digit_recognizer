@@ -502,6 +502,26 @@ def train_specific_models(models_to_train, debug: bool = False, no_cleanup: bool
     return results
 
 
+def apply_quantization_overrides(args):
+    """Apply --qat / --no-qat / --tqt / --no-tqt to params and config.quantization."""
+    flags = {}
+    if args.qat:
+        flags.update(USE_QAT=True, USE_TQT_PIPELINE=False, ESP_DL_QUANTIZE=False, QUANTIZE_MODEL=True)
+    if args.no_qat:
+        flags.update(USE_QAT=False)
+    if args.tqt:
+        flags.update(USE_QAT=False, USE_TQT_PIPELINE=True, ESP_DL_QUANTIZE=True, QUANTIZE_MODEL=True)
+    if args.no_tqt:
+        flags.update(USE_TQT_PIPELINE=False, ESP_DL_QUANTIZE=False)
+    if args.qat or args.tqt:
+        flags.update(QUANTIZATION_MODE=None)  # manual override
+
+    import config.quantization as _cfg_q
+    for name, value in flags.items():
+        setattr(params, name, value)
+        setattr(_cfg_q, name, value)
+
+
 # --------------------------------------------------------------------------- #
 #  Entry point – parse arguments and dispatch to the appropriate mode
 # --------------------------------------------------------------------------- #
@@ -592,33 +612,7 @@ def main():
     if args.initial_epoch:
         params.INITIAL_EPOCH = args.initial_epoch
 
-    # Quantization overrides
-    # NOTE: Must sync back to config.quantization module because validators
-    # (e.g. validate_quantization_flags, validate_quantization_parameters)
-    # import directly from config.quantization, not from the params snapshot.
-    if args.qat:
-        params.USE_QAT = True
-        import config.quantization as _cfg_q
-        _cfg_q.USE_QAT = True
-        _cfg_q.USE_TQT_PIPELINE = False
-        _cfg_q.QUANTIZATION_MODE = None  # manual override
-    if args.no_qat:
-        params.USE_QAT = False
-        import config.quantization as _cfg_q
-        _cfg_q.USE_QAT = False
-    if args.tqt:
-        params.USE_TQT_PIPELINE = True
-        import config.quantization as _cfg_q
-        _cfg_q.USE_TQT_PIPELINE = True
-        _cfg_q.USE_QAT = False
-        _cfg_q.ESP_DL_QUANTIZE = True
-        _cfg_q.QUANTIZE_MODEL = True
-        _cfg_q.QUANTIZATION_MODE = None  # manual override
-    if args.no_tqt:
-        params.USE_TQT_PIPELINE = False
-        import config.quantization as _cfg_q
-        _cfg_q.USE_TQT_PIPELINE = False
-        _cfg_q.ESP_DL_QUANTIZE = False
+    apply_quantization_overrides(args)
 
     # Logits / Softmax overrides
     if args.logits:
