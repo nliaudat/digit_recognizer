@@ -17,6 +17,7 @@ from utils.custom_logger import log_print
 from utils.model_distiller_utils import create_tflite_interpreter
 from utils.preprocess import preprocess_for_inference, preprocess_for_training
 from utils.tflite_div import keep_div_in_float
+from models._reparam import deploy_model
 from utils.train_qat_helper import _is_qat_model
 
 
@@ -547,6 +548,7 @@ class TFLiteModelManager:
             if not self.validate_model_before_conversion(model):
                 print("🚨 Model validation failed - cannot convert")
                 return None, 0
+            model = deploy_model(model)
             
             # Step 2: For QAT models, test multiple strategies (unless skipped)
             if quantize and _is_qat_model(model) and not skip_strategy_test:

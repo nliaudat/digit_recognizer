@@ -26,6 +26,7 @@ from pathlib import Path
 import tensorflow as tf
 
 import config as params
+from models._reparam import deploy_model
 
 # Optional/Third party imports
 try:
@@ -95,7 +96,7 @@ def export_keras_to_onnx(
     
     # ── Keras 3 SavedModel Workaround ─────────────────────────────────────────
     if model is not None:
-        
+        model = deploy_model(model)
         actual_input_name = model.inputs[0].name.split(':')[0]
         temp_sm_dir = tempfile.mkdtemp(prefix="tf2onnx_sm_")
         
