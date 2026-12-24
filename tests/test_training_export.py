@@ -8,7 +8,7 @@ import tensorflow as tf
 
 import quantize_espdl
 import utils.train_modelmanager as modelmanager
-from quantize_espdl import has_quantized_div
+from utils.tflite_div import has_quantized_div
 
 
 def _model_with_div():
@@ -73,6 +73,7 @@ def test_each_export_name_gets_the_matching_variant(tmp_path, monkeypatch):
         for suffix in suffixes:
             (tmp_path / f"m{suffix}.tflite").write_text(suffix)
 
+    (tmp_path / "m.onnx").write_text("onnx")
     monkeypatch.setattr(quantize_espdl.onnx2tf, "convert", fake_convert)
     quantize_espdl.tflite_suite_export(
         str(tmp_path / "m.onnx"), [tf.zeros((1, 3, 4, 4))],
@@ -82,3 +83,25 @@ def test_each_export_name_gets_the_matching_variant(tmp_path, monkeypatch):
     assert (tmp_path / "m_esp32_quantized_float32.tflite").read_text() == "_float32"
     assert (tmp_path / "m_float32.tflite").read_text() == "_float32"
     assert (tmp_path / "digit_recognizer_v24.tflite").read_text() == "written by train.py"
+
+
+def test_failed_conversion_leaves_no_old_model(tmp_path, monkeypatch):
+    names = ["m_quantized_integer_quant_uint8.tflite", "m_esp32_quantized_integer_quant_float32.tflite",
+             "m_esp32_quantized_float32.tflite", "m_float32.tflite"]
+    folders = [tmp_path, tmp_path / "full_models" / "tflite_micro"]
+    folders[1].mkdir(parents=True)
+    for folder in folders:
+        for name in names:
+            (folder / name).write_text("from an earlier run")
+    (tmp_path / "m.onnx").write_text("onnx")
+
+    def fail(**kwargs):
+        raise RuntimeError("conversion broke")
+
+    monkeypatch.setattr(quantize_espdl.onnx2tf, "convert", fail)
+    failed = quantize_espdl.tflite_suite_export(
+        str(tmp_path / "m.onnx"), [tf.zeros((1, 3, 4, 4))],
+        SimpleNamespace(target="esp32"), str(tmp_path / "m_esp32.espdl"))
+
+    assert sorted(failed) == sorted(names[:3])
+    assert not [p for p in tmp_path.rglob("*.tflite")]

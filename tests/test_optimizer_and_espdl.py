@@ -38,6 +38,33 @@ def test_full_distillation_run_passes_the_teacher_colour(monkeypatch):
     assert seen["teacher_color"] == "rgb"
 
 
+@pytest.mark.parametrize("outcome", [["m.tflite"], RuntimeError("suite broke")])
+def test_failed_tflite_export_fails_the_run(tmp_path, monkeypatch, capsys, outcome):
+    channels, height, width = params.INPUT_CHANNELS, params.INPUT_HEIGHT, params.INPUT_WIDTH
+    images = np.zeros((20, height, width, channels), "uint8")
+
+    def worker(*args, **kwargs):
+        (tmp_path / "m_esp32.espdl").write_bytes(b"new")
+
+    def suite(*args):
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    monkeypatch.setattr(quantize_espdl, "get_data_splits", lambda: ((images, None), None, None))
+    monkeypatch.setattr(quantize_espdl, "validate_model_for_tqt", lambda path: True)
+    monkeypatch.setattr(quantize_espdl.subprocess, "check_call", worker)
+    monkeypatch.setattr(quantize_espdl, "tflite_suite_export", suite)
+    monkeypatch.setattr(sys, "argv", [
+        "quantize_espdl.py", "--model", "m", "--output", str(tmp_path), "--skip_onnx_export", "--target", "esp32",
+        "--classes", str(params.NB_CLASSES), "--color", "gray" if channels == 1 else "rgb", "--calib_steps", "10",
+        "--tflite"])
+    with pytest.raises(SystemExit) as stop:
+        quantize_espdl.main()
+    assert stop.value.code == 1
+    assert "Export complete" not in capsys.readouterr().out
+
+
 @pytest.mark.parametrize("error", [subprocess.TimeoutExpired("worker", 300),
                                    subprocess.CalledProcessError(1, "worker")])
 def test_failed_quantization_is_not_reported_as_complete(tmp_path, monkeypatch, capsys, error):

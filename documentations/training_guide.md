@@ -57,6 +57,8 @@ You can override the `MODEL_ARCHITECTURE` dynamically using arguments, which all
   python train.py --model digit_recognizer_v16 --classes 10 --color rgb --exclude-source GWF_watermeter
   ```
 
+With 100 classes, `dryad_wordwheel`, `scut_wmn` and `ufpr_amr` are used for training only (`train_only` in `config/data_sources.py`). Their tenths were predicted by the v37 model or read by eye, so scores on them would not be a true accuracy.
+
 ### Output
 Models are heavily processed and exported to the `exported_models/` directory, saving:
 - `best_model.keras`

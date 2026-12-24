@@ -47,7 +47,8 @@ del _config_mod
 # Weights below 1 take a random subset; no new source is repeated.
 # 100 classes: the three public sets have no true tenth. Their labels_100 were
 # predicted by the v37 teacher or read by eye, so they get lower weights
-# (dryad x 0.5, scut x 0.25, ufpr x 0.5). The other sources keep their weights.
+# (dryad x 0.5, scut x 0.25, ufpr x 0.5) and are 'train_only': never used for
+# validation or test. The other sources keep their weights.
 # ---------------------------------------------------------------------------
 DATA_SOURCES = [
     {
@@ -112,6 +113,7 @@ DATA_SOURCES += [
         'labels': f'labels_{NB_CLASSES}_shuffle.txt',
         'path': f'datasets/{name}',
         'weight': weight_10 if NB_CLASSES == 10 else weight_100,
+        **({} if NB_CLASSES == 10 else {'train_only': True}),
     }
     for name, weight_10, weight_100 in (
         ('dryad_wordwheel', 0.75, 0.5),  # some label noise remains

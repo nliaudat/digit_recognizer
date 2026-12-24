@@ -1,9 +1,9 @@
-"""Regression test: an existing uint8 export with a quantized DIV must be detected."""
+"""Regression test: a uint8 export with a quantized DIV must be detected and rebuilt."""
 
 import numpy as np
 import tensorflow as tf
 
-from quantize_espdl import has_quantized_div, keep_div_in_float
+from utils.tflite_div import has_quantized_div, keep_div_in_float
 
 
 def test_quantized_div_is_detected_and_removed():
