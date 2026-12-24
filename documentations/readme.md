@@ -1,24 +1,23 @@
-# Digit Recognizer Documentations
+# Documentation
 
-Welcome to the documentation folder. This directory contains detailed guides on how to utilize the various executable scripts and modules provided in this repository. 
+Start with the [main readme](../readme.md) for a first prediction.
 
-Whether you are looking to train a new model from scratch, benchmark compiled TFLite models against one another, or deep-dive into the mathematical impacts of INT8 quantization, refer to the guides listed below.
+## Use a model
+- [Model reference](models_reference.md): every model, its results, and which one to choose. Also RGB against grayscale.
+- [Model files](model_files.md): which exported file goes on which chip.
+- [Published models](huggingface_publishing.md): what is on Hugging Face, and why.
 
-## Available Guides
+## Train and export
+- [Training guide](training_guide.md): settings, training, fine-tuning, retraining on bad predictions, tuning.
+- [Quantization guide](TFLite_Quantization_Guide.md): TQT, QAT and PTQ, uint8 against int8, settings per chip.
+- [Augmentation strategy](augmentation_strategy.md): how the training images are varied.
+- [Knowledge distillation](distillation.md): training a small model with a larger one.
 
-1. **[Training and Fine-Tuning Guide](training_guide.md)**
-   - Understanding `parameters.py`
-   - Training models from scratch (`train.py`)
-   - Fine-tuning existing checkpoints (`fine-tune.py`)
-   - Retraining specifically on bad predictions (`retrain.py`)
-   - Hyperparameter Optimization (`tuner.py`)
+## Measure and debug
+- [Benchmarking and prediction](benchmarking_and_prediction.md): `predict.py`, `bench_predict.py`, charts.
+- [Analysis and debugging](analysis_and_debugging.md): quantization errors, dataset balance, model internals.
 
-2. **[Benchmarking and Prediction Guide](benchmarking_and_prediction.md)**
-   - Running isolated image inferences (`predict.py`)
-   - Mass evaluating models arrays (`bench_predict.py`)
-   - Visualizing accuracy vs. parameter size comparisons
-
-3. **[Analysis and Debugging Guide](analysis_and_debugging.md)**
-   - Evaluating Quantization SNR and Error Distributions (`run_quant_analysis.py`)
-   - Diagnosing Dataset imbalances & Preprocessing Flow (`diagnose_training.py`)
-   - Inspecting underlying Model Architecture outputs (`debug.py`)
+## Background
+- [Advanced techniques](advanced-techniques.md): focal loss, class weights and quantization in depth.
+- [Novel practices](novel_practices.md): the ideas tried in this project.
+- Design decisions: [TQT over QAT](adr/ADR-001-tqt-over-qat.md), [GhostNet for IoT](adr/ADR-002-ghostnet-for-iot.md), [grayscale over RGB](adr/ADR-003-grayscale-over-rgb.md), [RMSprop for 100 classes](adr/ADR-004-rmsprop-for-100-class.md), [static augmentation](adr/ADR-005-static-augmentation.md), [10 classes first](adr/ADR-006-10-classes-primary.md).

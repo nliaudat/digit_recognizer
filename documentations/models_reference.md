@@ -60,6 +60,54 @@ v41 and v42 rank by their broken uint8 exports; their float32 accuracy is 93.12 
 | Grayscale | v16 or v19 (10 classes) | 98.4 % in April; nothing newer |
 | Distillation teacher | v37 | 99.62 % (10), 97.94 % (100) uint8 |
 
+### Why v16, v40 and v3
+
+Figures: TQT logits exports, 10 classes, RGB, July 2026.
+
+- **v16, most accurate of the three:** 99.41 % uint8, and only 0.01 point lost to quantization. Also the largest (127.7 KB) and slowest (2175 inf/s).
+- **v40, best balance:** 99.05 % at 51.5 KB, about 40 % of the size of v16, and the fastest (4385 inf/s). It replaced v24 (98.73 %, 68.7 KB, 2295 inf/s) as the default choice.
+- **v3, smallest:** 97.23 % at 37.0 KB and 3346 inf/s, for boards where every KB counts.
+
+## Overview: accuracy and size by classes and colour
+
+Each cell is accuracy / file size. RGB figures are uint8 accuracy of the logits exports after TQT. The grayscale columns come from the February 2026 summary.
+
+| Model Name | 10 cls Gray | 10 cls RGB (TQT) | 100 cls Gray | 100 cls RGB | Application / Comment |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **v6** | 96.5% / 36.5KB | — | 84.0% / 132.5KB | 89.5% / 160.8KB † | Best balanced IoT model for 10cls Gray, extremely small memory footprint. |
+| **v3** | 98.0% / 69.4KB | **97.23% / 37.0KB** | 76.5% / 74.6KB | 82.5% / 45.1KB † | Smallest TQT RGB model. |
+| **v7** | 96.6% / 46.7KB | — | 75.4% / 55.5KB | 79.7% / 56.0KB † | Fastest inference speed under 100KB, optimal for speed-critical IoT. |
+| **v4** | 98.5% / 61.4KB | — | 82.9% / 69.5KB | 90.7% / 87.1KB † | Excellent accuracy while remaining under 100KB, great all-rounder. |
+| **v15** | 99.1% / 79.3KB | — | 85.4% / 86.0KB | 90.5% / 107.4KB † | Best accuracy for models under 100KB in 10-class scenarios. |
+| **v17** | 99.0% / 70.7KB | — | 82.6% / 80.2KB | 87.5% / 80.5KB † | Ultra-efficient GhostNet-inspired alternative with solid accuracy. |
+| **v16** | 99.2% / 128.6KB | **99.41% / 127.7KB** | 88.4% / 139.5KB | **96.05% / 138.6KB** | Highest accuracy TQT RGB model of the three, excellent under stress. |
+| **v18** | 98.9% / 97.1KB | — | 90.2% / 109.4KB | 89.4% / 109.7KB † | New variant with very strong performance hovering around 100KB. |
+| **v19** | 98.9% / 131.9KB | — | 91.6% / 145.6KB | 91.4% / 146.0KB † | New high-capacity variant built for challenging 100-class scenarios. |
+| **v24** | — | 98.73% / 68.7KB | — | **96.95% / 434.2KB** | Superseded by v40 for 10-class RGB. |
+| **v35** | — | 99.26% / 372.9KB § | — | 97.16% / 386.4KB | MobileNetV2 with Squeeze-and-Excitation. Most accurate of the listed 100-class RGB models, but large. |
+| **v38** | — | 99.11% / 121.0KB | — | 95.09% / 131.9KB | RepVGG-style: multi-branch training, single-branch inference. Smallest of the unmarked 100-class figures. |
+| **v39** | — | 99.17% / 134.1KB | — | 95.63% / 145.0KB | Gated multi-scale depthwise fusion. Close to v16, which is slightly more accurate and smaller. |
+| **v40** | — | **99.05% / 51.5KB** | — | 95.14% / 428.1KB | Best all-round TQT RGB model for 10 classes. The 100-class export is much larger. |
+| **v41** | — | — | **TBD** / ~135KB | 93.12% float32 / 137.4KB ‡ | Multi-head (tens+units) based on v16 backbone. Decomposes 100-class into two 10-class heads. |
+| **v42** | — | — | **TBD** / ~165KB | 94.20% float32 / 195.8KB ‡ | Full soft conditioning hierarchical model. 10 decimal heads weighted by integer classifier probabilities. |
+| **original_haverland** | 98.2% / 203.3KB | — | 81.7% / 228.2KB | 83.8% / 228.8KB † | Legacy baseline, superseded by v16 and newer variants. |
+
+100-class RGB figures without a mark are uint8 accuracy of the logits exports in the [100-class benchmark results](../exported_models/100cls_RGB/test_results/model_comparison.csv).
+
+§ Softmax export: the latest 10-class benchmark has no logits export of v35.
+
+† Older result with no export in the latest benchmark; not directly comparable with the unmarked figures.
+
+‡ Float32 accuracy of the softmax export. The uint8 export does not work yet: 11.26% for v41 and 7.01% for v42.
+
+## RGB or grayscale
+
+- **Accuracy and model size are close.** A first Conv2D layer with 32 filters has kernels of shape `(3, 3, channels)`. It combines all input channels into the same 32 feature maps, so the layers after it cost the same.
+- **RGB costs more around the model.** There is three times as much image data to resize and normalise, and the input tensor (32 × 20 × 3) takes three times the RAM.
+- **For very constrained microcontrollers, prefer grayscale.** The published models and all results since July 2026 are RGB.
+
+See also [ADR-003](adr/ADR-003-grayscale-over-rgb.md).
+
 ## Findings across models
 
 - **Logits exports beat softmax exports for the same architecture** after TQT in most July pairs, clearly for v16 (99.41 vs 98.61 at 10 classes, 96.05 vs 93.09 at 100). The exceptions are small: v39 at 10 classes, and v23 at 100 classes where softmax is higher by about 1 point. In April (QAT) the two were close and either could win.
@@ -608,6 +656,8 @@ April 2026 benchmark: no result.
 **Parameters:** RGB 76,026 (10 classes), 81,924 (100). Grayscale 75,738 (10), 81,636 (100).
 
 - v16 backbone, then two heads Dense(32) → ReLU6 → dropout 0.2 → softmax(10). Prediction = tens × 10 + units.
+- Labels are split as `tens = digit // 10` and `units = digit % 10`. Outputs: `tens_probs` and `units_probs`, each [batch, 10].
+- Settings in `config/models.py`: `V41_HEAD_DENSE_UNITS`, `V41_HEAD_DROPOUT`.
 - With 10 classes it falls back to a plain single head (same as v16). Softmax only.
 
 The uint8 export is broken (11.26 %). Float32 is 93.12 %. Commits of December 2026 add tests for the multi-head output mapping; the model has not been re-benchmarked.
@@ -627,6 +677,9 @@ April 2026 benchmark: no result.
 **Parameters:** RGB 76,026 (10 classes), 112,222 (100). Grayscale 75,738 (10), 111,934 (100).
 
 - v16 backbone. Integer head (Dense 64 → 10) plus ten decimal heads (shared Dense 64, then Dense 32 → 10 each), combined by the integer probabilities.
+- The `SoftConditioningCombine` layer computes `Σ P(integer=i) × P(decimal | integer=i)`, so all ten decimal heads receive gradients. QAT leaves this layer unchanged (`NoOpQuantizeConfig`).
+- Outputs: `integer_probs` and `decimal_probs`, each [batch, 10].
+- Settings in `config/models.py`: `V42_INTEGER_DENSE_UNITS`, `V42_SHARED_DECIMAL_DENSE_UNITS`, `V42_HEAD_DENSE_UNITS`, `V42_DROPOUT`, `V42_LOSS_WEIGHT_INTEGER`, `V42_LOSS_WEIGHT_DECIMAL`.
 - Loss weights 0.7 integer, 0.3 decimal. With 10 classes it falls back to a single head. Softmax only.
 
 The uint8 export is broken (7.01 %). Float32 is 94.20 %.
@@ -706,4 +759,4 @@ Kept in [`models/_tested_but_rejected/`](../models/_tested_but_rejected/). No cu
 - No results found for v33, v34 or v36.
 - v27, v28 and v29 have April results only.
 - Current v39 (both tasks) and current v40 (100 classes) have no results.
-- The grayscale columns of the main [readme](../readme.md) come from the February 2026 summary and are higher or lower than the April figures here.
+- The grayscale columns of the [overview](#overview-accuracy-and-size-by-classes-and-colour) come from the February 2026 summary and are higher or lower than the April figures here.

@@ -2,25 +2,43 @@
 
 This guide covers the core training processes in the `digit_recognizer` project, including training from scratch, hyperparameter tuning, and fine-tuning existing models.
 
-## 1. Top-Level Configurations (`parameters.py`)
-All scripts rely on `parameters.py` for their global configuration. Before running any training workflow, ensure you have correctly set up:
+## 1. Top-Level Configurations (`config/`)
+All scripts rely on the `config/` package for their global configuration (it replaced `parameters.py`). Before running any training workflow, ensure you have correctly set up:
 - `MODEL_ARCHITECTURE`: Select the model you want to train (e.g., `"digit_recognizer_v12"`, `"cnn32"`).
 - `BATCH_SIZE` & `EPOCHS`: Standard training loop parameters.
 - `LEARNING_RATE` & `OPTIMIZER`: The default configurations for gradient descent.
 - `DATA_SOURCES`: Paths to your datasets (augmented, real-world, etc.) and their respective weights in the pipeline.
 - `QUANTIZE_MODEL`, `USE_QAT`, `ESP_DL_QUANTIZE`: The quantization flags for post-training quantization and quantization-aware training. Automatic overrides exist for certain architectures like `high_accuracy_validator`.
 
+### Choosing the classes and colour
+In order of priority:
+1. `MANUAL_NB_CLASSES` and `MANUAL_INPUT_CHANNELS` in `config/__init__.py`, if set. They are `None` by default.
+2. The command line: `--classes {10,100}` and `--color {rgb,gray}`.
+3. The environment variables `DIGIT_NB_CLASSES` (10 or 100) and `DIGIT_INPUT_CHANNELS` (1 = grayscale, 3 = RGB). Scripts without the two options, such as `predict.py`, need these.
+
+If nothing is set, the scripts print a warning and use **100 classes and RGB**. They never stop to ask.
+
+`DATASET_CACHE_DIR` sets the folder of the image cache (default `.dataset_cache`).
+
+### Loss and class weights
+- **Intelligent focal loss** (`LOSS_TYPE = "IntelligentFocalLossController"`, the default): focuses more on difficult images as the accuracy passes the levels in `FOCAL_ACCURACY_THRESHOLDS`. `--no-focal-loss` turns it off.
+- **Alpha** follows the number of classes, and difficult classes get more weight during training. `--no-dynamic-weights` turns the second part off.
+- **Augmentation**: images augmented in advance, plus random changes to 30 % of the images in each epoch. See [Augmentation Strategy](augmentation_strategy.md).
+
+The theory and settings are in [Advanced techniques](advanced-techniques.md).
+
 ## 2. Standard Training (`train.py`)
 The `train.py` script is the central entry point for training a model from scratch.
 
 ### Basic Usage
-To train the architecture currently selected in `parameters.py`:
+To train one model:
 ```bash
-python train.py
+python train.py --model digit_recognizer_v16 --classes 10 --color rgb
 ```
+`--model` accepts the names in `AVAILABLE_MODELS` (`config/models.py`). Without it, `MODEL_ARCHITECTURE` is trained.
 
 ### Command-Line Arguments
-You can override the `MODEL_ARCHITECTURE` dynamically using arguments, which allows you to run multiple instances concurrently in separate terminals without editing `parameters.py` each time.
+You can override the `MODEL_ARCHITECTURE` dynamically using arguments, which allows you to run multiple instances concurrently in separate terminals without editing `config/models.py` each time.
 
 - `--train [list of models]`: Train specific architectures sequentially or concurrently.
   ```bash
@@ -81,4 +99,4 @@ python retrain.py --model_path exported_models/<your_model_dir>/best_model.keras
 ## 5. Hyperparameter Tuning (`tuner.py`)
 You can optimize the hyperparameters via KerasTuner. The module utilizes a "guaranteed unique" search strategy to iterate over different optimizers, learning rates, and batch sizes efficiently.
 
-You can trigger this automatically from `train.py` using `--use_tuner` or it handles fallback execution manually within the codebase. The best parameters are summarized in a corresponding `best_hyperparameters.json` and a `.py` file for easy copying into `parameters.py`.
+You can trigger this automatically from `train.py` using `--use_tuner` or it handles fallback execution manually within the codebase. The best parameters are summarized in a corresponding `best_hyperparameters.json` and a `.py` file for easy copying into `config/`.

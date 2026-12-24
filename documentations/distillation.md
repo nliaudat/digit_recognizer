@@ -10,6 +10,12 @@ This repository features a comprehensive distillation pipeline that supports sta
 *   **Student Model:** An extreme-edge IoT architecture (e.g., v4, v15, v16) designed specifically to run quickly and fit within the memory limits of the ESP32.
 *   **Distillation Process:** The student model learns by imitating the "soft targets" (predicted probability distributions) produced by the teacher model(s). Soft targets provide rich information about the relationships between different digits, allowing the student to train faster and reach a higher accuracy ceiling.
 
+## What to expect
+
+- Teachers can have logits or softmax outputs: the type is detected.
+- An RGB teacher can train a grayscale student (`--teacher-color`).
+- Results are mixed. An early run, `distilled_many_to_v16`, reached 99.34 % against 99.18 % for v16 at the time. In July 2026 no distilled model beat the logits export of the same model. A cause was fixed in December 2026, and no model has been distilled again since. See the [findings](models_reference.md#findings-across-models).
+
 ## Entry Points Overview
 
 Three scripts serve different distillation needs:

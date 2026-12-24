@@ -4,6 +4,9 @@ A training run with TQT (the default) writes to
 `exported_models/<classes>cls_<colour>/<run name>/`. `<model>` below is the model
 name, for example `digit_recognizer_v43`.
 
+- `10cls_RGB`, `10cls_GRAY`: whole digits, 0-9.
+- `100cls_RGB`, `100cls_GRAY`: digits with tenths, 0.0-9.9. Class `n` means `n / 10`.
+
 ## For the ESP32 (TensorFlow Lite Micro)
 
 **Use `full_models/tflite_micro/<model>_quantized_integer_quant_uint8.tflite`.**
