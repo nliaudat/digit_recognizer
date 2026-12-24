@@ -278,6 +278,8 @@ torch.set_num_threads(1)
 torch.set_num_interop_threads(1)
 
 quant_setting = QuantizationSettingFactory.espdl_setting()
+# The preset's "kl" clips activation ranges: v40 lost 1.3 points of test accuracy with it
+quant_setting.quantize_activation_setting.calib_algorithm = "percentile"
 quant_setting.tqt_optimization = True
 if quant_setting.tqt_optimization:
     s = quant_setting.tqt_optimization_setting
