@@ -1,4 +1,4 @@
 UFPR-AMR wheels, training split only.
-10 CLASSES ONLY, lower-digit rule: do not generate labels_100 for this folder.
+labels_10: whole digits (lower-digit rule). labels_100: predicted by the v37 teacher (100 classes), kept only where it fits the 10-class digit; other images are listed in labels_100_doubtful.csv.
 UFPR-AMR is for non-commercial research only.
 Built by D:\meternet\tools\window_cells.py
