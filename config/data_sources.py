@@ -38,15 +38,16 @@ del _config_mod
 # static_augmentation             72 182   x 1.0    72 182     Synthetic
 # static_augmentation_mixup       11 291   x 0.8     9 032     Synthetic
 # GWF_watermeter                     832   x 4.0     3 328     Real
-# dryad_wordwheel    (10 only)    19 872   x 0.75   14 904     Real / other meters
-# scut_wmn           (10 only)    16 548   x 0.5     8 274     Real / other meters
-# ufpr_amr           (10 only)     6 131   x 0.5     3 065     Real / other meters
+# dryad_wordwheel                 19 872   x 0.75   14 904     Real / other meters
+# scut_wmn                        16 548   x 0.5     8 274     Real / other meters
+# ufpr_amr                         6 131   x 0.5     3 065     Real / other meters
 # ------------------------------ ------- -------- ----------- --------------------
 # TOTAL (10 classes)                               164 560     about half synthetic
 #
-# The three "10 only" folders have whole-digit labels and no labels_100 file.
 # Weights below 1 take a random subset; no new source is repeated.
-# 100-class runs do not use them and keep their previous weights.
+# 100 classes: the three public sets have no true tenth. Their labels_100 were
+# predicted by the v37 teacher or read by eye, so they get lower weights
+# (dryad x 0.5, scut x 0.25, ufpr x 0.5). The other sources keep their weights.
 # ---------------------------------------------------------------------------
 DATA_SOURCES = [
     {
@@ -103,19 +104,18 @@ DATA_SOURCES = [
     },
 ]
 
-# Public meter sets cut into single wheels: 10 classes only.
-if NB_CLASSES == 10:
-    DATA_SOURCES += [
-        {
-            'name': name,
-            'type': 'label_file',
-            'labels': 'labels_10_shuffle.txt',
-            'path': f'datasets/{name}',
-            'weight': weight,
-        }
-        for name, weight in (
-            ('dryad_wordwheel', 0.75),  # some label noise remains
-            ('scut_wmn', 0.5),          # one utility's meters, many near-identical grey images
-            ('ufpr_amr', 0.5),          # electricity meters; non-commercial research licence
-        )
-    ]
+# Public meter sets cut into single wheels.
+DATA_SOURCES += [
+    {
+        'name': name,
+        'type': 'label_file',
+        'labels': f'labels_{NB_CLASSES}_shuffle.txt',
+        'path': f'datasets/{name}',
+        'weight': weight_10 if NB_CLASSES == 10 else weight_100,
+    }
+    for name, weight_10, weight_100 in (
+        ('dryad_wordwheel', 0.75, 0.5),  # some label noise remains
+        ('scut_wmn', 0.5, 0.25),         # one utility's meters, many near-identical grey images
+        ('ufpr_amr', 0.5, 0.5),          # electricity meters; non-commercial research licence
+    )
+]
