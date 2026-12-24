@@ -322,12 +322,15 @@ print("[Worker] ESP-DL Quantization finished successfully!")
         max_retries = 2
         for attempt in range(max_retries):
             try:
-                subprocess.check_call([sys.executable, worker_script], env=env, timeout=300) # 5 min timeout
+                start = time.monotonic()
+                subprocess.check_call([sys.executable, worker_script], env=env, timeout=params.TQT_TIMEOUT_S)
+                print(f"⏱️ TQT worker took {time.monotonic() - start:.0f} s")
                 quantized = True
                 break
             except subprocess.TimeoutExpired:
-                print(f"⚠️ TQT worker timed out (attempt {attempt+1}/{max_retries})")
-                if attempt == max_retries - 1: raise
+                # The same work with the same limit would time out again
+                print(f"⚠️ TQT worker timed out after {params.TQT_TIMEOUT_S} s (TQT_TIMEOUT_S)")
+                raise
             except subprocess.CalledProcessError as e:
                 print(f"⚠️ TQT worker failed (attempt {attempt+1}/{max_retries}): {e}")
                 if e.stdout:
