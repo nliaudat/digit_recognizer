@@ -1,1873 +1,234 @@
-file,label_10,v37_pred,v37_confidence,support_for_label
-0.0_dryad5_train1733_w0.jpg,0,4.4,0.88,0.00
-0.0_dryad6_train669_w2.jpg,0,8.8,0.69,0.00
-1.0_dryad5_train9607_w2.jpg,1,5.8,0.78,0.00
-1.0_dryad6_train546_w3.jpg,1,0.4,0.53,0.00
-2.0_dryad6_train1297_w4.jpg,2,1.1,0.68,0.00
-2.0_dryad6_train2060_w4.jpg,2,1.0,0.76,0.00
-2.0_dryad6_train452_w2.jpg,2,4.0,0.73,0.00
-2.0_dryad6_train549_w2.jpg,2,4.0,0.49,0.00
-3.0_dryad5_train3932_w3.jpg,3,6.0,0.76,0.00
-3.0_dryad6_train1788_w2.jpg,3,1.0,0.77,0.00
-4.0_dryad5_train11279_w3.jpg,4,2.1,0.65,0.00
-4.0_dryad5_train9025_w3.jpg,4,7.1,0.88,0.00
-4.0_dryad5_train9026_w3.jpg,4,7.1,0.88,0.00
-4.0_dryad6_train1668_w2.jpg,4,1.0,0.77,0.00
-4.0_dryad6_train499_w4.jpg,4,1.0,0.86,0.00
-7.0_dryad6_train1190_w4.jpg,7,3.9,0.50,0.00
-9.0_dryad5_train6727_w2.jpg,9,2.0,0.30,0.00
-3.0_dryad6_train991_w4.jpg,3,1.0,0.31,0.00
-0.0_dryad5_train11515_w0.jpg,0,3.6,0.50,0.00
-0.0_dryad6_train29_w3.jpg,0,6.1,0.82,0.00
-2.0_dryad5_train3192_w3.jpg,2,0.1,0.60,0.00
-6.0_dryad5_train11573_w3.jpg,6,0.1,0.50,0.00
-8.0_dryad6_train1795_w1.jpg,8,4.0,0.65,0.00
-3.0_dryad5_train9639_w1.jpg,3,6.0,0.77,0.00
-3.0_dryad6_train807_w2.jpg,3,7.1,0.48,0.00
-6.0_dryad5_train11129_w1.jpg,6,8.0,0.75,0.00
-0.0_dryad6_train2415_w0.jpg,0,6.0,0.55,0.00
-0.0_dryad6_train2529_w0.jpg,0,2.9,0.66,0.00
-3.0_dryad6_train682_w4.jpg,3,0.4,0.91,0.00
-4.0_dryad6_train709_w2.jpg,4,1.0,0.82,0.00
-6.0_dryad5_train8171_w3.jpg,6,0.1,0.70,0.00
-1.0_dryad5_train6887_w1.jpg,1,9.9,0.82,0.00
-6.0_dryad6_train1502_w3.jpg,6,0.0,0.72,0.00
-5.0_dryad5_train9130_w3.jpg,5,4.0,0.83,0.00
-8.0_dryad5_train8677_w3.jpg,8,1.0,0.88,0.00
-2.0_dryad6_train1446_w2.jpg,2,1.1,0.54,0.00
-1.0_dryad6_train687_w4.jpg,1,0.5,0.61,0.01
-2.0_dryad6_train2151_w3.jpg,2,3.9,0.45,0.01
-3.0_dryad6_train105_w4.jpg,3,4.4,0.54,0.01
-2.0_dryad5_train10252_w2.jpg,2,0.9,0.32,0.01
-4.0_dryad6_train432_w3.jpg,4,1.0,0.47,0.01
-9.0_dryad5_train6727_w3.jpg,9,1.6,0.47,0.01
-0.0_dryad6_train124_w0.jpg,0,4.9,0.77,0.01
-0.0_dryad6_train1527_w1.jpg,0,6.1,0.86,0.01
-1.0_dryad5_train2162_w2.jpg,1,0.0,0.51,0.01
-3.0_dryad5_train10727_w2.jpg,3,0.4,0.82,0.01
-0.0_dryad5_train6164_w1.jpg,0,6.1,0.80,0.01
-0.0_dryad6_train56_w0.jpg,0,4.1,0.72,0.01
-0.0_dryad6_train58_w1.jpg,0,6.3,0.85,0.01
-6.0_dryad6_train300_w4.jpg,6,4.2,0.53,0.01
-1.0_dryad5_train11779_w0.jpg,1,3.9,0.54,0.01
-1.0_dryad6_train1024_w2.jpg,1,0.0,0.54,0.01
-3.0_dryad5_train10322_w2.jpg,3,8.2,0.82,0.01
-1.0_dryad5_train8162_w1.jpg,1,4.0,0.87,0.01
-9.0_dryad6_train1889_w0.jpg,9,1.0,0.64,0.01
-0.0_dryad6_train1706_w0.jpg,0,6.0,0.78,0.01
-4.0_dryad6_train518_w4.jpg,4,1.1,0.87,0.01
-5.0_dryad6_train1898_w4.jpg,5,6.8,0.71,0.01
-4.0_dryad6_train459_w3.jpg,4,1.0,0.77,0.01
-6.0_dryad6_train1812_w3.jpg,6,8.0,0.78,0.01
-4.0_dryad5_train4053_w3.jpg,4,2.2,0.35,0.01
-5.0_dryad6_train2060_w3.jpg,5,1.0,0.58,0.01
-2.0_dryad5_train8592_w1.jpg,2,0.9,0.54,0.01
-3.0_dryad6_train1442_w4.jpg,3,4.1,0.52,0.01
-6.0_dryad6_train1880_w4.jpg,6,0.0,0.62,0.01
-2.0_dryad5_train7366_w3.jpg,2,1.0,0.43,0.01
-2.0_dryad6_train1808_w2.jpg,2,4.1,0.63,0.01
-2.0_dryad6_train814_w4.jpg,2,3.8,0.30,0.01
-1.0_dryad5_train10226_w2.jpg,1,4.0,0.79,0.01
-6.0_dryad6_train1319_w3.jpg,6,0.3,0.51,0.01
-0.0_dryad5_train6727_w0.jpg,0,2.0,0.54,0.01
-1.0_dryad6_train1932_w1.jpg,1,0.1,0.77,0.01
-7.0_dryad6_train711_w3.jpg,7,0.3,0.46,0.01
-0.0_dryad6_train1765_w2.jpg,0,9.5,0.71,0.01
-1.0_dryad6_train1794_w3.jpg,1,7.5,0.28,0.01
-1.0_dryad6_train769_w0.jpg,1,9.9,0.67,0.01
-4.0_dryad5_train8502_w3.jpg,4,1.1,0.60,0.01
-4.0_dryad6_train854_w4.jpg,4,1.0,0.58,0.01
-0.0_dryad6_train927_w0.jpg,0,7.8,0.59,0.01
-6.0_dryad5_train11222_w1.jpg,6,8.0,0.69,0.01
-1.0_dryad5_train8716_w2.jpg,1,0.0,0.77,0.01
-4.0_dryad5_train10431_w1.jpg,4,0.1,0.41,0.01
-4.0_dryad5_train5460_w3.jpg,4,0.1,0.61,0.01
-6.0_dryad6_train2250_w3.jpg,6,8.3,0.83,0.01
-4.0_dryad6_train2209_w4.jpg,4,0.9,0.79,0.01
-6.0_dryad6_train1783_w4.jpg,6,0.0,0.77,0.01
-4.0_dryad5_train4759_w2.jpg,4,0.8,0.51,0.01
-0.0_dryad5_train8007_w0.jpg,0,1.1,0.88,0.01
-3.0_dryad5_train5883_w3.jpg,3,6.0,0.75,0.02
-2.0_dryad6_train1348_w2.jpg,2,4.0,0.29,0.02
-1.0_dryad5_train11787_w0.jpg,1,4.1,0.76,0.02
-4.0_dryad5_train10953_w3.jpg,4,1.1,0.72,0.02
-3.0_dryad5_train9755_w1.jpg,3,0.2,0.56,0.02
-9.0_dryad6_train616_w3.jpg,9,8.0,0.64,0.02
-1.0_dryad5_train11835_w0.jpg,1,0.2,0.84,0.02
-7.0_dryad5_train5994_w2.jpg,7,1.0,0.54,0.02
-1.0_dryad6_train1985_w2.jpg,1,0.0,0.68,0.02
-3.0_dryad6_train2271_w3.jpg,3,8.0,0.76,0.02
-0.0_dryad5_train9367_w0.jpg,0,3.6,0.62,0.02
-9.0_dryad6_train1955_w3.jpg,9,7.1,0.51,0.02
-2.0_dryad6_train744_w4.jpg,2,7.8,0.59,0.02
-8.0_dryad5_train4263_w3.jpg,8,6.1,0.81,0.02
-9.0_dryad6_train652_w4.jpg,9,6.1,0.63,0.02
-0.0_dryad6_train1682_w2.jpg,0,5.8,0.63,0.02
-3.0_dryad6_train543_w4.jpg,3,1.0,0.76,0.02
-4.0_dryad5_train10589_w1.jpg,4,1.0,0.59,0.02
-4.0_dryad6_train602_w4.jpg,4,0.0,0.80,0.02
-9.0_dryad6_train1955_w4.jpg,9,2.1,0.58,0.02
-9.0_dryad6_train267_w4.jpg,9,0.1,0.54,0.02
-0.0_dryad6_train831_w3.jpg,0,8.6,0.71,0.02
-6.0_dryad6_train1948_w2.jpg,6,8.2,0.82,0.02
-3.0_dryad6_train100_w4.jpg,3,8.0,0.78,0.02
-0.0_dryad6_train1991_w2.jpg,0,6.0,0.52,0.02
-1.0_dryad5_train11851_w0.jpg,1,0.0,0.74,0.02
-3.0_dryad6_train1372_w4.jpg,3,0.8,0.52,0.02
-4.0_dryad5_train11835_w1.jpg,4,0.1,0.35,0.02
-8.0_dryad6_train1442_w3.jpg,8,3.9,0.37,0.02
-0.0_dryad6_train624_w0.jpg,0,6.1,0.78,0.02
-3.0_dryad6_train1298_w4.jpg,3,9.3,0.77,0.02
-1.0_dryad5_train2356_w2.jpg,1,0.1,0.86,0.02
-4.0_dryad5_train4582_w2.jpg,4,0.9,0.20,0.02
-5.0_dryad6_train106_w1.jpg,5,9.9,0.34,0.02
-0.0_dryad5_train3267_w0.jpg,0,5.9,0.65,0.02
-4.0_dryad6_train904_w3.jpg,4,1.1,0.74,0.02
-4.0_dryad5_train9026_w2.jpg,4,0.7,0.45,0.02
-6.0_dryad5_train6587_w3.jpg,6,4.1,0.78,0.02
-3.0_dryad5_train7659_w3.jpg,3,6.0,0.66,0.02
-3.0_dryad6_train1563_w4.jpg,3,0.9,0.78,0.02
-1.0_dryad5_train8037_w1.jpg,1,4.0,0.79,0.02
-0.0_dryad6_train1455_w0.jpg,0,5.1,0.81,0.02
-1.0_dryad6_train335_w4.jpg,1,3.9,0.55,0.02
-4.0_dryad5_train4613_w2.jpg,4,1.1,0.44,0.02
-1.0_dryad5_train8424_w1.jpg,1,0.1,0.59,0.02
-2.0_dryad6_train1272_w3.jpg,2,9.9,0.45,0.02
-3.0_dryad5_train7593_w2.jpg,3,8.0,0.86,0.02
-2.0_dryad5_train8974_w1.jpg,2,4.5,0.48,0.02
-1.0_dryad6_train1008_w1.jpg,1,0.1,0.88,0.02
-0.0_dryad6_train1727_w1.jpg,0,6.0,0.78,0.02
-0.0_dryad6_train603_w1.jpg,0,9.4,0.76,0.02
-0.0_dryad5_train8662_w0.jpg,0,4.1,0.47,0.02
-2.0_dryad6_train2496_w4.jpg,2,0.4,0.27,0.02
-0.0_dryad6_train1625_w0.jpg,0,3.4,0.23,0.02
-1.0_dryad5_train9978_w3.jpg,1,0.0,0.50,0.02
-4.0_dryad6_train1014_w4.jpg,4,1.1,0.43,0.02
-4.0_dryad6_train1163_w3.jpg,4,0.9,0.75,0.02
-6.0_dryad6_train1624_w4.jpg,6,5.4,0.71,0.02
-8.0_dryad5_train6215_w2.jpg,8,4.0,0.65,0.02
-2.0_dryad6_train135_w3.jpg,2,0.2,0.91,0.02
-6.0_dryad5_train4668_w3.jpg,6,3.0,0.68,0.02
-4.0_dryad5_train9032_w3.jpg,4,0.2,0.59,0.02
-6.0_dryad6_train632_w3.jpg,6,3.1,0.41,0.02
-6.0_dryad5_train5743_w2.jpg,6,8.5,0.80,0.02
-3.0_dryad6_train1002_w3.jpg,3,5.1,0.88,0.02
-4.0_dryad5_train9025_w2.jpg,4,0.7,0.47,0.02
-0.0_dryad6_train547_w3.jpg,0,6.0,0.51,0.03
-6.0_dryad5_train9212_w2.jpg,6,8.0,0.47,0.03
-4.0_dryad5_train5021_w3.jpg,4,1.0,0.41,0.03
-8.0_dryad6_train1336_w3.jpg,8,2.9,0.49,0.03
-0.0_dryad6_train1381_w0.jpg,0,7.9,0.85,0.03
-3.0_dryad6_train1826_w2.jpg,3,0.3,0.83,0.03
-4.0_dryad5_train9827_w2.jpg,4,1.3,0.66,0.03
-0.0_dryad6_train2413_w1.jpg,0,5.8,0.81,0.03
-0.0_dryad6_train633_w0.jpg,0,4.1,0.65,0.03
-8.0_dryad6_train219_w4.jpg,8,6.0,0.54,0.03
-1.0_dryad5_train6752_w1.jpg,1,9.9,0.69,0.03
-5.0_dryad6_train275_w4.jpg,5,4.5,0.70,0.03
-0.0_dryad5_train6776_w2.jpg,0,6.1,0.72,0.03
-5.0_dryad6_train47_w4.jpg,5,2.8,0.50,0.03
-0.0_dryad6_train1293_w1.jpg,0,6.2,0.61,0.03
-1.0_dryad6_train1570_w4.jpg,1,0.0,0.40,0.03
-5.0_dryad6_train2431_w4.jpg,5,0.9,0.40,0.03
-9.0_dryad6_train236_w4.jpg,9,8.6,0.69,0.03
-5.0_dryad5_train10617_w1.jpg,5,9.0,0.32,0.03
-9.0_dryad6_train1767_w1.jpg,9,3.3,0.23,0.03
-0.0_dryad6_train669_w1.jpg,0,8.8,0.55,0.03
-1.0_dryad5_train10268_w3.jpg,1,7.4,0.79,0.03
-1.0_dryad6_train2543_w2.jpg,1,4.3,0.52,0.03
-0.0_dryad6_train2483_w0.jpg,0,6.0,0.29,0.03
-1.0_dryad5_train8384_w1.jpg,1,7.3,0.76,0.03
-0.0_dryad6_train1573_w1.jpg,0,8.8,0.81,0.03
-9.0_dryad6_train623_w3.jpg,9,8.0,0.50,0.03
-0.0_dryad5_train2094_w0.jpg,0,7.1,0.24,0.03
-0.0_dryad6_train2408_w0.jpg,0,8.1,0.75,0.03
-0.0_dryad5_train3525_w0.jpg,0,2.1,0.44,0.03
-3.0_dryad6_train1283_w1.jpg,3,8.3,0.55,0.03
-0.0_dryad5_train5081_w0.jpg,0,1.1,0.86,0.03
-4.0_dryad6_train1440_w1.jpg,4,0.1,0.52,0.03
-3.0_dryad6_train1453_w4.jpg,3,2.5,0.69,0.03
-0.0_dryad6_train1046_w0.jpg,0,9.6,0.84,0.03
-7.0_dryad6_train1338_w4.jpg,7,3.7,0.84,0.03
-3.0_dryad6_train2161_w4.jpg,3,5.0,0.75,0.03
-1.0_dryad6_train1392_w4.jpg,1,0.6,0.69,0.03
-1.0_dryad6_train455_w1.jpg,1,0.1,0.74,0.03
-3.0_dryad6_train835_w4.jpg,3,2.5,0.43,0.03
-0.0_dryad6_train2217_w0.jpg,0,9.1,0.62,0.03
-7.0_dryad5_train8299_w2.jpg,7,3.9,0.75,0.03
-1.0_dryad6_train1566_w2.jpg,1,0.6,0.64,0.03
-7.0_dryad6_train719_w3.jpg,7,3.9,0.73,0.03
-5.0_dryad5_train8400_w3.jpg,5,0.4,0.31,0.03
-1.0_dryad5_train8047_w1.jpg,1,0.0,0.71,0.03
-8.0_dryad6_train431_w4.jpg,8,7.5,0.77,0.03
-6.0_dryad5_train8171_w2.jpg,6,1.0,0.30,0.03
-2.0_dryad6_train566_w2.jpg,2,7.0,0.63,0.03
-0.0_dryad6_train35_w4.jpg,0,5.8,0.73,0.03
-6.0_dryad5_train5460_w2.jpg,6,0.1,0.29,0.03
-6.0_dryad6_train2553_w4.jpg,6,8.3,0.43,0.03
-3.0_dryad5_train9118_w3.jpg,3,5.6,0.55,0.03
-9.0_dryad6_train2340_w3.jpg,9,3.2,0.20,0.03
-1.0_dryad6_train360_w4.jpg,1,0.4,0.79,0.03
-0.0_dryad6_train2296_w3.jpg,0,9.5,0.77,0.03
-2.0_dryad6_train708_w3.jpg,2,9.1,0.72,0.03
-1.0_dryad5_train2162_w3.jpg,1,9.7,0.18,0.03
-3.0_dryad6_train1925_w2.jpg,3,5.9,0.45,0.03
-6.0_dryad6_train457_w4.jpg,6,5.5,0.69,0.03
-2.0_dryad5_train10701_w2.jpg,2,9.9,0.55,0.03
-1.0_dryad6_train699_w4.jpg,1,0.5,0.66,0.03
-3.0_dryad6_train730_w2.jpg,3,0.9,0.41,0.03
-1.0_dryad5_train11719_w0.jpg,1,0.0,0.64,0.03
-2.0_dryad6_train1377_w2.jpg,2,4.0,0.34,0.03
-0.0_dryad6_train582_w1.jpg,0,9.6,0.71,0.03
-3.0_dryad6_train1366_w4.jpg,3,8.3,0.77,0.03
-5.0_dryad6_train2051_w4.jpg,5,4.5,0.69,0.03
-0.0_dryad6_train1649_w0.jpg,0,5.9,0.74,0.03
-0.0_dryad6_train2043_w0.jpg,0,9.6,0.42,0.03
-7.0_dryad5_train1594_w3.jpg,7,0.1,0.72,0.03
-2.0_dryad6_train1566_w3.jpg,2,1.6,0.73,0.03
-3.0_dryad6_train332_w4.jpg,3,2.6,0.74,0.03
-1.0_dryad5_train7678_w1.jpg,1,7.2,0.70,0.03
-1.0_dryad6_train1561_w4.jpg,1,0.4,0.71,0.03
-8.0_dryad6_train1214_w2.jpg,8,5.9,0.82,0.03
-1.0_dryad5_train7232_w1.jpg,1,0.3,0.47,0.03
-1.0_dryad5_train8098_w1.jpg,1,0.1,0.45,0.03
-5.0_dryad5_train11152_w2.jpg,5,0.1,0.29,0.03
-4.0_dryad6_train2081_w3.jpg,4,0.9,0.41,0.04
-0.0_dryad6_train1969_w0.jpg,0,2.6,0.27,0.04
-1.0_dryad5_train7630_w1.jpg,1,5.0,0.40,0.04
-1.0_dryad5_train11765_w0.jpg,1,9.9,0.73,0.04
-1.0_dryad6_train1022_w3.jpg,1,0.1,0.58,0.04
-9.0_dryad6_train2019_w3.jpg,9,7.8,0.77,0.04
-0.0_dryad6_train2281_w0.jpg,0,8.2,0.28,0.04
-3.0_dryad6_train214_w2.jpg,3,8.0,0.14,0.04
-9.0_dryad6_train1556_w3.jpg,9,3.0,0.76,0.04
-0.0_dryad6_train2297_w0.jpg,0,5.9,0.72,0.04
-3.0_dryad5_train4185_w2.jpg,3,4.1,0.30,0.04
-3.0_dryad6_train1715_w2.jpg,3,1.1,0.34,0.04
-4.0_dryad6_train1762_w3.jpg,4,0.1,0.75,0.04
-1.0_dryad6_train1939_w4.jpg,1,0.6,0.49,0.04
-0.0_dryad6_train207_w0.jpg,0,9.6,0.66,0.04
-0.0_dryad6_train1213_w1.jpg,0,6.6,0.15,0.04
-4.0_dryad5_train7862_w3.jpg,4,2.5,0.70,0.04
-6.0_dryad5_train10866_w2.jpg,6,4.1,0.23,0.04
-0.0_dryad5_train6014_w0.jpg,0,9.0,0.55,0.04
-4.0_dryad6_train1049_w3.jpg,4,6.0,0.53,0.04
-3.0_dryad6_train2473_w4.jpg,3,2.4,0.44,0.04
-2.0_dryad6_train2553_w2.jpg,2,5.6,0.64,0.04
-8.0_dryad6_train1291_w4.jpg,8,4.1,0.38,0.04
-0.0_dryad5_train1466_w0.jpg,0,1.1,0.36,0.04
-1.0_dryad6_train198_w1.jpg,1,9.9,0.70,0.04
-3.0_dryad6_train1751_w4.jpg,3,4.1,0.54,0.04
-1.0_dryad5_train7184_w2.jpg,1,0.1,0.63,0.04
-7.0_dryad6_train1144_w2.jpg,7,3.9,0.83,0.04
-9.0_dryad6_train1841_w4.jpg,9,0.0,0.71,0.04
-1.0_dryad5_train7366_w1.jpg,1,0.1,0.41,0.04
-3.0_dryad5_train9486_w1.jpg,3,8.0,0.69,0.04
-2.0_dryad6_train1599_w4.jpg,2,1.5,0.56,0.04
-2.0_dryad6_train438_w3.jpg,2,1.6,0.68,0.04
-5.0_dryad5_train11093_w3.jpg,5,6.0,0.61,0.04
-0.0_dryad6_train1914_w0.jpg,0,9.5,0.69,0.04
-5.0_dryad6_train642_w4.jpg,5,3.1,0.63,0.04
-5.0_dryad6_train524_w3.jpg,5,0.1,0.25,0.04
-2.0_dryad6_train667_w4.jpg,2,3.0,0.62,0.04
-2.0_dryad5_train11466_w3.jpg,2,9.1,0.67,0.04
-6.0_dryad5_train9694_w3.jpg,6,0.1,0.31,0.04
-3.0_dryad6_train223_w4.jpg,3,6.0,0.48,0.04
-9.0_dryad6_train472_w4.jpg,9,0.9,0.44,0.04
-3.0_dryad6_train985_w2.jpg,3,8.3,0.65,0.04
-0.0_dryad6_train697_w1.jpg,0,8.8,0.75,0.04
-0.0_dryad6_train2247_w2.jpg,0,9.6,0.75,0.04
-3.0_dryad6_train2047_w4.jpg,3,4.0,0.16,0.04
-6.0_dryad6_train2090_w4.jpg,6,8.0,0.57,0.04
-3.0_dryad5_train1043_w3.jpg,3,6.0,0.31,0.04
-4.0_dryad5_train2490_w3.jpg,4,0.4,0.75,0.04
-1.0_dryad5_train7167_w1.jpg,1,3.9,0.43,0.04
-3.0_dryad6_train1289_w4.jpg,3,0.0,0.18,0.04
-5.0_dryad5_train10863_w1.jpg,5,8.6,0.20,0.04
-6.0_dryad5_train9951_w2.jpg,6,0.8,0.52,0.04
-8.0_dryad5_train1670_w3.jpg,8,7.6,0.68,0.04
-0.0_dryad6_train1717_w1.jpg,0,7.6,0.57,0.04
-1.0_dryad5_train11827_w0.jpg,1,0.0,0.60,0.04
-1.0_dryad5_train2133_w2.jpg,1,0.1,0.72,0.04
-6.0_dryad5_train10871_w2.jpg,6,1.1,0.30,0.04
-4.0_dryad5_train1136_w3.jpg,4,9.7,0.37,0.04
-0.0_dryad6_train203_w0.jpg,0,9.6,0.54,0.04
-1.0_dryad6_train2476_w4.jpg,1,0.5,0.69,0.04
-0.0_dryad6_train1082_w2.jpg,0,4.0,0.68,0.04
-1.0_dryad5_train7668_w1.jpg,1,3.6,0.67,0.04
-9.0_dryad6_train1785_w2.jpg,9,0.9,0.36,0.04
-3.0_dryad6_train814_w3.jpg,3,7.7,0.43,0.04
-3.0_dryad5_train912_w3.jpg,3,2.6,0.71,0.04
-7.0_dryad5_train10885_w2.jpg,7,0.7,0.78,0.04
-0.0_dryad6_train1190_w3.jpg,0,9.1,0.36,0.04
-1.0_dryad6_train105_w2.jpg,1,0.1,0.69,0.04
-4.0_dryad6_train1685_w3.jpg,4,3.6,0.68,0.04
-7.0_dryad6_train1312_w4.jpg,7,6.4,0.71,0.04
-6.0_dryad6_train2418_w4.jpg,6,4.0,0.69,0.04
-4.0_dryad6_train2410_w1.jpg,4,1.4,0.43,0.04
-0.0_dryad5_train5944_w0.jpg,0,1.1,0.85,0.04
-0.0_dryad6_train2107_w1.jpg,0,6.0,0.75,0.04
-4.0_dryad6_train941_w4.jpg,4,3.5,0.68,0.04
-9.0_dryad5_train9474_w2.jpg,9,0.9,0.68,0.04
-4.0_dryad5_train4672_w2.jpg,4,0.9,0.23,0.04
-0.0_dryad6_train1935_w0.jpg,0,4.1,0.68,0.04
-0.0_dryad6_train458_w0.jpg,0,1.8,0.33,0.04
-0.0_dryad6_train1370_w2.jpg,0,5.2,0.46,0.04
-1.0_dryad5_train7174_w1.jpg,1,9.9,0.62,0.04
-0.0_dryad6_train1792_w1.jpg,0,9.6,0.75,0.04
-0.0_dryad6_train2394_w3.jpg,0,9.6,0.74,0.04
-1.0_dryad5_train9665_w3.jpg,1,0.1,0.69,0.04
-1.0_dryad6_train1937_w3.jpg,1,7.2,0.59,0.04
-4.0_dryad5_train7819_w2.jpg,4,0.4,0.74,0.04
-0.0_dryad6_train1215_w0.jpg,0,6.1,0.36,0.04
-8.0_dryad6_train726_w2.jpg,8,6.0,0.35,0.04
-1.0_dryad5_train8313_w1.jpg,1,0.1,0.65,0.04
-1.0_dryad6_train1400_w2.jpg,1,0.1,0.71,0.04
-0.0_dryad6_train1376_w1.jpg,0,8.1,0.67,0.04
-1.0_dryad6_train1802_w3.jpg,1,0.1,0.51,0.04
-4.0_dryad6_train1329_w0.jpg,4,8.1,0.56,0.04
-6.0_dryad6_train1034_w4.jpg,6,5.6,0.64,0.04
-1.0_dryad6_train1522_w2.jpg,1,0.1,0.62,0.04
-1.0_dryad6_train1266_w2.jpg,1,9.9,0.66,0.04
-1.0_dryad6_train885_w3.jpg,1,0.1,0.67,0.04
-3.0_dryad5_train4293_w2.jpg,3,7.6,0.46,0.04
-7.0_dryad6_train2348_w4.jpg,7,6.5,0.69,0.04
-6.0_dryad5_train5483_w2.jpg,6,9.0,0.12,0.04
-6.0_dryad6_train261_w4.jpg,6,0.1,0.55,0.04
-6.0_dryad6_train578_w4.jpg,6,5.6,0.68,0.04
-9.0_dryad6_train1554_w4.jpg,9,4.1,0.21,0.04
-3.0_dryad6_train2506_w3.jpg,3,1.0,0.39,0.04
-9.0_dryad6_train1767_w0.jpg,9,8.0,0.71,0.04
-1.0_dryad5_train657_w3.jpg,1,4.1,0.48,0.04
-3.0_dryad6_train779_w4.jpg,3,2.4,0.67,0.04
-6.0_dryad5_train4627_w3.jpg,6,5.6,0.66,0.04
-4.0_dryad6_train0_w4.jpg,4,3.6,0.62,0.04
-1.0_dryad6_train1418_w4.jpg,1,0.1,0.62,0.04
-5.0_dryad5_train2565_w3.jpg,5,4.1,0.42,0.04
-4.0_dryad6_train1101_w4.jpg,4,8.1,0.63,0.04
-6.0_dryad5_train5430_w2.jpg,6,4.6,0.38,0.04
-6.0_dryad6_train1537_w4.jpg,6,1.0,0.20,0.04
-1.0_dryad5_train7680_w1.jpg,1,4.0,0.51,0.05
-1.0_dryad6_train2289_w2.jpg,1,0.0,0.59,0.05
-0.0_dryad6_train1118_w0.jpg,0,4.0,0.68,0.05
-1.0_dryad5_train8355_w1.jpg,1,0.1,0.71,0.05
-6.0_dryad6_train1310_w3.jpg,6,2.6,0.37,0.05
-6.0_dryad5_train11019_w1.jpg,6,8.5,0.42,0.05
-3.0_dryad5_train8609_w3.jpg,3,6.0,0.59,0.05
-3.0_dryad5_train9951_w1.jpg,3,0.4,0.29,0.05
-3.0_dryad6_train2253_w2.jpg,3,0.2,0.56,0.05
-2.0_dryad6_train1875_w4.jpg,2,7.6,0.52,0.05
-8.0_dryad6_train125_w3.jpg,8,0.8,0.71,0.05
-0.0_dryad5_train3567_w0.jpg,0,2.0,0.82,0.05
-1.0_dryad5_train9629_w2.jpg,1,0.1,0.71,0.05
-4.0_dryad6_train672_w3.jpg,4,0.4,0.72,0.05
-5.0_dryad6_train1602_w4.jpg,5,4.6,0.74,0.05
-0.0_dryad6_train340_w1.jpg,0,9.6,0.75,0.05
-0.0_dryad5_train7050_w0.jpg,0,1.0,0.78,0.05
-1.0_dryad5_train5324_w3.jpg,1,0.1,0.62,0.05
-5.0_dryad5_train10603_w1.jpg,5,7.0,0.22,0.05
-0.0_dryad6_train1690_w1.jpg,0,6.1,0.16,0.05
-5.0_dryad5_train9130_w2.jpg,5,4.1,0.61,0.05
-8.0_dryad5_train8412_w2.jpg,8,5.8,0.80,0.05
-3.0_dryad6_train1520_w4.jpg,3,2.6,0.77,0.05
-4.0_dryad6_train2509_w2.jpg,4,0.4,0.74,0.05
-1.0_dryad5_train7321_w1.jpg,1,0.0,0.65,0.05
-1.0_dryad6_train1489_w4.jpg,1,0.5,0.66,0.05
-8.0_dryad6_train42_w3.jpg,8,0.0,0.64,0.05
-5.0_dryad6_train2008_w4.jpg,5,4.6,0.88,0.05
-0.0_dryad6_train924_w3.jpg,0,6.2,0.37,0.05
-1.0_dryad5_train7264_w1.jpg,1,0.1,0.77,0.05
-2.0_dryad5_train3255_w2.jpg,2,0.2,0.67,0.05
-2.0_dryad5_train8667_w1.jpg,2,0.9,0.18,0.05
-9.0_dryad6_train1446_w4.jpg,9,7.0,0.43,0.05
-6.0_dryad5_train3467_w3.jpg,6,4.1,0.64,0.05
-1.0_dryad5_train2391_w2.jpg,1,7.2,0.46,0.05
-1.0_dryad6_train1540_w3.jpg,1,4.1,0.31,0.05
-0.0_dryad6_train47_w0.jpg,0,8.6,0.34,0.05
-6.0_dryad5_train11416_w2.jpg,6,0.4,0.42,0.05
-3.0_dryad6_train348_w1.jpg,3,0.1,0.22,0.05
-2.0_dryad6_train1788_w4.jpg,2,0.9,0.17,0.05
-0.0_dryad6_train478_w4.jpg,0,4.9,0.33,0.05
-6.0_dryad6_train453_w3.jpg,6,5.0,0.64,0.05
-5.0_dryad5_train8003_w2.jpg,5,0.4,0.29,0.05
-6.0_dryad6_train1092_w3.jpg,6,7.9,0.51,0.05
-1.0_dryad5_train11711_w0.jpg,1,9.9,0.67,0.05
-0.0_dryad5_train2883_w0.jpg,0,5.7,0.19,0.05
-9.0_dryad5_train11259_w2.jpg,9,0.9,0.71,0.05
-1.0_dryad6_train2252_w3.jpg,1,0.1,0.64,0.05
-6.0_dryad5_train5515_w2.jpg,6,9.5,0.20,0.05
-0.0_dryad6_train1705_w0.jpg,0,1.1,0.64,0.05
-1.0_dryad5_train9617_w2.jpg,1,0.1,0.74,0.05
-7.0_dryad6_train2231_w4.jpg,7,0.1,0.28,0.05
-1.0_dryad5_train7422_w1.jpg,1,7.0,0.79,0.05
-1.0_dryad5_train2193_w2.jpg,1,0.0,0.37,0.05
-6.0_dryad5_train6221_w3.jpg,6,5.6,0.65,0.05
-6.0_dryad6_train2410_w4.jpg,6,4.0,0.25,0.05
-8.0_dryad6_train844_w3.jpg,8,0.1,0.43,0.05
-5.0_dryad6_train2553_w3.jpg,5,2.7,0.43,0.05
-5.0_dryad6_train1576_w3.jpg,5,3.6,0.67,0.05
-0.0_dryad6_train184_w2.jpg,0,9.6,0.84,0.05
-1.0_dryad6_train29_w4.jpg,1,0.0,0.57,0.05
-8.0_dryad6_train580_w4.jpg,8,5.9,0.63,0.05
-3.0_dryad5_train4012_w2.jpg,3,6.0,0.19,0.05
-0.0_dryad6_train745_w1.jpg,0,9.6,0.86,0.05
-3.0_dryad5_train10001_w1.jpg,3,8.2,0.61,0.05
-0.0_dryad6_train1773_w0.jpg,0,1.1,0.58,0.05
-4.0_dryad6_train1901_w2.jpg,4,0.4,0.74,0.05
-7.0_dryad6_train1264_w3.jpg,7,4.0,0.23,0.05
-1.0_dryad6_train1913_w1.jpg,1,0.1,0.81,0.05
-1.0_dryad5_train4861_w3.jpg,1,0.1,0.68,0.05
-1.0_dryad5_train11723_w0.jpg,1,0.1,0.68,0.05
-5.0_dryad6_train1916_w3.jpg,5,6.9,0.49,0.05
-2.0_dryad6_train340_w3.jpg,2,1.6,0.67,0.05
-3.0_dryad6_train944_w3.jpg,3,7.9,0.63,0.05
-1.0_dryad5_train1953_w2.jpg,1,0.0,0.47,0.05
-3.0_dryad6_train2462_w2.jpg,3,7.9,0.68,0.05
-1.0_dryad5_train2062_w3.jpg,1,0.1,0.66,0.05
-3.0_dryad6_train1126_w1.jpg,3,0.4,0.63,0.05
-6.0_dryad5_train5545_w3.jpg,6,5.6,0.67,0.05
-1.0_dryad6_train1923_w1.jpg,1,0.1,0.75,0.05
-1.0_dryad6_train1783_w2.jpg,1,4.0,0.54,0.05
-5.0_dryad6_train1199_w4.jpg,5,4.6,0.60,0.05
-9.0_dryad6_train177_w3.jpg,9,0.9,0.67,0.05
-1.0_dryad5_train7359_w1.jpg,1,0.1,0.76,0.05
-4.0_dryad5_train10369_w1.jpg,4,1.1,0.65,0.05
-1.0_dryad5_train11843_w0.jpg,1,0.1,0.47,0.05
-1.0_dryad5_train2373_w2.jpg,1,0.1,0.69,0.05
-0.0_dryad6_train2012_w1.jpg,0,9.6,0.77,0.05
-6.0_dryad6_train523_w2.jpg,6,3.2,0.48,0.05
-3.0_dryad5_train4066_w2.jpg,3,0.3,0.64,0.05
-1.0_dryad6_train2106_w2.jpg,1,0.1,0.70,0.05
-3.0_dryad5_train8974_w2.jpg,3,8.7,0.33,0.05
-9.0_dryad6_train1038_w4.jpg,9,0.9,0.64,0.05
-3.0_dryad5_train7135_w3.jpg,3,6.0,0.41,0.05
-3.0_dryad5_train9623_w1.jpg,3,8.0,0.70,0.05
-6.0_dryad6_train151_w4.jpg,6,4.0,0.47,0.05
-0.0_dryad5_train10983_w0.jpg,0,3.9,0.24,0.05
-1.0_dryad5_train2702_w2.jpg,1,0.1,0.67,0.05
-4.0_dryad5_train9434_w3.jpg,4,0.4,0.73,0.05
-0.0_dryad6_train1783_w0.jpg,0,4.0,0.80,0.05
-1.0_dryad5_train2104_w3.jpg,1,0.1,0.70,0.05
-3.0_dryad6_train1108_w3.jpg,3,1.9,0.12,0.05
-4.0_dryad5_train9215_w3.jpg,4,0.4,0.73,0.05
-0.0_dryad6_train1376_w0.jpg,0,2.2,0.14,0.05
-5.0_dryad6_train1019_w4.jpg,5,1.0,0.27,0.05
-8.0_dryad5_train5709_w3.jpg,8,0.3,0.31,0.05
-3.0_dryad5_train9753_w1.jpg,3,8.0,0.75,0.05
-0.0_dryad6_train245_w0.jpg,0,8.5,0.37,0.05
-4.0_dryad6_train1558_w4.jpg,4,7.6,0.69,0.05
-4.0_dryad6_train1322_w3.jpg,4,0.1,0.42,0.05
-4.0_dryad6_train340_w4.jpg,4,3.6,0.66,0.05
-3.0_dryad5_train3239_w3.jpg,3,7.9,0.53,0.05
-3.0_dryad5_train9345_w3.jpg,3,2.6,0.76,0.05
-9.0_dryad5_train8558_w2.jpg,9,0.1,0.40,0.05
-9.0_dryad6_train620_w3.jpg,9,8.6,0.74,0.05
-1.0_dryad6_train1407_w4.jpg,1,7.3,0.46,0.05
-4.0_dryad6_train1566_w4.jpg,4,3.6,0.31,0.05
-4.0_dryad6_train443_w4.jpg,4,1.2,0.50,0.05
-2.0_dryad5_train7079_w3.jpg,2,0.2,0.66,0.05
-0.0_dryad5_train1154_w2.jpg,0,1.1,0.63,0.05
-1.0_dryad6_train2481_w4.jpg,1,0.0,0.53,0.06
-8.0_dryad5_train5214_w3.jpg,8,0.0,0.60,0.06
-4.0_dryad6_train1861_w1.jpg,4,0.1,0.47,0.06
-0.0_dryad6_train553_w0.jpg,0,8.8,0.60,0.06
-7.0_dryad6_train2188_w4.jpg,7,0.1,0.22,0.06
-3.0_dryad6_train2375_w4.jpg,3,8.9,0.52,0.06
-3.0_dryad6_train100_w1.jpg,3,8.0,0.49,0.06
-9.0_dryad6_train2056_w4.jpg,9,0.9,0.66,0.06
-1.0_dryad6_train2090_w2.jpg,1,0.1,0.57,0.06
-3.0_dryad6_train1418_w3.jpg,3,7.6,0.16,0.06
-2.0_dryad6_train745_w3.jpg,2,1.6,0.71,0.06
-3.0_dryad5_train2356_w3.jpg,3,0.9,0.30,0.06
-0.0_dryad5_train5592_w1.jpg,0,1.0,0.81,0.06
-2.0_dryad6_train1009_w1.jpg,2,6.9,0.41,0.06
-0.0_dryad6_train2266_w0.jpg,0,1.2,0.38,0.06
-1.0_dryad6_train2451_w3.jpg,1,0.1,0.80,0.06
-3.0_dryad6_train835_w1.jpg,3,4.0,0.51,0.06
-9.0_dryad6_train1210_w3.jpg,9,7.8,0.62,0.06
-0.0_dryad6_train2380_w1.jpg,0,1.2,0.30,0.06
-3.0_dryad5_train8968_w2.jpg,3,6.2,0.25,0.06
-3.0_dryad5_train6515_w3.jpg,3,0.3,0.66,0.06
-1.0_dryad6_train2418_w1.jpg,1,9.9,0.38,0.06
-0.0_dryad5_train2774_w0.jpg,0,6.0,0.24,0.06
-0.0_dryad6_train1699_w0.jpg,0,2.0,0.56,0.06
-9.0_dryad6_train1667_w3.jpg,9,0.9,0.54,0.06
-8.0_dryad6_train1595_w4.jpg,8,7.6,0.67,0.06
-6.0_dryad5_train1484_w3.jpg,6,4.0,0.45,0.06
-3.0_dryad5_train10014_w1.jpg,3,0.3,0.66,0.06
-5.0_dryad5_train5081_w3.jpg,5,4.2,0.33,0.06
-1.0_dryad6_train2172_w3.jpg,1,0.1,0.70,0.06
-0.0_dryad5_train2205_w0.jpg,0,4.0,0.18,0.06
-3.0_dryad6_train2236_w3.jpg,3,8.1,0.48,0.06
-4.0_dryad5_train10701_w3.jpg,4,0.1,0.65,0.06
-9.0_dryad5_train8974_w3.jpg,9,1.1,0.19,0.06
-1.0_dryad5_train7254_w2.jpg,1,0.1,0.75,0.06
-1.0_dryad6_train2135_w4.jpg,1,0.1,0.68,0.06
-7.0_dryad5_train10020_w3.jpg,7,0.1,0.36,0.06
-1.0_dryad6_train2288_w3.jpg,1,0.0,0.56,0.06
-2.0_dryad5_train8475_w3.jpg,2,4.6,0.40,0.06
-4.0_dryad6_train1551_w2.jpg,4,2.0,0.42,0.06
-8.0_dryad5_train11226_w2.jpg,8,6.0,0.52,0.06
-3.0_dryad6_train1287_w3.jpg,3,9.1,0.32,0.06
-1.0_dryad6_train101_w4.jpg,1,4.0,0.31,0.06
-4.0_dryad6_train235_w4.jpg,4,0.1,0.60,0.06
-4.0_dryad6_train911_w4.jpg,4,0.6,0.49,0.06
-1.0_dryad5_train8516_w1.jpg,1,4.0,0.32,0.06
-0.0_dryad6_train862_w0.jpg,0,2.9,0.58,0.06
-1.0_dryad6_train1161_w4.jpg,1,7.1,0.49,0.06
-4.0_dryad5_train11837_w1.jpg,4,0.9,0.49,0.06
-1.0_dryad6_train1201_w4.jpg,1,4.0,0.43,0.06
-1.0_dryad5_train7182_w2.jpg,1,0.0,0.43,0.06
-1.0_dryad6_train1993_w1.jpg,1,0.1,0.40,0.06
-3.0_dryad5_train7719_w2.jpg,3,0.3,0.66,0.06
-1.0_dryad5_train8532_w1.jpg,1,7.0,0.58,0.06
-6.0_dryad5_train7212_w3.jpg,6,0.1,0.32,0.06
-7.0_dryad6_train1341_w4.jpg,7,6.6,0.67,0.06
-6.0_dryad6_train639_w4.jpg,6,9.0,0.46,0.06
-9.0_dryad6_train1000_w3.jpg,9,0.1,0.22,0.06
-0.0_dryad6_train1504_w1.jpg,0,7.9,0.66,0.06
-4.0_dryad6_train2540_w4.jpg,4,8.0,0.30,0.06
-1.0_dryad5_train7593_w1.jpg,1,0.4,0.51,0.06
-1.0_dryad5_train11741_w0.jpg,1,4.0,0.43,0.06
-2.0_dryad5_train6155_w3.jpg,2,0.2,0.76,0.06
-7.0_dryad6_train1789_w3.jpg,7,0.4,0.33,0.06
-9.0_dryad5_train2896_w3.jpg,9,0.9,0.67,0.06
-1.0_dryad6_train557_w2.jpg,1,0.1,0.49,0.06
-4.0_dryad6_train2172_w4.jpg,4,0.4,0.72,0.06
-7.0_dryad5_train11319_w1.jpg,7,2.1,0.18,0.06
-8.0_dryad6_train1319_w4.jpg,8,0.8,0.21,0.06
-3.0_dryad5_train9533_w1.jpg,3,0.3,0.67,0.06
-1.0_dryad6_train1825_w4.jpg,1,7.3,0.25,0.06
-1.0_dryad6_train1948_w1.jpg,1,0.1,0.86,0.06
-4.0_dryad5_train10574_w1.jpg,4,0.9,0.54,0.06
-4.0_dryad6_train2253_w4.jpg,4,0.4,0.62,0.06
-0.0_dryad6_train831_w0.jpg,0,9.6,0.39,0.06
-4.0_dryad6_train2207_w3.jpg,4,0.9,0.58,0.06
-5.0_dryad5_train10645_w1.jpg,5,3.1,0.51,0.06
-9.0_dryad6_train1958_w4.jpg,9,8.6,0.88,0.06
-9.0_dryad6_train829_w4.jpg,9,8.6,0.68,0.06
-0.0_dryad6_train1175_w0.jpg,0,6.2,0.29,0.06
-1.0_dryad5_train8017_w1.jpg,1,4.0,0.28,0.06
-6.0_dryad5_train6240_w3.jpg,6,0.9,0.45,0.06
-6.0_dryad5_train7210_w3.jpg,6,0.1,0.30,0.06
-1.0_dryad5_train2863_w2.jpg,1,0.1,0.77,0.06
-5.0_dryad5_train6551_w3.jpg,5,4.6,0.67,0.06
-9.0_dryad6_train1220_w2.jpg,9,2.2,0.48,0.06
-3.0_dryad6_train1446_w3.jpg,3,1.0,0.22,0.06
-5.0_dryad5_train9818_w3.jpg,5,6.1,0.61,0.06
-1.0_dryad5_train5341_w3.jpg,1,0.1,0.77,0.06
-1.0_dryad5_train9585_w2.jpg,1,4.1,0.57,0.06
-3.0_dryad5_train8901_w2.jpg,3,0.3,0.67,0.06
-7.0_dryad5_train2738_w3.jpg,7,6.6,0.68,0.06
-1.0_dryad5_train2056_w3.jpg,1,0.1,0.71,0.06
-2.0_dryad5_train8781_w1.jpg,2,8.9,0.30,0.06
-7.0_dryad5_train1584_w3.jpg,7,3.6,0.44,0.06
-1.0_dryad5_train9323_w3.jpg,1,0.1,0.70,0.06
-3.0_dryad5_train7394_w3.jpg,3,0.3,0.66,0.06
-1.0_dryad6_train1969_w4.jpg,1,0.1,0.60,0.07
-2.0_dryad6_train2413_w3.jpg,2,7.6,0.38,0.07
-4.0_dryad6_train1539_w3.jpg,4,0.1,0.16,0.07
-3.0_dryad5_train4237_w2.jpg,3,0.3,0.66,0.07
-4.0_dryad6_train1763_w2.jpg,4,6.1,0.38,0.07
-1.0_dryad6_train610_w3.jpg,1,0.1,0.80,0.07
-0.0_dryad5_train10613_w0.jpg,0,1.1,0.64,0.07
-9.0_dryad5_train7295_w3.jpg,9,0.9,0.80,0.07
-9.0_dryad5_train10127_w2.jpg,9,0.9,0.75,0.07
-1.0_dryad6_train2494_w3.jpg,1,0.0,0.37,0.07
-2.0_dryad5_train3917_w3.jpg,2,0.2,0.66,0.07
-1.0_dryad5_train2924_w2.jpg,1,7.5,0.36,0.07
-1.0_dryad6_train2428_w0.jpg,1,8.0,0.78,0.07
-8.0_dryad5_train2837_w3.jpg,8,0.8,0.32,0.07
-1.0_dryad5_train11303_w2.jpg,1,0.1,0.73,0.07
-6.0_dryad6_train2263_w4.jpg,6,3.0,0.58,0.07
-1.0_dryad6_train551_w2.jpg,1,7.0,0.62,0.07
-1.0_dryad5_train2151_w3.jpg,1,0.1,0.70,0.07
-6.0_dryad6_train2218_w3.jpg,6,0.0,0.39,0.07
-9.0_dryad5_train9434_w2.jpg,9,0.9,0.86,0.07
-5.0_dryad5_train9444_w3.jpg,5,6.1,0.41,0.07
-6.0_dryad5_train11041_w1.jpg,6,0.0,0.20,0.07
-1.0_dryad5_train7295_w2.jpg,1,0.1,0.76,0.07
-0.0_dryad6_train1991_w0.jpg,0,6.0,0.16,0.07
-5.0_dryad5_train3422_w3.jpg,5,4.0,0.27,0.07
-9.0_dryad6_train2107_w3.jpg,9,3.0,0.34,0.07
-7.0_dryad5_train11364_w1.jpg,7,4.0,0.48,0.07
-8.0_dryad6_train630_w2.jpg,8,6.1,0.63,0.07
-3.0_dryad6_train2105_w2.jpg,3,0.4,0.52,0.07
-1.0_dryad6_train174_w0.jpg,1,0.1,0.47,0.07
-3.0_dryad6_train44_w4.jpg,3,0.3,0.66,0.07
-8.0_dryad5_train6016_w3.jpg,8,0.8,0.73,0.07
-1.0_dryad5_train2068_w2.jpg,1,0.1,0.70,0.07
-3.0_dryad5_train9510_w1.jpg,3,8.0,0.45,0.07
-0.0_dryad6_train447_w0.jpg,0,6.1,0.17,0.07
-1.0_dryad6_train1314_w1.jpg,1,0.1,0.67,0.07
-7.0_dryad6_train2096_w4.jpg,7,6.6,0.66,0.07
-1.0_dryad6_train496_w0.jpg,1,7.2,0.35,0.07
-3.0_dryad5_train11303_w3.jpg,3,8.1,0.32,0.07
-4.0_dryad6_train900_w1.jpg,4,1.1,0.50,0.07
-8.0_dryad5_train9702_w3.jpg,8,0.8,0.74,0.07
-1.0_dryad5_train10033_w3.jpg,1,0.1,0.72,0.07
-3.0_dryad5_train8832_w3.jpg,3,5.6,0.29,0.07
-3.0_dryad5_train8718_w3.jpg,3,0.3,0.69,0.07
-6.0_dryad6_train1097_w4.jpg,6,5.6,0.68,0.07
-7.0_dryad6_train496_w1.jpg,7,2.2,0.38,0.07
-1.0_dryad6_train589_w4.jpg,1,0.1,0.67,0.07
-1.0_dryad5_train8364_w1.jpg,1,0.1,0.28,0.07
-4.0_dryad5_train1160_w3.jpg,4,7.0,0.26,0.07
-6.0_dryad6_train2420_w3.jpg,6,4.0,0.57,0.07
-1.0_dryad5_train7222_w2.jpg,1,0.1,0.80,0.07
-1.0_dryad5_train2169_w2.jpg,1,0.0,0.54,0.07
-4.0_dryad6_train2050_w2.jpg,4,0.1,0.20,0.07
-7.0_dryad6_train217_w4.jpg,7,6.6,0.64,0.07
-3.0_dryad6_train452_w3.jpg,3,0.9,0.56,0.07
-1.0_dryad5_train8278_w1.jpg,1,0.1,0.80,0.07
-0.0_dryad6_train1692_w3.jpg,0,3.0,0.70,0.07
-4.0_dryad5_train9821_w2.jpg,4,0.9,0.33,0.07
-2.0_dryad5_train9025_w1.jpg,2,6.1,0.20,0.07
-6.0_dryad6_train681_w3.jpg,6,7.9,0.43,0.07
-0.0_dryad6_train201_w0.jpg,0,8.7,0.71,0.07
-1.0_dryad6_train2151_w2.jpg,1,0.1,0.23,0.07
-2.0_dryad5_train2288_w3.jpg,2,4.0,0.13,0.07
-7.0_dryad5_train2740_w3.jpg,7,0.1,0.31,0.07
-9.0_dryad6_train2443_w3.jpg,9,0.9,0.52,0.07
-6.0_dryad6_train1806_w4.jpg,6,0.6,0.59,0.07
-4.0_dryad5_train10248_w1.jpg,4,0.1,0.40,0.07
-2.0_dryad5_train11719_w2.jpg,2,0.2,0.86,0.07
-6.0_dryad6_train1802_w1.jpg,6,0.6,0.58,0.07
-2.0_dryad5_train9233_w1.jpg,2,0.2,0.87,0.07
-0.0_dryad5_train6698_w0.jpg,0,3.1,0.48,0.07
-3.0_dryad6_train422_w3.jpg,3,0.5,0.37,0.07
-1.0_dryad5_train11783_w0.jpg,1,0.1,0.39,0.07
-1.0_dryad6_train2128_w4.jpg,1,0.1,0.64,0.07
-3.0_dryad6_train2209_w2.jpg,3,6.0,0.18,0.07
-3.0_dryad6_train1919_w2.jpg,3,9.3,0.67,0.07
-2.0_dryad5_train11194_w3.jpg,2,4.6,0.47,0.07
-3.0_dryad6_train1240_w4.jpg,3,0.9,0.37,0.07
-0.0_dryad6_train2296_w4.jpg,0,9.6,0.44,0.07
-1.0_dryad5_train2050_w3.jpg,1,3.7,0.60,0.07
-6.0_dryad6_train1910_w2.jpg,6,4.1,0.31,0.07
-1.0_dryad5_train769_w3.jpg,1,0.1,0.80,0.07
-4.0_dryad5_train10332_w3.jpg,4,0.4,0.71,0.07
-9.0_dryad6_train1810_w4.jpg,9,8.6,0.64,0.07
-9.0_dryad5_train10144_w2.jpg,9,0.9,0.67,0.07
-4.0_dryad6_train511_w1.jpg,4,7.9,0.30,0.07
-9.0_dryad6_train2426_w0.jpg,9,8.3,0.54,0.07
-2.0_dryad5_train10693_w2.jpg,2,0.2,0.71,0.07
-9.0_dryad6_train1038_w3.jpg,9,0.9,0.67,0.07
-0.0_dryad6_train1702_w0.jpg,0,2.9,0.37,0.07
-8.0_dryad5_train8548_w3.jpg,8,0.8,0.68,0.07
-8.0_dryad5_train6221_w2.jpg,8,0.8,0.69,0.08
-0.0_dryad5_train3461_w1.jpg,0,1.1,0.78,0.08
-9.0_dryad5_train6588_w2.jpg,9,0.9,0.69,0.08
-0.0_dryad5_train2081_w0.jpg,0,4.0,0.49,0.08
-0.0_dryad6_train2300_w2.jpg,0,6.1,0.27,0.08
-3.0_dryad6_train260_w3.jpg,3,6.2,0.50,0.08
-4.0_dryad5_train1070_w3.jpg,4,3.6,0.63,0.08
-1.0_dryad5_train2120_w2.jpg,1,7.2,0.56,0.08
-1.0_dryad6_train1342_w1.jpg,1,4.0,0.36,0.08
-6.0_dryad6_train1353_w3.jpg,6,4.1,0.65,0.08
-6.0_dryad5_train9458_w3.jpg,6,4.0,0.27,0.08
-4.0_dryad6_train342_w2.jpg,4,9.1,0.24,0.08
-3.0_dryad6_train787_w1.jpg,3,4.1,0.20,0.08
-1.0_dryad6_train1272_w4.jpg,1,0.1,0.38,0.08
-3.0_dryad5_train10426_w3.jpg,3,0.3,0.65,0.08
-5.0_dryad6_train2418_w2.jpg,5,0.8,0.14,0.08
-9.0_dryad6_train1126_w3.jpg,9,2.1,0.49,0.08
-2.0_dryad5_train9026_w1.jpg,2,6.1,0.20,0.08
-2.0_dryad6_train1705_w3.jpg,2,0.0,0.37,0.08
-0.0_dryad6_train985_w0.jpg,0,6.1,0.47,0.08
-2.0_dryad6_train1995_w4.jpg,2,0.2,0.56,0.08
-0.0_dryad6_train745_w0.jpg,0,8.7,0.39,0.08
-1.0_dryad5_train8787_w2.jpg,1,0.1,0.68,0.08
-5.0_dryad5_train9817_w3.jpg,5,6.1,0.49,0.08
-2.0_dryad6_train602_w1.jpg,2,7.1,0.56,0.08
-4.0_dryad6_train2330_w4.jpg,4,0.1,0.55,0.08
-9.0_dryad5_train10140_w2.jpg,9,0.9,0.78,0.08
-9.0_dryad5_train10597_w2.jpg,9,0.9,0.83,0.08
-9.0_dryad6_train67_w3.jpg,9,0.9,0.66,0.08
-7.0_dryad5_train9279_w2.jpg,7,5.6,0.28,0.08
-0.0_dryad5_train956_w0.jpg,0,9.3,0.25,0.08
-2.0_dryad5_train11622_w3.jpg,2,8.0,0.29,0.08
-0.0_dryad5_train2219_w1.jpg,0,2.7,0.16,0.08
-0.0_dryad5_train5674_w0.jpg,0,1.1,0.60,0.08
-6.0_dryad5_train5592_w3.jpg,6,0.1,0.25,0.08
-8.0_dryad6_train1679_w3.jpg,8,3.1,0.48,0.08
-3.0_dryad6_train526_w1.jpg,3,0.3,0.68,0.08
-3.0_dryad6_train1867_w2.jpg,3,5.9,0.23,0.08
-4.0_dryad6_train1584_w3.jpg,4,3.6,0.49,0.08
-0.0_dryad6_train995_w2.jpg,0,9.6,0.86,0.08
-3.0_dryad5_train9771_w2.jpg,3,7.7,0.61,0.08
-1.0_dryad5_train7184_w1.jpg,1,0.1,0.26,0.08
-5.0_dryad5_train5107_w2.jpg,5,6.1,0.60,0.08
-8.0_dryad5_train11793_w3.jpg,8,0.8,0.60,0.08
-1.0_dryad6_train1930_w0.jpg,1,4.0,0.45,0.08
-5.0_dryad6_train1980_w2.jpg,5,2.7,0.58,0.08
-4.0_dryad6_train107_w4.jpg,4,0.1,0.50,0.08
-1.0_dryad5_train6758_w1.jpg,1,7.4,0.54,0.08
-5.0_dryad5_train11739_w3.jpg,5,4.0,0.33,0.08
-6.0_dryad6_train2434_w4.jpg,6,3.1,0.20,0.08
-8.0_dryad5_train7743_w3.jpg,8,0.8,0.70,0.08
-9.0_dryad6_train1365_w0.jpg,9,5.0,0.51,0.08
-1.0_dryad6_train2417_w2.jpg,1,0.1,0.86,0.08
-1.0_dryad5_train2775_w2.jpg,1,0.1,0.68,0.08
-1.0_dryad6_train485_w2.jpg,1,3.9,0.19,0.08
-9.0_dryad6_train723_w4.jpg,9,6.0,0.12,0.08
-1.0_dryad6_train1415_w1.jpg,1,0.1,0.87,0.08
-5.0_dryad6_train910_w2.jpg,5,8.9,0.13,0.08
-1.0_dryad5_train3834_w3.jpg,1,0.1,0.69,0.08
-1.0_dryad5_train2784_w2.jpg,1,0.1,0.70,0.08
-1.0_dryad6_train651_w2.jpg,1,0.1,0.62,0.08
-3.0_dryad6_train1348_w4.jpg,3,8.0,0.13,0.08
-1.0_dryad5_train5798_w3.jpg,1,0.1,0.69,0.08
-4.0_dryad6_train53_w3.jpg,4,8.0,0.22,0.08
-0.0_dryad6_train2334_w3.jpg,0,6.1,0.61,0.08
-9.0_dryad6_train142_w2.jpg,9,0.9,0.71,0.08
-8.0_dryad6_train239_w4.jpg,8,2.9,0.58,0.08
-3.0_dryad5_train4343_w2.jpg,3,0.4,0.60,0.08
-9.0_dryad6_train792_w3.jpg,9,0.9,0.81,0.08
-7.0_dryad6_train1153_w4.jpg,7,6.6,0.58,0.08
-2.0_dryad6_train1543_w1.jpg,2,5.7,0.32,0.08
-0.0_dryad6_train472_w0.jpg,0,6.0,0.45,0.08
-3.0_dryad6_train1852_w3.jpg,3,1.0,0.19,0.08
-0.0_dryad5_train4171_w0.jpg,0,1.0,0.80,0.09
-6.0_dryad5_train4161_w3.jpg,6,4.0,0.26,0.09
-3.0_dryad5_train5858_w3.jpg,3,8.1,0.18,0.09
-5.0_dryad5_train1384_w3.jpg,5,4.4,0.39,0.09
-1.0_dryad5_train7578_w1.jpg,1,0.1,0.24,0.09
-1.0_dryad5_train2359_w2.jpg,1,0.1,0.55,0.09
-8.0_dryad6_train356_w3.jpg,8,0.8,0.73,0.09
-9.0_dryad6_train1906_w2.jpg,9,4.0,0.13,0.09
-9.0_dryad5_train6659_w2.jpg,9,0.9,0.80,0.09
-3.0_dryad6_train2530_w4.jpg,3,5.9,0.22,0.09
-1.0_dryad5_train2067_w3.jpg,1,7.2,0.51,0.09
-3.0_dryad5_train11076_w2.jpg,3,8.0,0.59,0.09
-0.0_dryad5_train676_w0.jpg,0,1.0,0.82,0.09
-8.0_dryad5_train3688_w3.jpg,8,0.8,0.75,0.09
-6.0_dryad6_train785_w3.jpg,6,4.0,0.52,0.09
-3.0_dryad5_train7731_w2.jpg,3,0.3,0.69,0.09
-8.0_dryad6_train113_w3.jpg,8,6.0,0.29,0.09
-2.0_dryad6_train1711_w4.jpg,2,4.9,0.25,0.09
-1.0_dryad5_train8164_w1.jpg,1,0.1,0.38,0.09
-9.0_dryad5_train6702_w3.jpg,9,0.9,0.72,0.09
-8.0_dryad5_train5699_w3.jpg,8,0.8,0.68,0.09
-1.0_dryad6_train194_w3.jpg,1,9.7,0.21,0.09
-3.0_dryad5_train9929_w1.jpg,3,0.3,0.67,0.09
-0.0_dryad6_train627_w0.jpg,0,6.0,0.23,0.09
-0.0_dryad5_train2183_w0.jpg,0,8.8,0.66,0.09
-2.0_dryad5_train3189_w2.jpg,2,0.2,0.77,0.09
-4.0_dryad6_train2250_w1.jpg,4,1.2,0.58,0.09
-6.0_dryad6_train1163_w2.jpg,6,4.0,0.65,0.09
-1.0_dryad5_train8250_w1.jpg,1,7.2,0.30,0.09
-9.0_dryad5_train2874_w3.jpg,9,0.9,0.79,0.09
-8.0_dryad5_train10522_w3.jpg,8,4.1,0.40,0.09
-2.0_dryad5_train3586_w2.jpg,2,0.2,0.69,0.09
-7.0_dryad6_train151_w2.jpg,7,0.7,0.64,0.09
-9.0_dryad6_train1020_w2.jpg,9,0.4,0.31,0.09
-6.0_dryad6_train732_w4.jpg,6,5.6,0.65,0.09
-2.0_dryad5_train3681_w2.jpg,2,0.2,0.74,0.09
-7.0_dryad6_train1861_w4.jpg,7,1.0,0.33,0.09
-2.0_dryad5_train7347_w2.jpg,2,0.2,0.83,0.09
-3.0_dryad6_train67_w2.jpg,3,5.1,0.65,0.09
-2.0_dryad6_train1903_w2.jpg,2,3.0,0.47,0.09
-3.0_dryad5_train9771_w1.jpg,3,7.7,0.51,0.09
-4.0_dryad5_train10824_w3.jpg,4,7.4,0.30,0.09
-4.0_dryad6_train697_w3.jpg,4,7.0,0.33,0.09
-1.0_dryad5_train8201_w1.jpg,1,4.0,0.29,0.09
-5.0_dryad5_train3428_w3.jpg,5,6.6,0.23,0.09
-3.0_dryad5_train11097_w2.jpg,3,7.9,0.35,0.09
-1.0_dryad5_train6427_w3.jpg,1,0.1,0.79,0.09
-3.0_dryad6_train2158_w1.jpg,3,8.0,0.22,0.09
-6.0_dryad6_train191_w2.jpg,6,0.0,0.12,0.09
-9.0_dryad6_train1104_w4.jpg,9,2.3,0.29,0.09
-2.0_dryad5_train8852_w1.jpg,2,0.2,0.80,0.09
-3.0_dryad5_train2343_w3.jpg,3,0.3,0.67,0.09
-3.0_dryad5_train8247_w3.jpg,3,0.3,0.69,0.09
-3.0_dryad5_train4182_w2.jpg,3,0.3,0.71,0.09
-6.0_dryad6_train1008_w3.jpg,6,3.0,0.37,0.09
-2.0_dryad6_train2121_w3.jpg,2,4.6,0.33,0.09
-6.0_dryad6_train824_w2.jpg,6,4.9,0.28,0.09
-1.0_dryad5_train7141_w1.jpg,1,0.1,0.81,0.09
-2.0_dryad5_train9391_w1.jpg,2,0.2,0.71,0.09
-7.0_dryad6_train1795_w3.jpg,7,3.9,0.56,0.09
-1.0_dryad5_train2100_w3.jpg,1,0.1,0.80,0.09
-4.0_dryad6_train915_w3.jpg,4,0.1,0.25,0.09
-4.0_dryad5_train8364_w3.jpg,4,0.4,0.56,0.09
-1.0_dryad6_train1420_w2.jpg,1,0.1,0.62,0.09
-1.0_dryad5_train2100_w2.jpg,1,0.1,0.76,0.09
-2.0_dryad5_train7993_w3.jpg,2,0.2,0.81,0.09
-0.0_dryad6_train2195_w2.jpg,0,6.1,0.34,0.09
-3.0_dryad6_train1517_w1.jpg,3,0.3,0.69,0.09
-0.0_dryad6_train1169_w0.jpg,0,3.6,0.14,0.09
-3.0_dryad5_train7650_w2.jpg,3,5.7,0.23,0.09
-9.0_dryad5_train10949_w2.jpg,9,0.9,0.77,0.09
-0.0_dryad6_train2321_w1.jpg,0,9.6,0.72,0.09
-1.0_dryad6_train1592_w3.jpg,1,2.6,0.26,0.09
-2.0_dryad5_train4476_w3.jpg,2,0.2,0.82,0.09
-0.0_dryad5_train5378_w0.jpg,0,8.6,0.35,0.09
-0.0_dryad6_train1325_w0.jpg,0,6.9,0.64,0.09
-3.0_dryad5_train1036_w3.jpg,3,0.3,0.69,0.09
-6.0_dryad5_train3486_w3.jpg,6,0.0,0.43,0.09
-2.0_dryad6_train1460_w4.jpg,2,0.2,0.78,0.09
-9.0_dryad5_train6610_w2.jpg,9,0.9,0.79,0.09
-3.0_dryad5_train5878_w3.jpg,3,8.2,0.35,0.09
-1.0_dryad6_train2287_w1.jpg,1,0.1,0.66,0.09
-1.0_dryad5_train6793_w1.jpg,1,0.4,0.47,0.09
-1.0_dryad6_train1753_w1.jpg,1,0.1,0.72,0.09
-1.0_dryad5_train6414_w3.jpg,1,0.1,0.78,0.10
-2.0_dryad6_train2183_w3.jpg,2,0.2,0.70,0.10
-1.0_dryad5_train11773_w0.jpg,1,0.1,0.28,0.10
-2.0_dryad6_train1342_w3.jpg,2,5.9,0.31,0.10
-1.0_dryad5_train5807_w3.jpg,1,0.1,0.69,0.10
-1.0_dryad5_train7037_w2.jpg,1,0.0,0.43,0.10
-3.0_dryad6_train56_w4.jpg,3,0.3,0.18,0.10
-5.0_dryad6_train267_w2.jpg,5,0.5,0.28,0.10
-0.0_dryad6_train980_w1.jpg,0,7.2,0.43,0.10
-0.0_dryad6_train2321_w3.jpg,0,5.7,0.46,0.10
-5.0_dryad5_train8071_w2.jpg,5,6.1,0.47,0.10
-9.0_dryad6_train2056_w3.jpg,9,0.9,0.65,0.10
-1.0_dryad6_train1290_w1.jpg,1,0.1,0.62,0.10
-2.0_dryad6_train2356_w4.jpg,2,1.6,0.56,0.10
-3.0_dryad5_train3814_w2.jpg,3,0.3,0.67,0.10
-8.0_dryad5_train10445_w3.jpg,8,7.6,0.76,0.10
-9.0_dryad6_train1777_w1.jpg,9,7.9,0.39,0.10
-3.0_dryad5_train6838_w3.jpg,3,0.3,0.68,0.10
-1.0_dryad5_train2813_w2.jpg,1,0.1,0.72,0.10
-3.0_dryad6_train2023_w2.jpg,3,0.3,0.67,0.10
-2.0_dryad5_train10272_w2.jpg,2,0.2,0.86,0.10
-6.0_dryad5_train11141_w1.jpg,6,8.1,0.56,0.10
-2.0_dryad6_train206_w3.jpg,2,0.2,0.68,0.10
-3.0_dryad5_train3268_w3.jpg,3,0.3,0.74,0.10
-8.0_dryad5_train6315_w2.jpg,8,0.8,0.68,0.10
-6.0_dryad6_train110_w3.jpg,6,8.1,0.46,0.10
-2.0_dryad6_train785_w2.jpg,2,6.9,0.57,0.10
-9.0_dryad5_train9407_w2.jpg,9,0.9,0.87,0.10
-4.0_dryad5_train7906_w2.jpg,4,0.7,0.23,0.10
-1.0_dryad6_train2261_w2.jpg,1,6.9,0.49,0.10
-3.0_dryad5_train8964_w2.jpg,3,0.3,0.68,0.10
-5.0_dryad6_train1426_w3.jpg,5,4.1,0.21,0.10
-4.0_dryad6_train118_w4.jpg,4,0.4,0.69,0.10
-1.0_dryad5_train9594_w2.jpg,1,0.1,0.64,0.10
-0.0_dryad6_train984_w0.jpg,0,6.1,0.52,0.10
-4.0_dryad5_train7894_w2.jpg,4,0.4,0.70,0.10
-6.0_dryad5_train10192_w3.jpg,6,0.0,0.40,0.10
-6.0_dryad5_train1399_w3.jpg,6,0.8,0.34,0.10
-0.0_dryad5_train10609_w2.jpg,0,4.1,0.50,0.10
-0.0_dryad5_train454_w0.jpg,0,9.0,0.17,0.10
-3.0_dryad6_train2546_w4.jpg,3,4.1,0.42,0.10
-9.0_dryad6_train1417_w3.jpg,9,7.8,0.40,0.10
-6.0_dryad6_train2536_w4.jpg,6,0.4,0.13,0.10
-9.0_dryad5_train8526_w2.jpg,9,0.1,0.21,0.10
-3.0_dryad5_train9740_w1.jpg,3,8.2,0.37,0.10
-7.0_dryad5_train8262_w2.jpg,7,0.7,0.81,0.10
-5.0_dryad5_train8035_w2.jpg,5,9.0,0.11,0.10
-2.0_dryad5_train10546_w3.jpg,2,0.2,0.53,0.10
-0.0_dryad6_train2488_w0.jpg,0,5.7,0.20,0.10
-1.0_dryad5_train2937_w2.jpg,1,0.1,0.76,0.10
-1.0_dryad5_train8237_w1.jpg,1,7.1,0.33,0.10
-2.0_dryad6_train1883_w4.jpg,2,0.2,0.67,0.10
-1.0_dryad6_train517_w0.jpg,1,0.0,0.30,0.10
-0.0_dryad6_train428_w0.jpg,0,7.9,0.23,0.10
-9.0_dryad6_train1102_w4.jpg,9,0.9,0.60,0.10
-8.0_dryad5_train2853_w3.jpg,8,6.3,0.11,0.10
-1.0_dryad5_train9589_w2.jpg,1,0.1,0.64,0.10
-8.0_dryad5_train6311_w2.jpg,8,0.8,0.64,0.10
-8.0_dryad5_train10240_w3.jpg,8,9.1,0.40,0.10
-0.0_dryad6_train1204_w1.jpg,0,8.0,0.65,0.10
-6.0_dryad6_train903_w3.jpg,6,9.9,0.35,0.10
-1.0_dryad5_train2164_w3.jpg,1,0.1,0.70,0.10
-1.0_dryad6_train2265_w4.jpg,1,3.8,0.36,0.10
-8.0_dryad5_train2816_w3.jpg,8,6.1,0.62,0.10
-0.0_dryad6_train81_w1.jpg,0,9.6,0.79,0.10
-1.0_dryad5_train2054_w3.jpg,1,0.1,0.78,0.10
-9.0_dryad5_train6592_w2.jpg,9,0.9,0.81,0.10
-7.0_dryad5_train5996_w3.jpg,7,0.7,0.70,0.10
-0.0_dryad5_train5145_w0.jpg,0,6.0,0.53,0.10
-6.0_dryad5_train5625_w2.jpg,6,8.5,0.52,0.10
-2.0_dryad6_train369_w2.jpg,2,0.2,0.72,0.10
-9.0_dryad6_train997_w2.jpg,9,5.9,0.25,0.10
-0.0_dryad6_train1426_w1.jpg,0,4.0,0.53,0.10
-1.0_dryad5_train2811_w2.jpg,1,0.1,0.65,0.10
-3.0_dryad5_train4495_w3.jpg,3,0.3,0.65,0.10
-7.0_dryad6_train911_w3.jpg,7,3.9,0.53,0.10
-3.0_dryad6_train2204_w2.jpg,3,0.6,0.17,0.10
-1.0_dryad5_train2448_w2.jpg,1,0.1,0.63,0.10
-9.0_dryad5_train8516_w2.jpg,9,0.9,0.69,0.11
-3.0_dryad6_train2363_w4.jpg,3,0.8,0.20,0.11
-1.0_dryad5_train2295_w2.jpg,1,0.1,0.40,0.11
-2.0_dryad5_train7394_w2.jpg,2,0.2,0.81,0.11
-2.0_dryad5_train9468_w1.jpg,2,0.2,0.83,0.11
-3.0_dryad5_train7746_w2.jpg,3,0.3,0.68,0.11
-1.0_dryad6_train2370_w3.jpg,1,0.1,0.70,0.11
-1.0_dryad5_train7188_w1.jpg,1,9.9,0.50,0.11
-8.0_dryad5_train11105_w3.jpg,8,0.8,0.73,0.11
-1.0_dryad5_train9869_w3.jpg,1,0.1,0.70,0.11
-0.0_dryad6_train38_w0.jpg,0,5.9,0.25,0.11
-8.0_dryad6_train361_w3.jpg,8,3.0,0.33,0.11
-3.0_dryad5_train4009_w2.jpg,3,0.3,0.77,0.11
-1.0_dryad6_train2139_w4.jpg,1,0.1,0.70,0.11
-8.0_dryad5_train8968_w3.jpg,8,1.1,0.20,0.11
-0.0_dryad6_train1598_w0.jpg,0,8.7,0.56,0.11
-9.0_dryad6_train347_w4.jpg,9,0.9,0.65,0.11
-2.0_dryad5_train10727_w3.jpg,2,9.0,0.10,0.11
-1.0_dryad5_train669_w3.jpg,1,0.1,0.37,0.11
-6.0_dryad5_train6238_w3.jpg,6,8.0,0.40,0.11
-1.0_dryad5_train8079_w1.jpg,1,0.1,0.46,0.11
-3.0_dryad5_train9921_w1.jpg,3,5.8,0.21,0.11
-7.0_dryad5_train5921_w2.jpg,7,0.7,0.72,0.11
-3.0_dryad6_train1389_w4.jpg,3,0.3,0.65,0.11
-1.0_dryad5_train10248_w2.jpg,1,4.0,0.31,0.11
-1.0_dryad6_train1503_w4.jpg,1,0.1,0.38,0.11
-7.0_dryad6_train523_w3.jpg,7,2.0,0.26,0.11
-1.0_dryad5_train2428_w2.jpg,1,0.1,0.70,0.11
-1.0_dryad6_train2158_w4.jpg,1,0.0,0.34,0.11
-9.0_dryad6_train1393_w4.jpg,9,0.9,0.83,0.11
-0.0_dryad6_train545_w1.jpg,0,6.3,0.29,0.11
-1.0_dryad5_train7886_w1.jpg,1,0.1,0.34,0.11
-7.0_dryad5_train4215_w3.jpg,7,0.7,0.70,0.11
-0.0_dryad6_train2512_w1.jpg,0,8.7,0.51,0.11
-1.0_dryad6_train1664_w1.jpg,1,0.1,0.43,0.11
-1.0_dryad6_train639_w3.jpg,1,0.1,0.48,0.11
-7.0_dryad5_train6018_w2.jpg,7,0.0,0.52,0.11
-1.0_dryad6_train650_w3.jpg,1,7.2,0.32,0.11
-6.0_dryad5_train5725_w2.jpg,6,8.0,0.30,0.11
-9.0_dryad6_train1769_w4.jpg,9,0.9,0.81,0.11
-0.0_dryad6_train631_w4.jpg,0,4.1,0.52,0.11
-1.0_dryad5_train8454_w1.jpg,1,0.0,0.39,0.11
-2.0_dryad6_train56_w3.jpg,2,0.0,0.43,0.11
-3.0_dryad5_train1021_w3.jpg,3,0.3,0.69,0.11
-1.0_dryad6_train990_w0.jpg,1,0.1,0.73,0.11
-0.0_dryad6_train1099_w1.jpg,0,1.0,0.85,0.11
-2.0_dryad5_train9698_w2.jpg,2,0.2,0.65,0.11
-7.0_dryad5_train5919_w2.jpg,7,0.7,0.31,0.11
-2.0_dryad5_train3716_w2.jpg,2,6.1,0.13,0.11
-1.0_dryad5_train7928_w1.jpg,1,0.1,0.29,0.11
-0.0_dryad6_train1831_w0.jpg,0,9.6,0.24,0.11
-3.0_dryad6_train1944_w4.jpg,3,6.9,0.55,0.11
-1.0_dryad6_train1766_w0.jpg,1,0.1,0.72,0.11
-8.0_dryad5_train8424_w2.jpg,8,6.0,0.13,0.11
-1.0_dryad6_train1244_w1.jpg,1,7.4,0.26,0.11
-0.0_dryad5_train2270_w0.jpg,0,6.6,0.14,0.11
-1.0_dryad6_train2087_w3.jpg,1,0.1,0.36,0.11
-1.0_dryad5_train11737_w0.jpg,1,0.1,0.21,0.11
-1.0_dryad5_train7924_w1.jpg,1,7.3,0.20,0.11
-2.0_dryad6_train1883_w2.jpg,2,0.2,0.22,0.11
-3.0_dryad6_train67_w0.jpg,3,8.9,0.25,0.11
-1.0_dryad6_train212_w2.jpg,1,0.1,0.81,0.11
-0.0_dryad5_train3411_w1.jpg,0,4.0,0.38,0.11
-9.0_dryad5_train10562_w2.jpg,9,0.9,0.73,0.12
-1.0_dryad6_train325_w1.jpg,1,6.9,0.38,0.12
-3.0_dryad5_train10138_w1.jpg,3,8.0,0.41,0.12
-0.0_dryad6_train852_w1.jpg,0,8.8,0.47,0.12
-1.0_dryad5_train11853_w0.jpg,1,0.1,0.40,0.12
-4.0_dryad6_train1854_w2.jpg,4,1.1,0.09,0.12
-6.0_dryad6_train230_w2.jpg,6,3.2,0.31,0.12
-9.0_dryad6_train1350_w4.jpg,9,2.1,0.42,0.12
-1.0_dryad6_train2315_w2.jpg,1,0.1,0.54,0.12
-3.0_dryad5_train3970_w3.jpg,3,0.3,0.72,0.12
-6.0_dryad5_train5497_w2.jpg,6,5.0,0.39,0.12
-3.0_dryad5_train4523_w3.jpg,3,0.3,0.68,0.12
-8.0_dryad6_train467_w3.jpg,8,0.0,0.23,0.12
-8.0_dryad5_train11793_w2.jpg,8,0.8,0.81,0.12
-1.0_dryad6_train276_w4.jpg,1,7.1,0.47,0.12
-8.0_dryad6_train151_w1.jpg,8,0.8,0.20,0.12
-7.0_dryad6_train620_w4.jpg,7,3.6,0.29,0.12
-3.0_dryad5_train9279_w3.jpg,3,0.3,0.17,0.12
-4.0_dryad5_train10252_w1.jpg,4,0.4,0.61,0.12
-3.0_dryad5_train10087_w1.jpg,3,1.0,0.14,0.12
-6.0_dryad6_train1283_w4.jpg,6,8.0,0.28,0.12
-3.0_dryad5_train10691_w3.jpg,3,8.1,0.46,0.12
-4.0_dryad6_train2175_w4.jpg,4,0.1,0.22,0.12
-3.0_dryad5_train3978_w2.jpg,3,0.3,0.76,0.12
-0.0_dryad6_train1266_w0.jpg,0,1.1,0.51,0.12
-8.0_dryad6_train623_w4.jpg,8,3.2,0.51,0.12
-5.0_dryad5_train10795_w2.jpg,5,0.5,0.50,0.12
-3.0_dryad5_train7137_w3.jpg,3,0.3,0.72,0.12
-0.0_dryad5_train483_w3.jpg,0,3.1,0.11,0.12
-6.0_dryad6_train650_w4.jpg,6,0.2,0.09,0.12
-1.0_dryad5_train11757_w0.jpg,1,0.1,0.39,0.12
-4.0_dryad5_train4556_w2.jpg,4,0.4,0.29,0.12
-4.0_dryad5_train4517_w2.jpg,4,0.4,0.69,0.12
-6.0_dryad5_train9247_w2.jpg,6,4.9,0.21,0.12
-7.0_dryad6_train1989_w2.jpg,7,2.1,0.10,0.12
-4.0_dryad6_train244_w3.jpg,4,3.6,0.58,0.12
-3.0_dryad5_train4521_w3.jpg,3,7.9,0.20,0.12
-8.0_dryad5_train8213_w3.jpg,8,0.8,0.71,0.12
-1.0_dryad5_train2787_w2.jpg,1,0.1,0.72,0.12
-0.0_dryad6_train2266_w1.jpg,0,2.2,0.13,0.12
-8.0_dryad5_train5185_w3.jpg,8,6.0,0.44,0.12
-1.0_dryad5_train2714_w2.jpg,1,0.1,0.64,0.12
-2.0_dryad5_train9401_w1.jpg,2,0.2,0.68,0.12
-9.0_dryad5_train11360_w3.jpg,9,0.9,0.68,0.12
-1.0_dryad6_train1141_w2.jpg,1,0.1,0.66,0.12
-2.0_dryad6_train1046_w4.jpg,2,1.6,0.32,0.12
-3.0_dryad5_train7145_w3.jpg,3,0.3,0.68,0.12
-5.0_dryad6_train48_w4.jpg,5,0.3,0.38,0.12
-9.0_dryad6_train1889_w1.jpg,9,8.1,0.23,0.12
-0.0_dryad5_train9184_w0.jpg,0,3.0,0.02,0.12
-3.0_dryad5_train5444_w3.jpg,3,0.3,0.72,0.12
-2.0_dryad5_train7494_w2.jpg,2,0.2,0.68,0.12
-3.0_dryad6_train69_w4.jpg,3,8.4,0.15,0.12
-3.0_dryad5_train9511_w1.jpg,3,8.0,0.14,0.12
-5.0_dryad6_train1363_w2.jpg,5,8.8,0.04,0.12
-1.0_dryad5_train7541_w1.jpg,1,3.7,0.16,0.12
-0.0_dryad6_train780_w0.jpg,0,3.0,0.24,0.13
-7.0_dryad5_train3576_w3.jpg,7,0.7,0.74,0.13
-8.0_dryad6_train534_w4.jpg,8,6.3,0.05,0.13
-4.0_dryad5_train9353_w3.jpg,4,0.4,0.63,0.13
-0.0_dryad5_train3099_w0.jpg,0,3.0,0.43,0.13
-4.0_dryad5_train5475_w3.jpg,4,0.4,0.70,0.13
-2.0_dryad5_train3608_w2.jpg,2,0.2,0.86,0.13
-0.0_dryad6_train1041_w0.jpg,0,6.2,0.42,0.13
-3.0_dryad5_train5860_w3.jpg,3,0.3,0.72,0.13
-7.0_dryad6_train185_w3.jpg,7,0.7,0.71,0.13
-0.0_dryad6_train544_w1.jpg,0,8.3,0.43,0.13
-6.0_dryad5_train10073_w3.jpg,6,8.1,0.39,0.13
-0.0_dryad5_train1156_w0.jpg,0,2.7,0.41,0.13
-0.0_dryad5_train8260_w0.jpg,0,1.1,0.42,0.13
-4.0_dryad6_train639_w2.jpg,4,0.1,0.36,0.13
-0.0_dryad6_train446_w3.jpg,0,2.0,0.38,0.13
-1.0_dryad6_train730_w4.jpg,1,0.1,0.47,0.13
-3.0_dryad6_train1940_w1.jpg,3,5.1,0.35,0.13
-4.0_dryad6_train1948_w3.jpg,4,0.1,0.41,0.13
-9.0_dryad5_train10955_w2.jpg,9,0.9,0.70,0.13
-3.0_dryad5_train3260_w3.jpg,3,0.3,0.72,0.13
-7.0_dryad6_train2261_w4.jpg,7,3.7,0.36,0.13
-0.0_dryad6_train1871_w3.jpg,0,4.4,0.14,0.13
-3.0_dryad5_train8838_w3.jpg,3,0.3,0.77,0.13
-0.0_dryad6_train2540_w0.jpg,0,6.5,0.02,0.13
-0.0_dryad6_train60_w1.jpg,0,8.0,0.33,0.13
-3.0_dryad5_train9615_w1.jpg,3,8.0,0.02,0.13
-6.0_dryad5_train5301_w2.jpg,6,0.0,0.09,0.13
-0.0_dryad5_train6384_w0.jpg,0,4.0,0.01,0.13
-4.0_dryad5_train10538_w1.jpg,4,1.1,0.01,0.13
-1.0_dryad5_train8295_w1.jpg,1,6.9,0.13,0.13
-3.0_dryad6_train1703_w3.jpg,3,5.1,0.39,0.13
-1.0_dryad5_train7061_w1.jpg,1,0.0,0.01,0.13
-1.0_dryad5_train8035_w1.jpg,1,0.0,0.01,0.13
-1.0_dryad5_train8315_w1.jpg,1,0.0,0.01,0.13
-1.0_dryad6_train2200_w2.jpg,1,0.0,0.01,0.13
-2.0_dryad5_train11050_w2.jpg,2,0.0,0.01,0.13
-2.0_dryad5_train3170_w3.jpg,2,0.0,0.01,0.13
-2.0_dryad5_train8710_w1.jpg,2,0.0,0.01,0.13
-2.0_dryad6_train1537_w3.jpg,2,0.0,0.01,0.13
-2.0_dryad6_train724_w2.jpg,2,0.0,0.01,0.13
-3.0_dryad5_train10029_w1.jpg,3,0.0,0.01,0.13
-3.0_dryad5_train3989_w2.jpg,3,0.0,0.01,0.13
-3.0_dryad5_train4161_w2.jpg,3,0.0,0.01,0.13
-3.0_dryad6_train2245_w1.jpg,3,0.0,0.01,0.13
-5.0_dryad6_train1705_w2.jpg,5,0.0,0.01,0.13
-5.0_dryad6_train330_w4.jpg,5,0.0,0.01,0.13
-5.0_dryad6_train786_w3.jpg,5,0.0,0.01,0.13
-6.0_dryad5_train11023_w1.jpg,6,0.0,0.01,0.13
-6.0_dryad5_train1461_w3.jpg,6,0.0,0.01,0.13
-6.0_dryad6_train824_w0.jpg,6,0.0,0.01,0.13
-8.0_dryad6_train1895_w4.jpg,8,0.0,0.01,0.13
-9.0_dryad5_train2924_w3.jpg,9,0.0,0.01,0.13
-9.0_dryad5_train7006_w3.jpg,9,0.0,0.01,0.13
-9.0_dryad5_train8564_w3.jpg,9,0.0,0.01,0.13
-9.0_dryad5_train8565_w3.jpg,9,0.9,0.75,0.13
-2.0_dryad6_train1789_w2.jpg,2,0.2,0.46,0.13
-6.0_dryad5_train5117_w3.jpg,6,3.9,0.21,0.13
-8.0_dryad6_train1795_w4.jpg,8,9.1,0.41,0.13
-1.0_dryad6_train1887_w3.jpg,1,0.1,0.59,0.13
-3.0_dryad6_train986_w4.jpg,3,8.1,0.46,0.13
-3.0_dryad5_train10310_w2.jpg,3,8.0,0.24,0.13
-0.0_dryad5_train8558_w0.jpg,0,1.0,0.76,0.13
-9.0_dryad5_train6414_w2.jpg,9,0.9,0.80,0.13
-6.0_dryad6_train348_w3.jpg,6,5.0,0.17,0.13
-6.0_dryad5_train10473_w2.jpg,6,0.6,0.65,0.13
-9.0_dryad6_train1769_w3.jpg,9,0.9,0.52,0.13
-2.0_dryad6_train1997_w4.jpg,2,0.2,0.79,0.13
-9.0_dryad5_train6427_w2.jpg,9,0.9,0.81,0.13
-4.0_dryad6_train1955_w1.jpg,4,0.9,0.46,0.13
-6.0_dryad6_train1342_w2.jpg,6,4.0,0.34,0.13
-8.0_dryad5_train2789_w3.jpg,8,0.8,0.66,0.13
-6.0_dryad6_train1231_w3.jpg,6,0.6,0.31,0.13
-1.0_dryad6_train856_w4.jpg,1,4.0,0.53,0.13
-5.0_dryad5_train10905_w1.jpg,5,3.3,0.11,0.13
-7.0_dryad6_train1808_w3.jpg,7,1.8,0.21,0.13
-8.0_dryad5_train6951_w3.jpg,8,6.1,0.31,0.13
-1.0_dryad5_train7946_w1.jpg,1,0.1,0.80,0.13
-0.0_dryad5_train254_w0.jpg,0,4.0,0.42,0.13
-8.0_dryad5_train6034_w3.jpg,8,0.8,0.73,0.13
-5.0_dryad6_train2086_w2.jpg,5,6.1,0.53,0.13
-9.0_dryad5_train8552_w2.jpg,9,0.9,0.65,0.13
-3.0_dryad6_train1746_w3.jpg,3,0.3,0.70,0.13
-3.0_dryad6_train157_w3.jpg,3,0.3,0.76,0.13
-1.0_dryad6_train197_w3.jpg,1,0.1,0.58,0.13
-6.0_dryad5_train6910_w3.jpg,6,4.2,0.38,0.13
-7.0_dryad6_train2276_w2.jpg,7,0.7,0.74,0.13
-9.0_dryad6_train948_w3.jpg,9,1.8,0.40,0.13
-1.0_dryad5_train8542_w1.jpg,1,0.1,0.59,0.13
-3.0_dryad5_train9702_w1.jpg,3,0.3,0.73,0.13
-9.0_dryad5_train8097_w3.jpg,9,0.9,0.71,0.13
-8.0_dryad5_train3678_w3.jpg,8,0.8,0.67,0.14
-0.0_dryad5_train9763_w0.jpg,0,2.9,0.20,0.14
-9.0_dryad5_train8524_w2.jpg,9,0.9,0.67,0.14
-3.0_dryad5_train3760_w2.jpg,3,0.3,0.70,0.14
-8.0_dryad5_train8879_w3.jpg,8,6.0,0.45,0.14
-6.0_dryad6_train6_w4.jpg,6,4.8,0.64,0.14
-6.0_dryad5_train5412_w2.jpg,6,4.0,0.29,0.14
-3.0_dryad5_train7393_w3.jpg,3,0.3,0.68,0.14
-9.0_dryad5_train4783_w3.jpg,9,5.1,0.12,0.14
-9.0_dryad5_train9312_w3.jpg,9,3.0,0.36,0.14
-8.0_dryad6_train1886_w3.jpg,8,0.8,0.69,0.14
-9.0_dryad6_train1189_w2.jpg,9,0.9,0.82,0.14
-1.0_dryad5_train6913_w1.jpg,1,0.4,0.14,0.14
-0.0_dryad5_train10735_w0.jpg,0,9.2,0.45,0.14
-7.0_dryad5_train8237_w2.jpg,7,0.7,0.77,0.14
-8.0_dryad5_train6268_w2.jpg,8,0.8,0.63,0.14
-1.0_dryad5_train7182_w1.jpg,1,0.0,0.16,0.14
-9.0_dryad6_train1001_w0.jpg,9,7.8,0.49,0.14
-0.0_dryad6_train1239_w0.jpg,0,8.5,0.25,0.14
-0.0_dryad6_train2210_w0.jpg,0,5.9,0.31,0.14
-7.0_dryad5_train5840_w2.jpg,7,6.5,0.63,0.14
-1.0_dryad5_train4882_w3.jpg,1,0.1,0.32,0.14
-4.0_dryad5_train11146_w3.jpg,4,0.4,0.59,0.14
-2.0_dryad5_train8813_w2.jpg,2,0.2,0.71,0.14
-3.0_dryad6_train1810_w3.jpg,3,0.3,0.67,0.14
-1.0_dryad5_train2387_w2.jpg,1,0.1,0.77,0.14
-2.0_dryad5_train8691_w1.jpg,2,0.2,0.70,0.14
-4.0_dryad5_train9438_w3.jpg,4,0.4,0.68,0.14
-1.0_dryad5_train7980_w1.jpg,1,0.0,0.25,0.14
-9.0_dryad6_train599_w1.jpg,9,5.9,0.25,0.14
-0.0_dryad6_train2290_w3.jpg,0,9.0,0.52,0.14
-1.0_dryad5_train9581_w2.jpg,1,0.1,0.78,0.14
-1.0_dryad5_train2164_w2.jpg,1,0.1,0.76,0.14
-3.0_dryad5_train3752_w2.jpg,3,1.7,0.23,0.14
-5.0_dryad5_train10951_w1.jpg,5,0.7,0.08,0.14
-1.0_dryad5_train3814_w3.jpg,1,0.1,0.65,0.14
-3.0_dryad5_train945_w3.jpg,3,0.3,0.65,0.14
-1.0_dryad6_train2121_w1.jpg,1,4.1,0.27,0.14
-5.0_dryad5_train5120_w2.jpg,5,0.5,0.77,0.14
-9.0_dryad5_train6352_w2.jpg,9,0.7,0.32,0.14
-0.0_dryad5_train3420_w0.jpg,0,4.4,0.15,0.14
-1.0_dryad5_train7725_w1.jpg,1,7.1,0.30,0.14
-4.0_dryad5_train5481_w3.jpg,4,0.4,0.39,0.14
-9.0_dryad6_train2200_w3.jpg,9,3.8,0.47,0.14
-1.0_dryad5_train7329_w1.jpg,1,2.9,0.42,0.14
-1.0_dryad5_train7735_w1.jpg,1,0.0,0.32,0.14
-1.0_dryad5_train8293_w1.jpg,1,0.1,0.81,0.14
-2.0_dryad5_train4448_w3.jpg,2,0.2,0.76,0.14
-3.0_dryad5_train4246_w2.jpg,3,0.3,0.75,0.14
-1.0_dryad6_train1025_w2.jpg,1,0.1,0.63,0.14
-5.0_dryad5_train9114_w2.jpg,5,0.1,0.17,0.14
-3.0_dryad6_train1420_w4.jpg,3,0.3,0.75,0.14
-2.0_dryad5_train3043_w2.jpg,2,0.2,0.83,0.14
-1.0_dryad5_train7041_w1.jpg,1,7.0,0.47,0.14
-4.0_dryad6_train2383_w2.jpg,4,1.0,0.26,0.14
-8.0_dryad5_train10236_w3.jpg,8,1.8,0.30,0.14
-9.0_dryad5_train6604_w2.jpg,9,0.9,0.64,0.14
-0.0_dryad6_train2069_w0.jpg,0,5.9,0.58,0.14
-2.0_dryad5_train11819_w2.jpg,2,0.2,0.81,0.14
-3.0_dryad5_train966_w3.jpg,3,0.3,0.65,0.14
-9.0_dryad6_train984_w4.jpg,9,2.9,0.34,0.14
-3.0_dryad6_train769_w1.jpg,3,0.3,0.51,0.14
-3.0_dryad5_train9821_w1.jpg,3,0.3,0.52,0.15
-3.0_dryad5_train9773_w2.jpg,3,9.1,0.18,0.15
-1.0_dryad5_train2262_w2.jpg,1,0.1,0.71,0.15
-0.0_dryad5_train8527_w0.jpg,0,3.6,0.08,0.15
-3.0_dryad5_train11637_w2.jpg,3,6.0,0.20,0.15
-8.0_dryad5_train4741_w3.jpg,8,0.8,0.73,0.15
-8.0_dryad6_train1328_w4.jpg,8,7.6,0.65,0.15
-2.0_dryad5_train3268_w2.jpg,2,0.2,0.78,0.15
-9.0_dryad5_train6541_w2.jpg,9,0.9,0.71,0.15
-4.0_dryad5_train8635_w3.jpg,4,0.4,0.60,0.15
-1.0_dryad6_train1803_w4.jpg,1,0.1,0.65,0.15
-3.0_dryad6_train912_w4.jpg,3,0.3,0.62,0.15
-0.0_dryad6_train2307_w2.jpg,0,8.8,0.38,0.15
-1.0_dryad5_train6909_w1.jpg,1,0.1,0.60,0.15
-8.0_dryad6_train2205_w4.jpg,8,0.8,0.70,0.15
-9.0_dryad5_train9430_w2.jpg,9,8.0,0.10,0.15
-4.0_dryad6_train1937_w4.jpg,4,0.9,0.23,0.15
-8.0_dryad6_train1173_w4.jpg,8,0.8,0.62,0.15
-0.0_dryad5_train5483_w0.jpg,0,9.0,0.61,0.15
-1.0_dryad5_train8051_w1.jpg,1,7.0,0.52,0.15
-9.0_dryad6_train1933_w1.jpg,9,8.6,0.17,0.15
-6.0_dryad5_train7236_w3.jpg,6,0.6,0.58,0.15
-9.0_dryad5_train9927_w3.jpg,9,0.9,0.72,0.15
-2.0_dryad5_train3067_w2.jpg,2,0.2,0.13,0.15
-3.0_dryad6_train1093_w3.jpg,3,8.3,0.09,0.15
-1.0_dryad6_train1475_w3.jpg,1,0.1,0.75,0.15
-6.0_dryad6_train1349_w4.jpg,6,8.6,0.17,0.15
-3.0_dryad5_train10733_w2.jpg,3,5.7,0.05,0.15
-5.0_dryad5_train8031_w2.jpg,5,3.8,0.11,0.15
-3.0_dryad5_train3849_w2.jpg,3,0.3,0.67,0.15
-7.0_dryad6_train311_w4.jpg,7,3.9,0.38,0.15
-9.0_dryad5_train5964_w3.jpg,9,0.9,0.71,0.15
-1.0_dryad6_train2080_w0.jpg,1,0.2,0.36,0.15
-1.0_dryad6_train2164_w2.jpg,1,0.1,0.64,0.15
-2.0_dryad5_train11855_w2.jpg,2,0.2,0.79,0.15
-2.0_dryad5_train7452_w2.jpg,2,0.2,0.58,0.15
-1.0_dryad5_train9189_w3.jpg,1,0.1,0.70,0.15
-1.0_dryad6_train720_w3.jpg,1,0.1,0.67,0.15
-4.0_dryad6_train1334_w1.jpg,4,0.1,0.31,0.15
-3.0_dryad6_train1337_w2.jpg,3,0.3,0.21,0.15
-1.0_dryad5_train5359_w3.jpg,1,0.1,0.57,0.15
-4.0_dryad5_train9038_w3.jpg,4,7.2,0.49,0.16
-1.0_dryad6_train1611_w2.jpg,1,0.1,0.58,0.16
-1.0_dryad5_train4413_w3.jpg,1,0.1,0.64,0.16
-2.0_dryad6_train801_w2.jpg,2,0.2,0.78,0.16
-0.0_dryad6_train1742_w0.jpg,0,3.4,0.22,0.16
-1.0_dryad6_train1626_w0.jpg,1,4.1,0.29,0.16
-2.0_dryad5_train9000_w3.jpg,2,0.2,0.66,0.16
-4.0_dryad6_train1019_w3.jpg,4,1.0,0.30,0.16
-3.0_dryad6_train2023_w1.jpg,3,0.3,0.63,0.16
-6.0_dryad5_train10871_w3.jpg,6,0.1,0.16,0.16
-0.0_dryad6_train2006_w0.jpg,0,8.9,0.34,0.16
-8.0_dryad5_train6164_w2.jpg,8,9.1,0.14,0.16
-1.0_dryad6_train864_w4.jpg,1,0.1,0.66,0.16
-1.0_dryad5_train10651_w2.jpg,1,0.1,0.60,0.16
-7.0_dryad6_train170_w3.jpg,7,0.7,0.20,0.16
-3.0_dryad5_train9837_w1.jpg,3,1.0,0.27,0.16
-0.0_dryad5_train3305_w0.jpg,0,1.0,0.57,0.16
-0.0_dryad5_train6713_w0.jpg,0,3.0,0.29,0.16
-1.0_dryad5_train7573_w1.jpg,1,0.1,0.55,0.16
-6.0_dryad6_train2101_w3.jpg,6,7.9,0.31,0.16
-1.0_dryad5_train11777_w0.jpg,1,4.0,0.29,0.16
-6.0_dryad5_train11152_w1.jpg,6,8.2,0.15,0.16
-1.0_dryad5_train686_w3.jpg,1,0.1,0.75,0.16
-9.0_dryad6_train1245_w2.jpg,9,0.9,0.76,0.16
-2.0_dryad6_train113_w2.jpg,2,0.0,0.45,0.16
-9.0_dryad5_train9247_w3.jpg,9,5.2,0.47,0.16
-6.0_dryad5_train5525_w2.jpg,6,9.8,0.37,0.16
-3.0_dryad6_train1863_w1.jpg,3,0.3,0.56,0.16
-5.0_dryad6_train805_w4.jpg,5,0.5,0.68,0.16
-1.0_dryad6_train1995_w0.jpg,1,4.4,0.55,0.16
-9.0_dryad5_train6664_w2.jpg,9,4.4,0.21,0.16
-9.0_dryad6_train2174_w1.jpg,9,2.7,0.11,0.16
-9.0_dryad5_train6486_w2.jpg,9,0.9,0.63,0.16
-1.0_dryad6_train1505_w4.jpg,1,0.6,0.52,0.16
-2.0_dryad5_train8980_w1.jpg,2,0.2,0.82,0.16
-1.0_dryad5_train2275_w2.jpg,1,7.3,0.48,0.16
-3.0_dryad6_train573_w1.jpg,3,0.3,0.34,0.16
-1.0_dryad5_train4864_w3.jpg,1,0.6,0.49,0.16
-1.0_dryad5_train11847_w0.jpg,1,3.9,0.12,0.16
-5.0_dryad5_train6207_w3.jpg,5,2.6,0.18,0.16
-1.0_dryad6_train1245_w4.jpg,1,0.0,0.30,0.16
-2.0_dryad5_train9980_w3.jpg,2,0.2,0.61,0.16
-2.0_dryad5_train7507_w2.jpg,2,0.2,0.77,0.17
-3.0_dryad5_train4043_w2.jpg,3,0.3,0.69,0.17
-9.0_dryad5_train6491_w2.jpg,9,0.9,0.70,0.17
-2.0_dryad6_train2176_w4.jpg,2,4.9,0.39,0.17
-8.0_dryad5_train10090_w3.jpg,8,6.1,0.17,0.17
-6.0_dryad5_train11176_w1.jpg,6,9.1,0.18,0.17
-1.0_dryad6_train1637_w1.jpg,1,0.1,0.32,0.17
-2.0_dryad5_train3336_w2.jpg,2,0.2,0.56,0.17
-1.0_dryad5_train2267_w2.jpg,1,0.1,0.79,0.17
-3.0_dryad5_train922_w3.jpg,3,0.3,0.73,0.17
-8.0_dryad5_train7284_w3.jpg,8,0.8,0.58,0.17
-6.0_dryad5_train5363_w2.jpg,6,8.2,0.08,0.17
-8.0_dryad6_train1185_w4.jpg,8,7.6,0.59,0.17
-8.0_dryad5_train10357_w3.jpg,8,0.8,0.66,0.17
-0.0_dryad5_train9615_w0.jpg,0,4.0,0.34,0.17
-0.0_dryad6_train1765_w4.jpg,0,9.6,0.71,0.17
-1.0_dryad5_train4869_w3.jpg,1,0.1,0.76,0.17
-1.0_dryad5_train2922_w2.jpg,1,0.1,0.79,0.17
-7.0_dryad6_train2523_w3.jpg,7,2.0,0.32,0.17
-1.0_dryad5_train7686_w1.jpg,1,0.1,0.74,0.17
-0.0_dryad6_train1084_w2.jpg,0,8.7,0.52,0.17
-8.0_dryad6_train1923_w3.jpg,8,3.2,0.47,0.17
-5.0_dryad6_train2444_w3.jpg,5,0.2,0.16,0.17
-1.0_dryad6_train1982_w0.jpg,1,0.1,0.34,0.17
-9.0_dryad5_train10580_w2.jpg,9,0.0,0.40,0.17
-3.0_dryad5_train9018_w3.jpg,3,6.0,0.23,0.17
-2.0_dryad5_train3173_w2.jpg,2,4.2,0.20,0.17
-5.0_dryad6_train2396_w4.jpg,5,9.8,0.06,0.17
-8.0_dryad5_train7731_w3.jpg,8,0.8,0.67,0.17
-1.0_dryad5_train2667_w2.jpg,1,0.1,0.64,0.17
-6.0_dryad5_train5583_w2.jpg,6,8.0,0.15,0.17
-0.0_dryad6_train730_w0.jpg,0,4.0,0.47,0.17
-1.0_dryad5_train3873_w3.jpg,1,0.1,0.74,0.17
-4.0_dryad5_train4654_w2.jpg,4,0.4,0.53,0.17
-6.0_dryad5_train6233_w3.jpg,6,4.0,0.31,0.17
-9.0_dryad5_train1857_w3.jpg,9,0.9,0.45,0.17
-6.0_dryad5_train4637_w3.jpg,6,0.6,0.64,0.17
-2.0_dryad5_train10715_w2.jpg,2,0.2,0.66,0.17
-0.0_dryad6_train2494_w0.jpg,0,8.2,0.20,0.17
-2.0_dryad5_train8832_w2.jpg,2,0.2,0.35,0.17
-1.0_dryad6_train2462_w0.jpg,1,8.0,0.14,0.17
-8.0_dryad6_train1877_w3.jpg,8,0.8,0.68,0.17
-9.0_dryad6_train300_w3.jpg,9,7.9,0.29,0.17
-6.0_dryad5_train5425_w2.jpg,6,0.6,0.64,0.17
-7.0_dryad6_train1177_w4.jpg,7,6.6,0.27,0.17
-1.0_dryad6_train2076_w3.jpg,1,0.1,0.67,0.17
-0.0_dryad6_train146_w1.jpg,0,5.9,0.09,0.17
-0.0_dryad6_train230_w0.jpg,0,1.1,0.45,0.17
-9.0_dryad5_train6693_w3.jpg,9,0.9,0.69,0.17
-1.0_dryad6_train885_w2.jpg,1,0.1,0.40,0.17
-0.0_dryad6_train753_w0.jpg,0,7.5,0.22,0.17
-7.0_dryad6_train1287_w4.jpg,7,4.2,0.22,0.17
-0.0_dryad6_train1952_w0.jpg,0,5.7,0.44,0.17
-6.0_dryad6_train1271_w3.jpg,6,8.2,0.15,0.17
-0.0_dryad6_train1266_w1.jpg,0,6.1,0.17,0.17
-3.0_dryad6_train1791_w4.jpg,3,0.3,0.79,0.17
-9.0_dryad5_train7954_w3.jpg,9,0.9,0.64,0.17
-4.0_dryad5_train10127_w3.jpg,4,0.4,0.59,0.17
-6.0_dryad6_train2374_w2.jpg,6,5.0,0.29,0.17
-9.0_dryad5_train6693_w2.jpg,9,0.9,0.73,0.17
-3.0_dryad6_train172_w3.jpg,3,0.3,0.67,0.17
-5.0_dryad6_train1806_w2.jpg,5,2.7,0.32,0.17
-9.0_dryad6_train1164_w4.jpg,9,0.9,0.60,0.17
-9.0_dryad5_train10156_w2.jpg,9,0.9,0.66,0.18
-9.0_dryad6_train67_w4.jpg,9,0.9,0.63,0.18
-1.0_dryad5_train7313_w1.jpg,1,0.1,0.41,0.18
-2.0_dryad6_train2209_w1.jpg,2,0.9,0.29,0.18
-1.0_dryad6_train1602_w3.jpg,1,0.1,0.37,0.18
-1.0_dryad5_train6830_w1.jpg,1,0.1,0.40,0.18
-9.0_dryad5_train3737_w3.jpg,9,0.9,0.17,0.18
-1.0_dryad5_train8031_w1.jpg,1,0.1,0.20,0.18
-3.0_dryad6_train719_w4.jpg,3,5.1,0.47,0.18
-6.0_dryad5_train2667_w3.jpg,6,4.1,0.23,0.18
-3.0_dryad5_train6503_w3.jpg,3,5.6,0.60,0.18
-3.0_dryad6_train640_w1.jpg,3,0.3,0.72,0.18
-1.0_dryad5_train8451_w1.jpg,1,0.1,0.77,0.18
-1.0_dryad5_train7710_w1.jpg,1,0.1,0.60,0.18
-0.0_dryad6_train184_w4.jpg,0,8.8,0.43,0.18
-5.0_dryad6_train952_w2.jpg,5,0.5,0.75,0.18
-3.0_dryad5_train7646_w2.jpg,3,0.3,0.63,0.18
-6.0_dryad5_train4665_w3.jpg,6,0.2,0.18,0.18
-1.0_dryad5_train11837_w0.jpg,1,4.0,0.41,0.18
-1.0_dryad6_train50_w4.jpg,1,3.9,0.41,0.18
-2.0_dryad5_train9605_w3.jpg,2,0.2,0.69,0.18
-7.0_dryad5_train11581_w2.jpg,7,0.7,0.80,0.18
-0.0_dryad5_train8559_w0.jpg,0,8.9,0.39,0.18
-9.0_dryad5_train11249_w2.jpg,9,0.9,0.66,0.18
-0.0_dryad6_train188_w0.jpg,0,7.0,0.43,0.18
-3.0_dryad6_train2387_w4.jpg,3,0.3,0.78,0.18
-3.0_dryad5_train7684_w2.jpg,3,0.3,0.68,0.18
-3.0_dryad5_train11859_w0.jpg,3,0.3,0.49,0.18
-9.0_dryad5_train6384_w2.jpg,9,0.9,0.76,0.18
-4.0_dryad6_train1283_w3.jpg,4,1.2,0.12,0.18
-2.0_dryad5_train3367_w2.jpg,2,0.2,0.80,0.18
-7.0_dryad5_train10506_w2.jpg,7,0.7,0.75,0.18
-1.0_dryad5_train2502_w2.jpg,1,6.8,0.21,0.18
-9.0_dryad5_train6394_w2.jpg,9,0.9,0.77,0.18
-2.0_dryad5_train11017_w3.jpg,2,0.2,0.69,0.18
-2.0_dryad6_train2226_w3.jpg,2,1.6,0.14,0.18
-0.0_dryad6_train1169_w1.jpg,0,8.9,0.53,0.18
-1.0_dryad6_train1069_w4.jpg,1,0.1,0.62,0.18
-2.0_dryad5_train8641_w1.jpg,2,0.2,0.56,0.18
-8.0_dryad6_train1771_w4.jpg,8,0.8,0.68,0.18
-2.0_dryad5_train3129_w3.jpg,2,0.2,0.61,0.18
-6.0_dryad5_train6592_w3.jpg,6,0.6,0.59,0.18
-3.0_dryad5_train10812_w3.jpg,3,0.3,0.68,0.18
-0.0_dryad5_train11105_w0.jpg,0,7.1,0.25,0.18
-4.0_dryad5_train10449_w1.jpg,4,1.1,0.27,0.18
-9.0_dryad5_train8556_w2.jpg,9,0.9,0.70,0.18
-2.0_dryad5_train8817_w2.jpg,2,0.2,0.69,0.18
-4.0_dryad5_train1214_w3.jpg,4,0.4,0.68,0.18
-2.0_dryad5_train6802_w3.jpg,2,0.2,0.40,0.18
-3.0_dryad5_train10747_w2.jpg,3,0.3,0.63,0.18
-3.0_dryad5_train2370_w3.jpg,3,0.3,0.67,0.18
-8.0_dryad5_train6277_w3.jpg,8,0.8,0.70,0.18
-2.0_dryad6_train2238_w4.jpg,2,0.2,0.72,0.18
-1.0_dryad6_train161_w4.jpg,1,0.1,0.78,0.18
-5.0_dryad5_train4613_w3.jpg,5,6.1,0.42,0.18
-8.0_dryad5_train11416_w3.jpg,8,9.2,0.25,0.18
-6.0_dryad6_train1362_w1.jpg,6,8.3,0.23,0.18
-2.0_dryad6_train1898_w3.jpg,2,3.0,0.44,0.18
-7.0_dryad5_train3609_w3.jpg,7,0.7,0.78,0.18
-3.0_dryad5_train7741_w2.jpg,3,0.3,0.68,0.18
-8.0_dryad6_train2435_w3.jpg,8,0.8,0.56,0.18
-9.0_dryad5_train6334_w3.jpg,9,0.9,0.58,0.18
-9.0_dryad5_train10574_w2.jpg,9,0.9,0.72,0.19
-2.0_dryad5_train10302_w2.jpg,2,0.2,0.54,0.19
-9.0_dryad5_train1882_w3.jpg,9,0.9,0.67,0.19
-7.0_dryad6_train661_w4.jpg,7,1.0,0.27,0.19
-2.0_dryad5_train3344_w2.jpg,2,0.2,0.73,0.19
-3.0_dryad5_train9502_w1.jpg,3,0.3,0.72,0.19
-9.0_dryad6_train1662_w1.jpg,9,5.8,0.26,0.19
-0.0_dryad6_train958_w3.jpg,0,3.0,0.11,0.19
-1.0_dryad5_train738_w3.jpg,1,0.3,0.28,0.19
-4.0_dryad6_train1575_w3.jpg,4,0.4,0.43,0.19
-1.0_dryad5_train7381_w1.jpg,1,0.1,0.56,0.19
-1.0_dryad5_train7954_w1.jpg,1,0.1,0.58,0.19
-1.0_dryad5_train7991_w1.jpg,1,0.2,0.45,0.19
-1.0_dryad5_train7966_w1.jpg,1,7.0,0.54,0.19
-9.0_dryad6_train913_w4.jpg,9,8.5,0.16,0.19
-9.0_dryad5_train4820_w3.jpg,9,0.9,0.60,0.19
-5.0_dryad6_train1872_w3.jpg,5,1.9,0.22,0.19
-0.0_dryad6_train1734_w0.jpg,0,3.0,0.11,0.19
-2.0_dryad6_train1080_w2.jpg,2,0.2,0.11,0.19
-3.0_dryad5_train10067_w1.jpg,3,5.1,0.14,0.19
-9.0_dryad6_train700_w4.jpg,9,0.9,0.76,0.19
-0.0_dryad6_train2074_w1.jpg,0,9.0,0.36,0.19
-1.0_dryad6_train1710_w2.jpg,1,0.5,0.34,0.19
-1.0_dryad5_train8781_w2.jpg,1,0.1,0.18,0.19
-1.0_dryad5_train8564_w1.jpg,1,0.1,0.68,0.19
-3.0_dryad5_train11166_w3.jpg,3,8.1,0.39,0.19
-0.0_dryad6_train2157_w4.jpg,0,4.0,0.46,0.19
-1.0_dryad5_train9667_w3.jpg,1,0.1,0.52,0.19
-2.0_dryad5_train9669_w2.jpg,2,0.2,0.26,0.19
-2.0_dryad5_train10703_w2.jpg,2,0.2,0.77,0.19
-7.0_dryad5_train11583_w2.jpg,7,0.7,0.68,0.19
-0.0_dryad6_train959_w0.jpg,0,4.0,0.41,0.19
-8.0_dryad5_train6257_w2.jpg,8,0.8,0.64,0.19
-2.0_dryad5_train7405_w2.jpg,2,0.2,0.79,0.19
-3.0_dryad5_train5433_w3.jpg,3,0.3,0.59,0.19
-2.0_dryad6_train1833_w2.jpg,2,1.1,0.57,0.19
-3.0_dryad6_train1229_w4.jpg,3,1.1,0.23,0.19
-4.0_dryad5_train10591_w1.jpg,4,0.4,0.18,0.19
-5.0_dryad5_train9166_w2.jpg,5,0.5,0.15,0.19
-9.0_dryad5_train6635_w2.jpg,9,0.9,0.61,0.19
-4.0_dryad5_train4785_w2.jpg,4,0.4,0.41,0.19
-3.0_dryad5_train9209_w3.jpg,3,0.3,0.63,0.19
-2.0_dryad5_train9315_w1.jpg,2,0.2,0.79,0.19
-1.0_dryad5_train8152_w1.jpg,1,0.1,0.68,0.19
-2.0_dryad5_train11333_w3.jpg,2,0.2,0.78,0.19
-9.0_dryad6_train1385_w3.jpg,9,0.9,0.67,0.20
-3.0_dryad5_train3930_w3.jpg,3,0.3,0.65,0.20
-5.0_dryad6_train1396_w2.jpg,5,3.8,0.37,0.20
-6.0_dryad5_train5704_w2.jpg,6,0.6,0.63,0.20
-7.0_dryad5_train11406_w1.jpg,7,1.0,0.23,0.20
-5.0_dryad6_train1529_w4.jpg,5,0.5,0.74,0.20
-4.0_dryad5_train7922_w2.jpg,4,1.1,0.23,0.20
-2.0_dryad5_train9249_w1.jpg,2,0.2,0.63,0.20
-3.0_dryad5_train4290_w2.jpg,3,0.3,0.62,0.20
-4.0_dryad6_train1759_w4.jpg,4,0.4,0.39,0.20
-3.0_dryad5_train9673_w1.jpg,3,8.4,0.16,0.20
-3.0_dryad6_train1649_w4.jpg,3,7.8,0.30,0.20
-1.0_dryad5_train11723_w3.jpg,1,0.1,0.47,0.20
-8.0_dryad6_train599_w2.jpg,8,4.8,0.12,0.20
-7.0_dryad6_train593_w4.jpg,7,0.7,0.77,0.20
-0.0_dryad6_train1124_w0.jpg,0,1.9,0.32,0.20
-8.0_dryad6_train1535_w3.jpg,8,6.0,0.32,0.20
-3.0_dryad5_train8361_w3.jpg,3,0.5,0.43,0.20
-3.0_dryad5_train4100_w2.jpg,3,0.3,0.69,0.20
-1.0_dryad5_train2350_w2.jpg,1,4.0,0.21,0.20
-2.0_dryad6_train944_w2.jpg,2,6.9,0.13,0.20
-1.0_dryad5_train7267_w1.jpg,1,0.1,0.58,0.20
-3.0_dryad6_train2186_w4.jpg,3,8.0,0.22,0.20
-3.0_dryad6_train235_w1.jpg,3,1.0,0.21,0.20
-1.0_dryad6_train356_w1.jpg,1,0.1,0.56,0.20
-3.0_dryad5_train2373_w3.jpg,3,0.3,0.59,0.20
-0.0_dryad5_train9767_w0.jpg,0,9.0,0.16,0.20
-3.0_dryad6_train808_w3.jpg,3,8.9,0.24,0.20
-1.0_dryad6_train1496_w3.jpg,1,0.1,0.67,0.20
-0.0_dryad5_train10546_w0.jpg,0,3.1,0.17,0.20
-5.0_dryad6_train1825_w1.jpg,5,4.0,0.24,0.20
-1.0_dryad6_train1846_w2.jpg,1,7.0,0.22,0.20
-1.0_dryad6_train2137_w4.jpg,1,0.1,0.29,0.20
-1.0_dryad5_train2911_w2.jpg,1,3.9,0.26,0.20
-1.0_dryad5_train7241_w2.jpg,1,0.1,0.56,0.20
-1.0_dryad6_train549_w3.jpg,1,7.1,0.37,0.20
-8.0_dryad6_train1633_w1.jpg,8,0.0,0.43,0.20
-2.0_dryad5_train4919_w3.jpg,2,0.2,0.74,0.20
-8.0_dryad6_train640_w4.jpg,8,6.0,0.24,0.20
-2.0_dryad5_train7468_w2.jpg,2,0.2,0.61,0.20
-1.0_dryad6_train1894_w1.jpg,1,0.1,0.64,0.20
-6.0_dryad5_train9052_w3.jpg,6,8.0,0.26,0.20
-0.0_dryad6_train1452_w2.jpg,0,4.0,0.28,0.20
-0.0_dryad6_train556_w1.jpg,0,7.8,0.28,0.21
-5.0_dryad5_train2570_w3.jpg,5,6.0,0.24,0.21
-5.0_dryad5_train5075_w3.jpg,5,6.1,0.28,0.21
-0.0_dryad5_train1152_w1.jpg,0,4.0,0.20,0.21
-9.0_dryad5_train9468_w2.jpg,9,0.9,0.66,0.21
-8.0_dryad5_train11003_w3.jpg,8,0.8,0.68,0.21
-3.0_dryad5_train11821_w2.jpg,3,0.3,0.46,0.21
-1.0_dryad6_train1082_w4.jpg,1,0.1,0.21,0.21
-3.0_dryad5_train6170_w3.jpg,3,0.3,0.60,0.21
-1.0_dryad5_train7692_w1.jpg,1,7.1,0.28,0.21
-9.0_dryad6_train1210_w2.jpg,9,2.1,0.27,0.21
-2.0_dryad5_train8809_w1.jpg,2,0.2,0.76,0.21
-0.0_dryad6_train859_w3.jpg,0,6.4,0.11,0.21
-0.0_dryad5_train1808_w1.jpg,0,3.9,0.18,0.21
-8.0_dryad5_train9166_w3.jpg,8,6.0,0.25,0.21
-6.0_dryad6_train679_w2.jpg,6,4.2,0.36,0.21
-1.0_dryad5_train6773_w3.jpg,1,0.1,0.45,0.21
-9.0_dryad5_train9399_w3.jpg,9,0.9,0.53,0.21
-9.0_dryad6_train1905_w4.jpg,9,0.9,0.73,0.21
-6.0_dryad5_train10989_w1.jpg,6,0.0,0.27,0.21
-1.0_dryad5_train2773_w2.jpg,1,0.1,0.55,0.21
-1.0_dryad5_train9798_w3.jpg,1,0.1,0.54,0.21
-6.0_dryad6_train1901_w3.jpg,6,0.6,0.67,0.21
-1.0_dryad6_train1172_w4.jpg,1,0.1,0.58,0.21
-3.0_dryad6_train1683_w1.jpg,3,0.3,0.60,0.21
-4.0_dryad5_train10530_w1.jpg,4,7.3,0.44,0.21
-6.0_dryad6_train1087_w3.jpg,6,0.6,0.69,0.21
-3.0_dryad5_train7119_w3.jpg,3,0.3,0.55,0.21
-1.0_dryad6_train2253_w3.jpg,1,0.3,0.27,0.21
-9.0_dryad5_train5248_w3.jpg,9,4.4,0.14,0.21
-1.0_dryad6_train2470_w4.jpg,1,7.1,0.33,0.21
-1.0_dryad5_train2499_w2.jpg,1,0.1,0.73,0.21
-1.0_dryad5_train10649_w3.jpg,1,0.1,0.57,0.21
-1.0_dryad5_train2829_w2.jpg,1,0.3,0.20,0.21
-3.0_dryad5_train5430_w3.jpg,3,2.6,0.39,0.21
-8.0_dryad6_train250_w4.jpg,8,7.6,0.30,0.21
-1.0_dryad6_train557_w1.jpg,1,0.1,0.65,0.21
-4.0_dryad6_train2114_w4.jpg,4,0.7,0.14,0.21
-9.0_dryad5_train4313_w3.jpg,9,0.9,0.64,0.21
-9.0_dryad5_train11657_w1.jpg,9,0.9,0.67,0.21
-2.0_dryad6_train2004_w3.jpg,2,3.0,0.15,0.21
-1.0_dryad6_train1916_w2.jpg,1,0.1,0.54,0.21
-6.0_dryad5_train11813_w3.jpg,6,0.6,0.63,0.21
-9.0_dryad5_train6549_w2.jpg,9,0.9,0.72,0.21
-1.0_dryad5_train2538_w2.jpg,1,0.1,0.65,0.21
-6.0_dryad5_train5446_w2.jpg,6,0.6,0.63,0.21
-1.0_dryad5_train11164_w3.jpg,1,0.1,0.60,0.21
-4.0_dryad6_train1374_w4.jpg,4,9.0,0.13,0.21
-2.0_dryad5_train11058_w2.jpg,2,0.2,0.71,0.21
-3.0_dryad5_train9761_w2.jpg,3,0.3,0.68,0.21
-3.0_dryad6_train223_w3.jpg,3,0.3,0.53,0.22
-9.0_dryad5_train6733_w3.jpg,9,0.9,0.58,0.22
-0.0_dryad6_train835_w0.jpg,0,2.0,0.52,0.22
-5.0_dryad6_train902_w2.jpg,5,0.5,0.55,0.22
-6.0_dryad5_train1499_w3.jpg,6,0.0,0.30,0.22
-9.0_dryad6_train1824_w4.jpg,9,7.9,0.23,0.22
-3.0_dryad5_train2394_w3.jpg,3,0.3,0.63,0.22
-6.0_dryad6_train2192_w4.jpg,6,2.4,0.11,0.22
-0.0_dryad5_train3987_w0.jpg,0,7.0,0.38,0.22
-1.0_dryad5_train2679_w2.jpg,1,0.1,0.59,0.22
-6.0_dryad5_train6588_w3.jpg,6,0.6,0.57,0.22
-0.0_dryad6_train2157_w0.jpg,0,6.1,0.52,0.22
-3.0_dryad5_train3909_w2.jpg,3,0.3,0.66,0.22
-4.0_dryad6_train2191_w3.jpg,4,0.4,0.56,0.22
-4.0_dryad6_train771_w4.jpg,4,0.4,0.57,0.22
-1.0_dryad5_train8447_w1.jpg,1,0.1,0.68,0.22
-2.0_dryad5_train3458_w2.jpg,2,0.2,0.75,0.22
-4.0_dryad6_train511_w2.jpg,4,1.6,0.46,0.22
-1.0_dryad5_train8382_w1.jpg,1,0.1,0.29,0.22
-6.0_dryad6_train1237_w4.jpg,6,8.5,0.45,0.22
-8.0_dryad5_train10029_w2.jpg,8,9.8,0.28,0.22
-6.0_dryad5_train11406_w2.jpg,6,4.0,0.21,0.22
-2.0_dryad5_train9687_w2.jpg,2,0.2,0.71,0.22
-6.0_dryad6_train951_w3.jpg,6,8.0,0.16,0.22
-0.0_dryad6_train2431_w1.jpg,0,7.9,0.52,0.22
-4.0_dryad5_train10236_w1.jpg,4,0.1,0.32,0.22
-0.0_dryad6_train914_w0.jpg,0,8.5,0.13,0.22
-7.0_dryad5_train1568_w3.jpg,7,0.7,0.67,0.22
-1.0_dryad5_train8038_w1.jpg,1,9.9,0.24,0.22
-2.0_dryad6_train1125_w2.jpg,2,4.4,0.31,0.22
-1.0_dryad5_train3098_w3.jpg,1,0.1,0.72,0.22
-1.0_dryad5_train11791_w0.jpg,1,0.1,0.50,0.22
-3.0_dryad5_train4337_w2.jpg,3,0.3,0.55,0.22
-2.0_dryad5_train11505_w2.jpg,2,0.2,0.72,0.22
-2.0_dryad6_train2419_w3.jpg,2,0.2,0.77,0.22
-8.0_dryad5_train1699_w3.jpg,8,0.8,0.70,0.22
-3.0_dryad6_train1010_w4.jpg,3,0.3,0.65,0.22
-0.0_dryad5_train10206_w0.jpg,0,8.0,0.18,0.22
-0.0_dryad6_train1971_w2.jpg,0,2.5,0.12,0.22
-0.0_dryad6_train1953_w1.jpg,0,7.7,0.17,0.22
-0.0_dryad6_train960_w0.jpg,0,9.0,0.44,0.22
-3.0_dryad5_train9785_w1.jpg,3,1.1,0.44,0.22
-2.0_dryad5_train8568_w1.jpg,2,4.3,0.14,0.22
-1.0_dryad6_train1384_w2.jpg,1,7.2,0.33,0.22
-1.0_dryad5_train11767_w1.jpg,1,7.0,0.38,0.22
-1.0_dryad6_train2281_w2.jpg,1,0.3,0.45,0.22
-0.0_dryad6_train1743_w1.jpg,0,3.0,0.06,0.22
-3.0_dryad6_train936_w4.jpg,3,1.0,0.28,0.22
-3.0_dryad5_train4229_w2.jpg,3,8.1,0.19,0.22
-9.0_dryad5_train2873_w3.jpg,9,4.0,0.16,0.22
-0.0_dryad5_train7192_w0.jpg,0,7.0,0.25,0.22
-3.0_dryad5_train7659_w2.jpg,3,0.3,0.40,0.22
-4.0_dryad5_train7846_w2.jpg,4,0.4,0.51,0.22
-8.0_dryad5_train11228_w2.jpg,8,0.8,0.64,0.22
-5.0_dryad5_train10570_w3.jpg,5,0.5,0.73,0.23
-2.0_dryad5_train3357_w2.jpg,2,0.2,0.67,0.23
-1.0_dryad6_train2530_w3.jpg,1,0.1,0.55,0.23
-1.0_dryad5_train7942_w1.jpg,1,0.1,0.69,0.23
-2.0_dryad5_train5406_w3.jpg,2,0.2,0.42,0.23
-2.0_dryad5_train8885_w1.jpg,2,0.2,0.76,0.23
-4.0_dryad5_train10186_w1.jpg,4,0.4,0.57,0.23
-5.0_dryad5_train5214_w2.jpg,5,3.0,0.25,0.23
-9.0_dryad6_train1051_w3.jpg,9,0.9,0.57,0.23
-5.0_dryad6_train1182_w3.jpg,5,2.0,0.17,0.23
-2.0_dryad5_train8860_w1.jpg,2,0.2,0.71,0.23
-0.0_dryad5_train4434_w1.jpg,0,7.1,0.16,0.23
-2.0_dryad5_train10306_w2.jpg,2,0.2,0.60,0.23
-5.0_dryad6_train841_w2.jpg,5,0.5,0.55,0.23
-9.0_dryad5_train6702_w2.jpg,9,0.9,0.71,0.23
-0.0_dryad6_train2247_w3.jpg,0,9.6,0.67,0.23
-1.0_dryad5_train7031_w2.jpg,1,0.1,0.70,0.23
-1.0_dryad5_train6425_w3.jpg,1,0.1,0.19,0.23
-9.0_dryad6_train1575_w4.jpg,9,0.9,0.58,0.23
-8.0_dryad6_train2265_w3.jpg,8,5.9,0.38,0.23
-9.0_dryad6_train2182_w3.jpg,9,3.1,0.31,0.23
-4.0_dryad6_train142_w4.jpg,4,0.1,0.21,0.23
-1.0_dryad5_train7994_w1.jpg,1,7.1,0.26,0.23
-4.0_dryad6_train1496_w4.jpg,4,0.4,0.52,0.23
-4.0_dryad5_train10419_w1.jpg,4,0.9,0.24,0.23
-4.0_dryad5_train5887_w3.jpg,4,0.4,0.55,0.23
-7.0_dryad5_train6012_w2.jpg,7,0.7,0.69,0.23
-1.0_dryad5_train7303_w1.jpg,1,0.1,0.64,0.23
-3.0_dryad5_train4139_w2.jpg,3,0.3,0.64,0.23
-2.0_dryad6_train726_w4.jpg,2,6.9,0.35,0.23
-8.0_dryad6_train1571_w4.jpg,8,0.3,0.19,0.23
-1.0_dryad6_train430_w3.jpg,1,4.0,0.34,0.23
-0.0_dryad6_train1048_w1.jpg,0,8.8,0.16,0.23
-1.0_dryad5_train751_w3.jpg,1,7.2,0.34,0.23
-2.0_dryad5_train3569_w2.jpg,2,0.2,0.31,0.23
-1.0_dryad5_train10801_w3.jpg,1,0.1,0.54,0.23
-1.0_dryad5_train8699_w2.jpg,1,0.1,0.50,0.23
-1.0_dryad5_train2898_w2.jpg,1,9.7,0.22,0.23
-6.0_dryad5_train11567_w2.jpg,6,0.6,0.65,0.23
-2.0_dryad5_train3093_w2.jpg,2,0.2,0.73,0.23
-3.0_dryad6_train498_w4.jpg,3,8.0,0.28,0.23
-5.0_dryad5_train3411_w3.jpg,5,4.0,0.25,0.23
-1.0_dryad5_train7158_w1.jpg,1,7.0,0.44,0.23
-9.0_dryad6_train191_w3.jpg,9,0.9,0.34,0.23
-3.0_dryad6_train1779_w3.jpg,3,0.3,0.64,0.23
-9.0_dryad5_train8565_w2.jpg,9,0.9,0.62,0.23
-5.0_dryad5_train5210_w2.jpg,5,0.5,0.68,0.23
-1.0_dryad6_train329_w3.jpg,1,0.1,0.39,0.23
-8.0_dryad5_train11585_w1.jpg,8,0.7,0.18,0.23
-3.0_dryad6_train2426_w4.jpg,3,8.0,0.25,0.23
-8.0_dryad5_train10787_w3.jpg,8,0.8,0.62,0.23
-5.0_dryad5_train8035_w3.jpg,5,0.3,0.12,0.23
-3.0_dryad6_train1600_w4.jpg,3,0.3,0.66,0.23
-6.0_dryad5_train8655_w3.jpg,6,8.5,0.17,0.23
-8.0_dryad5_train11533_w1.jpg,8,0.8,0.53,0.23
-1.0_dryad6_train2459_w4.jpg,1,7.1,0.36,0.24
-1.0_dryad6_train957_w2.jpg,1,0.1,0.74,0.24
-9.0_dryad5_train7303_w3.jpg,9,0.9,0.48,0.24
-3.0_dryad5_train7597_w2.jpg,3,0.3,0.62,0.24
-2.0_dryad5_train8854_w2.jpg,2,0.2,0.75,0.24
-2.0_dryad5_train3279_w2.jpg,2,0.2,0.66,0.24
-1.0_dryad5_train6787_w1.jpg,1,0.0,0.20,0.24
-2.0_dryad6_train1231_w4.jpg,2,0.2,0.74,0.24
-1.0_dryad5_train2582_w2.jpg,1,0.1,0.53,0.24
-3.0_dryad5_train9773_w1.jpg,3,0.3,0.24,0.24
-1.0_dryad6_train1331_w1.jpg,1,0.1,0.15,0.24
-6.0_dryad5_train3534_w3.jpg,6,8.0,0.13,0.24
-2.0_dryad5_train9237_w1.jpg,2,0.2,0.72,0.24
-2.0_dryad5_train3580_w2.jpg,2,0.2,0.72,0.24
-1.0_dryad5_train6112_w3.jpg,1,0.1,0.65,0.24
-9.0_dryad6_train64_w2.jpg,9,0.9,0.63,0.24
-0.0_dryad6_train80_w1.jpg,0,8.0,0.28,0.24
-3.0_dryad5_train4141_w2.jpg,3,0.3,0.61,0.24
-2.0_dryad5_train3334_w2.jpg,2,0.2,0.73,0.24
-2.0_dryad5_train8964_w1.jpg,2,0.2,0.75,0.24
-2.0_dryad5_train7547_w2.jpg,2,0.2,0.74,0.24
-9.0_dryad5_train11837_w2.jpg,9,0.9,0.66,0.24
-9.0_dryad5_train8310_w3.jpg,9,0.9,0.63,0.24
-9.0_dryad5_train6350_w3.jpg,9,0.9,0.63,0.24
-1.0_dryad5_train7571_w1.jpg,1,0.1,0.50,0.24
-5.0_dryad6_train811_w4.jpg,5,2.9,0.41,0.24
-1.0_dryad6_train944_w1.jpg,1,0.1,0.41,0.24
-1.0_dryad5_train5332_w3.jpg,1,0.1,0.59,0.24
-4.0_dryad5_train10290_w1.jpg,4,0.1,0.25,0.24
-2.0_dryad5_train9345_w1.jpg,2,0.2,0.66,0.24
-2.0_dryad5_train7364_w3.jpg,2,0.2,0.62,0.24
-4.0_dryad6_train2245_w4.jpg,4,2.2,0.37,0.24
-1.0_dryad5_train8306_w1.jpg,1,0.1,0.60,0.24
-3.0_dryad6_train1632_w1.jpg,3,0.3,0.56,0.25
-9.0_dryad5_train6461_w2.jpg,9,0.9,0.57,0.25
-0.0_dryad5_train11121_w0.jpg,0,9.0,0.16,0.25
-4.0_dryad6_train1090_w4.jpg,4,0.4,0.52,0.25
-3.0_dryad6_train89_w4.jpg,3,0.3,0.67,0.25
-9.0_dryad5_train6587_w2.jpg,9,0.0,0.66,0.25
-9.0_dryad5_train5241_w3.jpg,9,0.9,0.65,0.25
-1.0_dryad5_train8388_w1.jpg,1,0.1,0.46,0.25
-1.0_dryad5_train5335_w3.jpg,1,0.1,0.56,0.25
-3.0_dryad5_train8138_w3.jpg,3,0.3,0.57,0.25
-1.0_dryad5_train6843_w1.jpg,1,0.1,0.41,0.25
-1.0_dryad6_train809_w4.jpg,1,0.1,0.38,0.25
-9.0_dryad5_train10943_w2.jpg,9,0.9,0.71,0.25
-5.0_dryad6_train1766_w1.jpg,5,0.5,0.64,0.25
-5.0_dryad6_train2308_w4.jpg,5,0.5,0.65,0.25
-1.0_dryad6_train1824_w2.jpg,1,4.1,0.23,0.25
-0.0_dryad6_train370_w1.jpg,0,8.7,0.31,0.25
-8.0_dryad5_train6334_w2.jpg,8,0.8,0.56,0.25
-2.0_dryad5_train3442_w2.jpg,2,0.2,0.74,0.25
-8.0_dryad6_train299_w3.jpg,8,0.8,0.59,0.25
-5.0_dryad5_train3415_w3.jpg,5,6.0,0.21,0.25
-1.0_dryad6_train1015_w3.jpg,1,0.1,0.57,0.25
-3.0_dryad5_train5424_w3.jpg,3,0.3,0.62,0.25
-1.0_dryad5_train2081_w3.jpg,1,0.1,0.48,0.25
-6.0_dryad6_train162_w3.jpg,6,0.1,0.26,0.25
-8.0_dryad5_train8347_w2.jpg,8,0.8,0.60,0.25
-0.0_dryad5_train4181_w0.jpg,0,2.9,0.10,0.25
-4.0_dryad6_train518_w2.jpg,4,0.1,0.20,0.25
-9.0_dryad5_train6683_w2.jpg,9,0.9,0.49,0.25
-4.0_dryad5_train10820_w3.jpg,4,0.4,0.57,0.25
-4.0_dryad6_train2462_w3.jpg,4,6.1,0.26,0.25
-1.0_dryad6_train1471_w4.jpg,1,7.2,0.13,0.25
-3.0_dryad5_train7113_w3.jpg,3,8.1,0.28,0.25
-4.0_dryad6_train1881_w4.jpg,4,0.1,0.26,0.25
-1.0_dryad5_train7514_w1.jpg,1,0.0,0.22,0.25
-0.0_dryad6_train2142_w1.jpg,0,8.0,0.21,0.25
-2.0_dryad6_train576_w3.jpg,2,0.2,0.73,0.25
-9.0_dryad6_train1314_w3.jpg,9,0.9,0.47,0.25
-1.0_dryad6_train1331_w0.jpg,1,4.0,0.09,0.25
-1.0_dryad5_train7862_w1.jpg,1,0.1,0.69,0.25
-5.0_dryad5_train5060_w3.jpg,5,6.1,0.36,0.25
-4.0_dryad6_train130_w3.jpg,4,0.4,0.49,0.25
-6.0_dryad6_train2003_w4.jpg,6,4.9,0.35,0.25
-1.0_dryad5_train11249_w3.jpg,1,0.1,0.53,0.25
-1.0_dryad5_train7167_w2.jpg,1,7.1,0.33,0.26
-2.0_dryad5_train3667_w2.jpg,2,0.2,0.72,0.26
-2.0_dryad6_train1335_w2.jpg,2,4.5,0.32,0.26
-4.0_dryad5_train1089_w3.jpg,4,0.4,0.50,0.26
-6.0_dryad6_train48_w3.jpg,6,8.1,0.29,0.26
-1.0_dryad6_train1926_w3.jpg,1,0.1,0.59,0.26
-0.0_dryad5_train6549_w0.jpg,0,8.0,0.34,0.26
-9.0_dryad5_train6720_w2.jpg,9,0.9,0.68,0.26
-1.0_dryad6_train1903_w3.jpg,1,4.0,0.17,0.26
-9.0_dryad5_train6716_w2.jpg,9,0.9,0.67,0.26
-7.0_dryad5_train5608_w3.jpg,7,0.7,0.37,0.26
-2.0_dryad5_train3478_w2.jpg,2,0.2,0.73,0.26
-0.0_dryad6_train2054_w1.jpg,0,9.6,0.53,0.26
-0.0_dryad6_train991_w1.jpg,0,1.1,0.15,0.26
-3.0_dryad6_train1852_w2.jpg,3,6.9,0.19,0.26
-3.0_dryad5_train9911_w1.jpg,3,0.3,0.59,0.26
-9.0_dryad6_train1030_w4.jpg,9,0.9,0.67,0.26
-2.0_dryad5_train2230_w3.jpg,2,0.2,0.70,0.26
-7.0_dryad6_train1316_w4.jpg,7,4.1,0.20,0.26
-3.0_dryad5_train4940_w3.jpg,3,0.3,0.58,0.26
-1.0_dryad5_train7746_w1.jpg,1,0.1,0.59,0.26
-9.0_dryad5_train8466_w2.jpg,9,0.9,0.63,0.26
-1.0_dryad5_train7153_w2.jpg,1,0.0,0.24,0.26
-3.0_dryad5_train4508_w3.jpg,3,0.3,0.67,0.26
-1.0_dryad6_train1864_w3.jpg,1,0.1,0.26,0.26
-7.0_dryad6_train142_w3.jpg,7,0.7,0.68,0.26
-9.0_dryad6_train1662_w2.jpg,9,5.8,0.23,0.26
-3.0_dryad6_train658_w4.jpg,3,5.0,0.12,0.26
-0.0_dryad6_train1620_w4.jpg,0,9.0,0.15,0.26
-8.0_dryad5_train11515_w1.jpg,8,0.8,0.54,0.26
-8.0_dryad6_train2245_w2.jpg,8,0.8,0.34,0.26
-2.0_dryad5_train3889_w3.jpg,2,0.2,0.72,0.26
-5.0_dryad6_train1901_w4.jpg,5,0.5,0.67,0.26
-1.0_dryad5_train8284_w1.jpg,1,0.1,0.44,0.26
-4.0_dryad6_train13_w4.jpg,4,0.4,0.39,0.26
-2.0_dryad5_train7510_w2.jpg,2,0.2,0.70,0.26
-1.0_dryad5_train11803_w0.jpg,1,7.1,0.27,0.26
-8.0_dryad5_train11234_w2.jpg,8,0.8,0.61,0.26
-1.0_dryad5_train2263_w2.jpg,1,0.1,0.59,0.26
-5.0_dryad6_train621_w4.jpg,5,2.9,0.28,0.26
-1.0_dryad5_train7704_w1.jpg,1,0.1,0.46,0.26
-1.0_dryad5_train7196_w2.jpg,1,0.1,0.60,0.26
-3.0_dryad5_train7644_w2.jpg,3,0.3,0.66,0.26
-1.0_dryad5_train2657_w2.jpg,1,7.2,0.28,0.26
-8.0_dryad5_train9353_w2.jpg,8,0.8,0.61,0.26
-1.0_dryad5_train7476_w1.jpg,1,0.1,0.69,0.26
-3.0_dryad5_train2387_w3.jpg,3,0.3,0.57,0.27
-1.0_dryad5_train7289_w1.jpg,1,3.7,0.20,0.27
-1.0_dryad6_train345_w2.jpg,1,0.1,0.56,0.27
-5.0_dryad5_train10687_w1.jpg,5,9.0,0.45,0.27
-6.0_dryad6_train1420_w3.jpg,6,8.1,0.24,0.27
-2.0_dryad6_train1993_w4.jpg,2,0.2,0.34,0.27
-0.0_dryad6_train717_w0.jpg,0,6.0,0.07,0.27
-5.0_dryad5_train10439_w3.jpg,5,6.0,0.12,0.27
-2.0_dryad5_train4459_w3.jpg,2,0.2,0.62,0.27
-9.0_dryad6_train904_w4.jpg,9,0.9,0.66,0.27
-1.0_dryad5_train8337_w1.jpg,1,0.1,0.52,0.27
-9.0_dryad6_train2114_w3.jpg,9,2.9,0.22,0.27
-1.0_dryad5_train7180_w2.jpg,1,0.1,0.60,0.27
-1.0_dryad5_train8280_w1.jpg,1,0.1,0.56,0.27
-5.0_dryad5_train3374_w3.jpg,5,0.5,0.62,0.27
-1.0_dryad5_train11821_w0.jpg,1,0.1,0.30,0.27
-9.0_dryad6_train1155_w2.jpg,9,0.9,0.65,0.27
-1.0_dryad5_train9255_w3.jpg,1,0.1,0.53,0.27
-6.0_dryad6_train2080_w1.jpg,6,3.1,0.17,0.27
-4.0_dryad5_train5483_w3.jpg,4,1.1,0.25,0.27
-6.0_dryad5_train8860_w3.jpg,6,0.6,0.62,0.27
-0.0_dryad6_train1556_w1.jpg,0,3.9,0.26,0.27
-4.0_dryad6_train1923_w2.jpg,4,6.0,0.31,0.27
-3.0_dryad6_train420_w3.jpg,3,0.3,0.55,0.27
-9.0_dryad6_train707_w3.jpg,9,0.9,0.69,0.27
-2.0_dryad6_train1392_w3.jpg,2,0.2,0.64,0.27
-1.0_dryad5_train6108_w3.jpg,1,7.1,0.31,0.27
-1.0_dryad5_train2054_w2.jpg,1,0.1,0.53,0.27
-1.0_dryad5_train7563_w1.jpg,1,0.1,0.45,0.27
-2.0_dryad5_train6451_w3.jpg,2,0.2,0.58,0.27
-9.0_dryad6_train2276_w3.jpg,9,0.9,0.50,0.27
-1.0_dryad6_train2410_w2.jpg,1,0.1,0.34,0.27
-1.0_dryad5_train4421_w3.jpg,1,0.1,0.52,0.27
-3.0_dryad5_train4009_w3.jpg,3,0.3,0.64,0.27
-1.0_dryad5_train7012_w2.jpg,1,0.1,0.47,0.27
-1.0_dryad5_train2764_w2.jpg,1,0.1,0.68,0.27
-6.0_dryad5_train5399_w2.jpg,6,0.6,0.60,0.27
-9.0_dryad5_train11005_w3.jpg,9,0.9,0.47,0.27
-1.0_dryad5_train2774_w2.jpg,1,9.9,0.30,0.27
-9.0_dryad6_train1077_w3.jpg,9,7.9,0.43,0.27
-1.0_dryad6_train2246_w1.jpg,1,0.2,0.33,0.27
-5.0_dryad6_train2374_w4.jpg,5,9.0,0.22,0.27
-1.0_dryad5_train6871_w1.jpg,1,0.1,0.38,0.27
-6.0_dryad5_train5539_w2.jpg,6,8.0,0.36,0.27
-2.0_dryad5_train7438_w2.jpg,2,0.2,0.68,0.27
-2.0_dryad5_train6459_w3.jpg,2,0.2,0.69,0.27
-0.0_dryad5_train4467_w0.jpg,0,9.1,0.21,0.27
-0.0_dryad5_train961_w0.jpg,0,4.0,0.16,0.27
-1.0_dryad6_train681_w1.jpg,1,0.1,0.60,0.28
-0.0_dryad6_train837_w3.jpg,0,6.7,0.30,0.28
-7.0_dryad6_train1638_w2.jpg,7,0.7,0.62,0.28
-3.0_dryad5_train10611_w3.jpg,3,8.1,0.20,0.28
-9.0_dryad5_train8554_w3.jpg,9,0.9,0.60,0.28
-2.0_dryad5_train7316_w2.jpg,2,0.2,0.70,0.28
-6.0_dryad5_train5732_w2.jpg,6,0.6,0.65,0.28
-0.0_dryad6_train1324_w0.jpg,0,5.1,0.16,0.28
-4.0_dryad5_train10488_w1.jpg,4,0.4,0.48,0.28
-5.0_dryad5_train5025_w2.jpg,5,0.5,0.63,0.28
-3.0_dryad5_train7682_w2.jpg,3,0.3,0.53,0.28
-2.0_dryad5_train9722_w3.jpg,2,0.2,0.54,0.28
-2.0_dryad5_train10697_w2.jpg,2,0.2,0.62,0.28
-9.0_dryad5_train6612_w2.jpg,9,0.9,0.59,0.28
-1.0_dryad5_train7248_w1.jpg,1,9.7,0.19,0.28
-4.0_dryad6_train2295_w3.jpg,4,5.8,0.24,0.28
-9.0_dryad6_train2124_w2.jpg,9,0.9,0.56,0.28
-2.0_dryad5_train3487_w2.jpg,2,0.2,0.67,0.28
-2.0_dryad5_train9018_w1.jpg,2,9.3,0.14,0.28
-4.0_dryad5_train4678_w2.jpg,4,0.4,0.52,0.28
-2.0_dryad5_train3529_w2.jpg,2,0.2,0.64,0.28
-7.0_dryad5_train8958_w3.jpg,7,0.7,0.59,0.28
-1.0_dryad5_train11023_w2.jpg,1,0.3,0.29,0.28
-2.0_dryad5_train3683_w2.jpg,2,0.2,0.71,0.28
-6.0_dryad5_train11283_w3.jpg,6,8.5,0.37,0.28
-1.0_dryad5_train10844_w3.jpg,1,0.1,0.65,0.28
-1.0_dryad6_train1496_w2.jpg,1,0.1,0.50,0.28
-3.0_dryad5_train10320_w2.jpg,3,7.8,0.29,0.28
-1.0_dryad6_train1497_w1.jpg,1,0.1,0.43,0.28
-1.0_dryad5_train2084_w2.jpg,1,0.1,0.59,0.28
-4.0_dryad5_train11364_w2.jpg,4,0.1,0.35,0.28
-9.0_dryad5_train6623_w2.jpg,9,0.9,0.39,0.28
-3.0_dryad5_train2305_w3.jpg,3,0.3,0.55,0.28
-3.0_dryad5_train6814_w3.jpg,3,0.3,0.51,0.28
-4.0_dryad5_train9986_w3.jpg,4,0.1,0.20,0.29
-2.0_dryad5_train3374_w2.jpg,2,0.2,0.63,0.29
-2.0_dryad5_train3167_w2.jpg,2,0.2,0.10,0.29
-0.0_dryad6_train231_w1.jpg,0,9.6,0.59,0.29
-4.0_dryad5_train2459_w3.jpg,4,0.4,0.45,0.29
-3.0_dryad5_train2376_w3.jpg,3,0.3,0.52,0.29
-1.0_dryad5_train11773_w1.jpg,1,0.1,0.39,0.29
-2.0_dryad5_train4894_w3.jpg,2,0.2,0.67,0.29
-5.0_dryad6_train2514_w3.jpg,5,0.5,0.40,0.29
-8.0_dryad6_train2436_w3.jpg,8,0.8,0.60,0.29
-2.0_dryad6_train1586_w4.jpg,2,0.2,0.69,0.29
-1.0_dryad6_train105_w3.jpg,1,7.9,0.24,0.29
-0.0_dryad6_train424_w0.jpg,0,1.1,0.57,0.29
-3.0_dryad6_train1062_w1.jpg,3,0.3,0.62,0.29
-1.0_dryad5_train6931_w1.jpg,1,0.1,0.66,0.29
-5.0_dryad6_train1550_w2.jpg,5,0.5,0.61,0.29
-2.0_dryad5_train11807_w1.jpg,2,0.2,0.66,0.29
-1.0_dryad5_train7607_w3.jpg,1,0.1,0.30,0.29
-3.0_dryad6_train719_w1.jpg,3,9.1,0.26,0.29
-3.0_dryad5_train4171_w2.jpg,3,0.3,0.57,0.29
-4.0_dryad6_train1776_w3.jpg,4,0.4,0.56,0.29
-3.0_dryad5_train4025_w2.jpg,3,0.3,0.62,0.29
-1.0_dryad5_train7726_w1.jpg,1,0.1,0.19,0.29
-3.0_dryad5_train4149_w2.jpg,3,0.3,0.57,0.29
-8.0_dryad6_train1075_w2.jpg,8,0.8,0.48,0.29
-2.0_dryad5_train8579_w1.jpg,2,0.2,0.68,0.29
-1.0_dryad5_train8003_w1.jpg,1,0.1,0.56,0.29
-1.0_dryad5_train2318_w2.jpg,1,0.1,0.24,0.29
-7.0_dryad5_train2748_w3.jpg,7,0.7,0.25,0.29
-8.0_dryad5_train9397_w2.jpg,8,0.8,0.56,0.29
-2.0_dryad5_train9494_w3.jpg,2,0.2,0.68,0.29
-5.0_dryad5_train8005_w2.jpg,5,3.0,0.34,0.30
-4.0_dryad5_train10452_w1.jpg,4,1.2,0.19,0.30
-2.0_dryad5_train8978_w1.jpg,2,4.6,0.47,0.30
-1.0_dryad5_train8799_w2.jpg,1,0.1,0.58,0.30
-8.0_dryad5_train8071_w3.jpg,8,6.0,0.19,0.30
-8.0_dryad5_train7930_w3.jpg,8,0.8,0.64,0.30
-7.0_dryad5_train2704_w3.jpg,7,0.7,0.46,0.30
-3.0_dryad5_train3226_w3.jpg,3,0.3,0.55,0.30
-0.0_dryad6_train1449_w4.jpg,0,1.1,0.19,0.30
-3.0_dryad5_train6500_w3.jpg,3,0.3,0.50,0.30
-6.0_dryad6_train2199_w3.jpg,6,0.6,0.63,0.30
-2.0_dryad5_train8594_w3.jpg,2,0.2,0.63,0.30
-9.0_dryad5_train6719_w2.jpg,9,0.9,0.62,0.30
-4.0_dryad5_train9510_w3.jpg,4,1.1,0.28,0.30
-9.0_dryad5_train7761_w3.jpg,9,0.9,0.65,0.30
-7.0_dryad6_train1434_w3.jpg,7,4.0,0.22,0.30
-3.0_dryad5_train10348_w2.jpg,3,8.1,0.21,0.30
-9.0_dryad5_train4337_w3.jpg,9,0.9,0.60,0.30
+file,label_10,v37_pred,v37_confidence,support_for_label,validator_pred,reason
+1.0_dryad5_train9607_w2.jpg,1,5.8,0.78,0.00,3.7,v37 does not fit the digit
+2.0_dryad6_train1297_w4.jpg,2,1.1,0.68,0.00,3.0,v37 does not fit the digit
+2.0_dryad6_train2060_w4.jpg,2,1.0,0.76,0.00,4.0,v37 does not fit the digit
+2.0_dryad6_train452_w2.jpg,2,4.0,0.73,0.00,1.9,v37 does not fit the digit
+2.0_dryad6_train549_w2.jpg,2,4.0,0.49,0.00,4.0,v37 does not fit the digit
+3.0_dryad6_train1788_w2.jpg,3,1.0,0.77,0.00,0.8,v37 does not fit the digit
+4.0_dryad6_train1668_w2.jpg,4,1.0,0.77,0.00,1.1,v37 does not fit the digit
+7.0_dryad6_train1190_w4.jpg,7,3.9,0.50,0.00,0.0,v37 does not fit the digit
+9.0_dryad5_train6727_w2.jpg,9,2.0,0.30,0.00,0.1,v37 does not fit the digit
+3.0_dryad6_train991_w4.jpg,3,1.0,0.31,0.00,8.7,v37 does not fit the digit
+0.0_dryad5_train11515_w0.jpg,0,3.6,0.50,0.00,3.6,v37 does not fit the digit
+2.0_dryad5_train3192_w3.jpg,2,0.1,0.60,0.00,0.4,v37 does not fit the digit
+0.0_dryad6_train2529_w0.jpg,0,2.9,0.66,0.00,9.9,v37 does not fit the digit
+3.0_dryad6_train682_w4.jpg,3,0.4,0.91,0.00,0.3,v37 does not fit the digit
+2.0_dryad6_train1446_w2.jpg,2,1.1,0.54,0.00,2.8,v37 does not fit the digit
+3.0_dryad6_train105_w4.jpg,3,4.4,0.54,0.01,8.3,v37 does not fit the digit
+9.0_dryad5_train6727_w3.jpg,9,1.6,0.47,0.01,0.1,v37 does not fit the digit
+0.0_dryad6_train124_w0.jpg,0,4.9,0.77,0.01,6.0,v37 does not fit the digit
+6.0_dryad6_train300_w4.jpg,6,4.2,0.53,0.01,5.9,v37 does not fit the digit
+5.0_dryad6_train2060_w3.jpg,5,1.0,0.58,0.01,0.9,v37 does not fit the digit
+3.0_dryad6_train1442_w4.jpg,3,4.1,0.52,0.01,3.0,v37 does not fit the digit
+6.0_dryad6_train1880_w4.jpg,6,0.0,0.62,0.01,9.9,v37 does not fit the digit
+2.0_dryad6_train1808_w2.jpg,2,4.1,0.63,0.01,8.0,v37 does not fit the digit
+2.0_dryad6_train814_w4.jpg,2,3.8,0.30,0.01,2.8,v37 does not fit the digit
+7.0_dryad6_train711_w3.jpg,7,0.3,0.46,0.01,0.0,v37 does not fit the digit
+1.0_dryad6_train1794_w3.jpg,1,7.5,0.28,0.01,0.4,v37 does not fit the digit
+1.0_dryad6_train769_w0.jpg,1,9.9,0.67,0.01,9.8,v37 does not fit the digit
+4.0_dryad5_train5460_w3.jpg,4,0.1,0.61,0.01,0.1,v37 does not fit the digit
+0.0_dryad5_train8007_w0.jpg,0,1.1,0.88,0.01,0.1,v37 does not fit the digit
+2.0_dryad6_train1348_w2.jpg,2,4.0,0.29,0.02,7.9,v37 does not fit the digit
+3.0_dryad5_train9755_w1.jpg,3,0.2,0.56,0.02,0.3,v37 does not fit the digit
+9.0_dryad6_train267_w4.jpg,9,0.1,0.54,0.02,9.9,v37 does not fit the digit
+3.0_dryad6_train1372_w4.jpg,3,0.8,0.52,0.02,2.7,v37 does not fit the digit
+8.0_dryad6_train1442_w3.jpg,8,3.9,0.37,0.02,0.9,v37 does not fit the digit
+0.0_dryad6_train624_w0.jpg,0,6.1,0.78,0.02,6.1,v37 does not fit the digit
+5.0_dryad6_train106_w1.jpg,5,9.9,0.34,0.02,8.5,v37 does not fit the digit
+2.0_dryad6_train1272_w3.jpg,2,9.9,0.45,0.02,3.8,v37 does not fit the digit
+0.0_dryad6_train603_w1.jpg,0,9.4,0.76,0.02,7.4,v37 does not fit the digit
+2.0_dryad6_train2496_w4.jpg,2,0.4,0.27,0.02,9.1,v37 does not fit the digit
+0.0_dryad6_train1625_w0.jpg,0,3.4,0.23,0.02,3.6,v37 does not fit the digit
+4.0_dryad6_train1163_w3.jpg,4,0.9,0.75,0.02,0.0,v37 does not fit the digit
+3.0_dryad6_train1826_w2.jpg,3,0.3,0.83,0.03,6.3,v37 does not fit the digit
+5.0_dryad6_train47_w4.jpg,5,2.8,0.50,0.03,2.5,v37 does not fit the digit
+9.0_dryad6_train236_w4.jpg,9,8.6,0.69,0.03,8.5,v37 does not fit the digit
+9.0_dryad6_train1767_w1.jpg,9,3.3,0.23,0.03,7.6,v37 does not fit the digit
+1.0_dryad5_train10268_w3.jpg,1,7.4,0.79,0.03,1.4,v37 does not fit the digit
+1.0_dryad6_train2543_w2.jpg,1,4.3,0.52,0.03,7.4,v37 does not fit the digit
+0.0_dryad6_train2483_w0.jpg,0,6.0,0.29,0.03,6.3,v37 does not fit the digit
+9.0_dryad6_train623_w3.jpg,9,8.0,0.50,0.03,2.0,v37 does not fit the digit
+3.0_dryad6_train835_w4.jpg,3,2.5,0.43,0.03,4.6,v37 does not fit the digit
+7.0_dryad5_train8299_w2.jpg,7,3.9,0.75,0.03,3.9,v37 does not fit the digit
+2.0_dryad6_train566_w2.jpg,2,7.0,0.63,0.03,5.5,v37 does not fit the digit
+0.0_dryad6_train35_w4.jpg,0,5.8,0.73,0.03,9.9,v37 does not fit the digit
+9.0_dryad6_train2340_w3.jpg,9,3.2,0.20,0.03,0.2,v37 does not fit the digit
+2.0_dryad6_train708_w3.jpg,2,9.1,0.72,0.03,7.8,v37 does not fit the digit
+2.0_dryad6_train1377_w2.jpg,2,4.0,0.34,0.03,2.0,v37 does not fit the digit
+0.0_dryad6_train1649_w0.jpg,0,5.9,0.74,0.03,0.1,v37 does not fit the digit
+4.0_dryad6_train2081_w3.jpg,4,0.9,0.41,0.04,0.0,v37 does not fit the digit
+1.0_dryad5_train7630_w1.jpg,1,5.0,0.40,0.04,5.0,v37 does not fit the digit
+0.0_dryad6_train2281_w0.jpg,0,8.2,0.28,0.04,5.7,v37 does not fit the digit
+3.0_dryad5_train4185_w2.jpg,3,4.1,0.30,0.04,1.1,v37 does not fit the digit
+4.0_dryad6_train1762_w3.jpg,4,0.1,0.75,0.04,0.4,v37 does not fit the digit
+0.0_dryad5_train6014_w0.jpg,0,9.0,0.55,0.04,3.6,v37 does not fit the digit
+2.0_dryad6_train2553_w2.jpg,2,5.6,0.64,0.04,2.3,v37 does not fit the digit
+3.0_dryad6_train1751_w4.jpg,3,4.1,0.54,0.04,0.3,v37 does not fit the digit
+9.0_dryad6_train1841_w4.jpg,9,0.0,0.71,0.04,6.0,v37 does not fit the digit
+5.0_dryad6_train524_w3.jpg,5,0.1,0.25,0.04,8.6,v37 does not fit the digit
+2.0_dryad6_train667_w4.jpg,2,3.0,0.62,0.04,1.8,v37 does not fit the digit
+9.0_dryad6_train472_w4.jpg,9,0.9,0.44,0.04,9.0,v37 does not fit the digit
+3.0_dryad6_train2047_w4.jpg,3,4.0,0.16,0.04,0.3,v37 does not fit the digit
+0.0_dryad6_train203_w0.jpg,0,9.6,0.54,0.04,0.6,v37 does not fit the digit
+7.0_dryad5_train10885_w2.jpg,7,0.7,0.78,0.04,0.9,v37 does not fit the digit
+1.0_dryad6_train105_w2.jpg,1,0.1,0.69,0.04,0.0,v37 does not fit the digit
+0.0_dryad6_train458_w0.jpg,0,1.8,0.33,0.04,5.6,v37 does not fit the digit
+6.0_dryad6_train261_w4.jpg,6,0.1,0.55,0.04,0.0,v37 does not fit the digit
+9.0_dryad6_train1554_w4.jpg,9,4.1,0.21,0.04,3.3,v37 does not fit the digit
+3.0_dryad6_train2506_w3.jpg,3,1.0,0.39,0.04,0.1,v37 does not fit the digit
+1.0_dryad6_train1418_w4.jpg,1,0.1,0.62,0.04,9.8,v37 does not fit the digit
+6.0_dryad6_train1537_w4.jpg,6,1.0,0.20,0.04,9.7,v37 does not fit the digit
+3.0_dryad6_train2253_w2.jpg,3,0.2,0.56,0.05,0.3,v37 does not fit the digit
+1.0_dryad5_train5324_w3.jpg,1,0.1,0.62,0.05,0.1,v37 does not fit the digit
+5.0_dryad5_train10603_w1.jpg,5,7.0,0.22,0.05,8.0,v37 does not fit the digit
+8.0_dryad6_train42_w3.jpg,8,0.0,0.64,0.05,0.0,v37 does not fit the digit
+9.0_dryad6_train1446_w4.jpg,9,7.0,0.43,0.05,9.1,v37 does not fit the digit
+1.0_dryad6_train1540_w3.jpg,1,4.1,0.31,0.05,0.3,v37 does not fit the digit
+3.0_dryad6_train348_w1.jpg,3,0.1,0.22,0.05,0.3,v37 does not fit the digit
+2.0_dryad6_train1788_w4.jpg,2,0.9,0.17,0.05,1.8,v37 does not fit the digit
+0.0_dryad5_train2883_w0.jpg,0,5.7,0.19,0.05,8.1,v37 does not fit the digit
+1.0_dryad6_train2252_w3.jpg,1,0.1,0.64,0.05,1.1,v37 does not fit the digit
+7.0_dryad6_train2231_w4.jpg,7,0.1,0.28,0.05,0.7,v37 does not fit the digit
+3.0_dryad6_train944_w3.jpg,3,7.9,0.63,0.05,2.6,v37 does not fit the digit
+3.0_dryad6_train2462_w2.jpg,3,7.9,0.68,0.05,0.3,v37 does not fit the digit
+3.0_dryad6_train1126_w1.jpg,3,0.4,0.63,0.05,3.3,v37 does not fit the digit
+4.0_dryad6_train1558_w4.jpg,4,7.6,0.69,0.05,8.6,v37 does not fit the digit
+4.0_dryad6_train1322_w3.jpg,4,0.1,0.42,0.05,9.1,v37 does not fit the digit
+9.0_dryad5_train8558_w2.jpg,9,0.1,0.40,0.05,8.3,v37 does not fit the digit
+4.0_dryad6_train1861_w1.jpg,4,0.1,0.47,0.06,9.9,v37 does not fit the digit
+1.0_dryad6_train2090_w2.jpg,1,0.1,0.57,0.06,0.0,v37 does not fit the digit
+3.0_dryad6_train1418_w3.jpg,3,7.6,0.16,0.06,0.3,v37 does not fit the digit
+9.0_dryad6_train1210_w3.jpg,9,7.8,0.62,0.06,9.4,v37 does not fit the digit
+0.0_dryad6_train1699_w0.jpg,0,2.0,0.56,0.06,9.1,v37 does not fit the digit
+0.0_dryad5_train2205_w0.jpg,0,4.0,0.18,0.06,9.4,v37 does not fit the digit
+3.0_dryad6_train2236_w3.jpg,3,8.1,0.48,0.06,0.3,v37 does not fit the digit
+1.0_dryad6_train101_w4.jpg,1,4.0,0.31,0.06,1.0,v37 does not fit the digit
+1.0_dryad5_train8516_w1.jpg,1,4.0,0.32,0.06,5.8,v37 does not fit the digit
+1.0_dryad5_train7593_w1.jpg,1,0.4,0.51,0.06,0.1,v37 does not fit the digit
+1.0_dryad6_train1948_w1.jpg,1,0.1,0.86,0.06,0.1,v37 does not fit the digit
+0.0_dryad6_train1175_w0.jpg,0,6.2,0.29,0.06,5.6,v37 does not fit the digit
+3.0_dryad6_train1446_w3.jpg,3,1.0,0.22,0.06,9.0,v37 does not fit the digit
+1.0_dryad5_train5341_w3.jpg,1,0.1,0.77,0.06,1.3,v37 does not fit the digit
+1.0_dryad5_train2924_w2.jpg,1,7.5,0.36,0.07,6.0,v37 does not fit the digit
+3.0_dryad6_train2105_w2.jpg,3,0.4,0.52,0.07,8.3,v37 does not fit the digit
+0.0_dryad6_train447_w0.jpg,0,6.1,0.17,0.07,0.0,v37 does not fit the digit
+1.0_dryad6_train1314_w1.jpg,1,0.1,0.67,0.07,0.1,v37 does not fit the digit
+7.0_dryad5_train2740_w3.jpg,7,0.1,0.31,0.07,3.7,v37 does not fit the digit
+3.0_dryad6_train2209_w2.jpg,3,6.0,0.18,0.07,2.9,v37 does not fit the digit
+4.0_dryad6_train511_w1.jpg,4,7.9,0.30,0.07,3.9,v37 does not fit the digit
+0.0_dryad6_train1702_w0.jpg,0,2.9,0.37,0.07,9.0,v37 does not fit the digit
+4.0_dryad6_train342_w2.jpg,4,9.1,0.24,0.08,4.3,v37 does not fit the digit
+3.0_dryad6_train787_w1.jpg,3,4.1,0.20,0.08,0.3,v37 does not fit the digit
+5.0_dryad6_train2418_w2.jpg,5,0.8,0.14,0.08,7.5,v37 does not fit the digit
+2.0_dryad6_train1705_w3.jpg,2,0.0,0.37,0.08,9.0,v37 does not fit the digit
+0.0_dryad5_train956_w0.jpg,0,9.3,0.25,0.08,9.3,v37 does not fit the digit
+1.0_dryad5_train6758_w1.jpg,1,7.4,0.54,0.08,7.4,v37 does not fit the digit
+1.0_dryad6_train1415_w1.jpg,1,0.1,0.87,0.08,0.0,v37 does not fit the digit
+4.0_dryad6_train53_w3.jpg,4,8.0,0.22,0.08,4.0,v37 does not fit the digit
+3.0_dryad5_train4343_w2.jpg,3,0.4,0.60,0.08,3.4,v37 does not fit the digit
+8.0_dryad6_train113_w3.jpg,8,6.0,0.29,0.09,9.1,v37 does not fit the digit
+0.0_dryad6_train627_w0.jpg,0,6.0,0.23,0.09,8.5,v37 does not fit the digit
+4.0_dryad6_train2250_w1.jpg,4,1.2,0.58,0.09,0.4,v37 does not fit the digit
+6.0_dryad6_train1163_w2.jpg,6,4.0,0.65,0.09,5.9,v37 does not fit the digit
+7.0_dryad6_train1861_w4.jpg,7,1.0,0.33,0.09,0.0,v37 does not fit the digit
+4.0_dryad6_train915_w3.jpg,4,0.1,0.25,0.09,0.2,v37 does not fit the digit
+1.0_dryad6_train1420_w2.jpg,1,0.1,0.62,0.09,0.1,v37 does not fit the digit
+2.0_dryad6_train1342_w3.jpg,2,5.9,0.31,0.10,0.2,v37 does not fit the digit
+5.0_dryad6_train267_w2.jpg,5,0.5,0.28,0.10,0.4,v37 does not fit the digit
+2.0_dryad6_train785_w2.jpg,2,6.9,0.57,0.10,2.9,v37 does not fit the digit
+3.0_dryad6_train2546_w4.jpg,3,4.1,0.42,0.10,0.3,v37 does not fit the digit
+0.0_dryad6_train428_w0.jpg,0,7.9,0.23,0.10,5.9,v37 does not fit the digit
+0.0_dryad6_train38_w0.jpg,0,5.9,0.25,0.11,9.9,v37 does not fit the digit
+8.0_dryad6_train361_w3.jpg,8,3.0,0.33,0.11,0.0,v37 does not fit the digit
+1.0_dryad6_train2139_w4.jpg,1,0.1,0.70,0.11,0.0,v37 does not fit the digit
+1.0_dryad6_train1503_w4.jpg,1,0.1,0.38,0.11,0.0,v37 does not fit the digit
+2.0_dryad6_train56_w3.jpg,2,0.0,0.43,0.11,8.3,v37 does not fit the digit
+3.0_dryad5_train9279_w3.jpg,3,0.3,0.17,0.12,8.2,v37 does not fit the digit
+7.0_dryad6_train1989_w2.jpg,7,2.1,0.10,0.12,0.0,v37 does not fit the digit
+3.0_dryad6_train69_w4.jpg,3,8.4,0.15,0.12,2.9,v37 does not fit the digit
+0.0_dryad6_train2540_w0.jpg,0,6.5,0.02,0.13,0.0,v37 does not fit the digit
+6.0_dryad5_train5301_w2.jpg,6,0.0,0.09,0.13,8.0,v37 does not fit the digit
+1.0_dryad5_train8295_w1.jpg,1,6.9,0.13,0.13,9.9,v37 does not fit the digit
+1.0_dryad5_train8315_w1.jpg,1,0.0,0.01,0.13,5.6,v37 does not fit the digit
+2.0_dryad6_train1537_w3.jpg,2,0.0,0.01,0.13,1.9,v37 does not fit the digit
+2.0_dryad6_train724_w2.jpg,2,0.0,0.01,0.13,4.4,v37 does not fit the digit
+3.0_dryad6_train2245_w1.jpg,3,0.0,0.01,0.13,4.4,v37 does not fit the digit
+5.0_dryad6_train1705_w2.jpg,5,0.0,0.01,0.13,8.6,v37 does not fit the digit
+5.0_dryad6_train330_w4.jpg,5,0.0,0.01,0.13,9.2,v37 does not fit the digit
+8.0_dryad6_train1895_w4.jpg,8,0.0,0.01,0.13,4.4,v37 does not fit the digit
+9.0_dryad5_train2924_w3.jpg,9,0.0,0.01,0.13,6.7,v37 does not fit the digit
+9.0_dryad5_train8564_w3.jpg,9,0.0,0.01,0.13,0.1,v37 does not fit the digit
+0.0_dryad5_train8558_w0.jpg,0,1.0,0.76,0.13,0.1,v37 does not fit the digit
+6.0_dryad6_train1342_w2.jpg,6,4.0,0.34,0.13,5.9,v37 does not fit the digit
+7.0_dryad6_train1808_w3.jpg,7,1.8,0.21,0.13,3.1,v37 does not fit the digit
+1.0_dryad5_train6913_w1.jpg,1,0.4,0.14,0.14,7.0,v37 does not fit the digit
+0.0_dryad6_train1239_w0.jpg,0,8.5,0.25,0.14,0.0,v37 does not fit the digit
+3.0_dryad6_train1420_w4.jpg,3,0.3,0.75,0.14,0.3,v37 does not fit the digit
+9.0_dryad6_train1933_w1.jpg,9,8.6,0.17,0.15,8.2,v37 does not fit the digit
+4.0_dryad6_train1334_w1.jpg,4,0.1,0.31,0.15,5.6,v37 does not fit the digit
+1.0_dryad6_train1626_w0.jpg,1,4.1,0.29,0.16,7.3,v37 does not fit the digit
+2.0_dryad6_train113_w2.jpg,2,0.0,0.45,0.16,9.1,v37 does not fit the digit
+9.0_dryad6_train2174_w1.jpg,9,2.7,0.11,0.16,8.4,v37 does not fit the digit
+1.0_dryad6_train1637_w1.jpg,1,0.1,0.32,0.17,9.7,v37 does not fit the digit
+1.0_dryad6_train1982_w0.jpg,1,0.1,0.34,0.17,0.0,v37 does not fit the digit
+7.0_dryad6_train1177_w4.jpg,7,6.6,0.27,0.17,8.7,v37 does not fit the digit
+0.0_dryad6_train753_w0.jpg,0,7.5,0.22,0.17,0.4,v37 does not fit the digit
+6.0_dryad6_train1271_w3.jpg,6,8.2,0.15,0.17,7.7,v37 does not fit the digit
+0.0_dryad6_train188_w0.jpg,0,7.0,0.43,0.18,0.0,v37 does not fit the digit
+2.0_dryad6_train2226_w3.jpg,2,1.6,0.14,0.18,1.7,v37 does not fit the digit
+2.0_dryad6_train1898_w3.jpg,2,3.0,0.44,0.18,1.8,v37 does not fit the digit
+7.0_dryad6_train661_w4.jpg,7,1.0,0.27,0.19,0.0,v37 does not fit the digit
+0.0_dryad6_train958_w3.jpg,0,3.0,0.11,0.19,0.2,v37 does not fit the digit
+2.0_dryad6_train1080_w2.jpg,2,0.2,0.11,0.19,7.4,v37 does not fit the digit
+1.0_dryad6_train1710_w2.jpg,1,0.5,0.34,0.19,0.8,v37 does not fit the digit
+0.0_dryad6_train959_w0.jpg,0,4.0,0.41,0.19,1.0,v37 does not fit the digit
+2.0_dryad6_train1833_w2.jpg,2,1.1,0.57,0.19,8.0,v37 does not fit the digit
+4.0_dryad5_train10591_w1.jpg,4,0.4,0.18,0.19,0.8,v37 does not fit the digit
+4.0_dryad6_train1759_w4.jpg,4,0.4,0.39,0.20,8.0,v37 does not fit the digit
+3.0_dryad6_train1649_w4.jpg,3,7.8,0.30,0.20,0.4,v37 does not fit the digit
+3.0_dryad5_train8361_w3.jpg,3,0.5,0.43,0.20,6.5,v37 does not fit the digit
+2.0_dryad6_train944_w2.jpg,2,6.9,0.13,0.20,0.2,v37 does not fit the digit
+3.0_dryad6_train2186_w4.jpg,3,8.0,0.22,0.20,9.9,v37 does not fit the digit
+3.0_dryad6_train235_w1.jpg,3,1.0,0.21,0.20,0.1,v37 does not fit the digit
+0.0_dryad5_train1152_w1.jpg,0,4.0,0.20,0.21,9.0,v37 does not fit the digit
+1.0_dryad6_train1082_w4.jpg,1,0.1,0.21,0.21,0.0,v37 does not fit the digit
+9.0_dryad6_train1210_w2.jpg,9,2.1,0.27,0.21,5.0,v37 does not fit the digit
+1.0_dryad6_train2253_w3.jpg,1,0.3,0.27,0.21,0.0,v37 does not fit the digit
+2.0_dryad6_train2004_w3.jpg,2,3.0,0.15,0.21,8.0,v37 does not fit the digit
+1.0_dryad6_train1916_w2.jpg,1,0.1,0.54,0.21,0.0,v37 does not fit the digit
+4.0_dryad6_train1374_w4.jpg,4,9.0,0.13,0.21,0.4,v37 does not fit the digit
+0.0_dryad6_train835_w0.jpg,0,2.0,0.52,0.22,2.9,v37 does not fit the digit
+4.0_dryad6_train511_w2.jpg,4,1.6,0.46,0.22,3.9,v37 does not fit the digit
+0.0_dryad6_train2431_w1.jpg,0,7.9,0.52,0.22,0.0,v37 does not fit the digit
+2.0_dryad6_train1125_w2.jpg,2,4.4,0.31,0.22,2.9,v37 does not fit the digit
+0.0_dryad6_train1743_w1.jpg,0,3.0,0.06,0.22,0.0,v37 does not fit the digit
+5.0_dryad5_train5214_w2.jpg,5,3.0,0.25,0.23,9.7,v37 does not fit the digit
+5.0_dryad6_train1182_w3.jpg,5,2.0,0.17,0.23,2.9,v37 does not fit the digit
+1.0_dryad6_train430_w3.jpg,1,4.0,0.34,0.23,4.4,v37 does not fit the digit
+8.0_dryad5_train11585_w1.jpg,8,0.7,0.18,0.23,9.0,v37 does not fit the digit
+3.0_dryad6_train2426_w4.jpg,3,8.0,0.25,0.23,0.0,v37 does not fit the digit
+5.0_dryad6_train811_w4.jpg,5,2.9,0.41,0.24,0.3,v37 does not fit the digit
+1.0_dryad6_train944_w1.jpg,1,0.1,0.41,0.24,9.9,v37 does not fit the digit
+4.0_dryad6_train2245_w4.jpg,4,2.2,0.37,0.24,4.6,v37 does not fit the digit
+0.0_dryad6_train1620_w4.jpg,0,9.0,0.15,0.26,0.0,v37 does not fit the digit
+6.0_dryad6_train1420_w3.jpg,6,8.1,0.24,0.27,6.0,v37 does not fit the digit
+1.0_dryad6_train681_w1.jpg,1,0.1,0.60,0.28,5.8,v37 does not fit the digit
+0.0_dryad6_train837_w3.jpg,0,6.7,0.30,0.28,4.7,v37 does not fit the digit
+1.0_dryad6_train1497_w1.jpg,1,0.1,0.43,0.28,0.9,v37 does not fit the digit
+4.0_dryad5_train11364_w2.jpg,4,0.1,0.35,0.28,0.4,v37 does not fit the digit
+1.0_dryad6_train105_w3.jpg,1,7.9,0.24,0.29,8.3,v37 does not fit the digit
+7.0_dryad6_train1434_w3.jpg,7,4.0,0.22,0.30,3.9,v37 does not fit the digit
+3.0_dryad5_train10348_w2.jpg,3,8.1,0.21,0.30,0.1,v37 does not fit the digit
+0.0_dryad6_train1016_w0.jpg,0,0.7,0.55,,0.1,validator differs from label by more than 0.5
+0.0_dryad6_train215_w3.jpg,0,0.0,0.80,,0.8,validator differs from label by more than 0.5
+0.0_dryad6_train2186_w0.jpg,0,0.8,0.67,,0.1,validator differs from label by more than 0.5
+2.0_dryad6_train1819_w4.jpg,2,1.9,0.69,,2.5,validator differs from label by more than 0.5
+2.0_dryad6_train2410_w3.jpg,2,2.2,0.24,,2.9,validator differs from label by more than 0.5
+2.0_dryad6_train472_w3.jpg,2,2.8,0.16,,1.9,validator differs from label by more than 0.5
+2.0_dryad6_train69_w3.jpg,2,2.0,0.87,,2.9,validator differs from label by more than 0.5
+2.0_dryad6_train797_w4.jpg,2,2.0,0.74,,2.9,validator differs from label by more than 0.5
+2.0_dryad6_train972_w3.jpg,2,3.0,0.31,,1.9,validator differs from label by more than 0.5
+3.0_dryad6_train245_w4.jpg,3,2.8,0.38,,3.9,validator differs from label by more than 0.5
+3.0_dryad6_train2498_w4.jpg,3,3.0,0.72,,3.9,validator differs from label by more than 0.5
+8.0_dryad6_train2445_w2.jpg,8,8.1,0.47,,8.9,validator differs from label by more than 0.5
+9.0_dryad6_train243_w4.jpg,9,5.9,0.11,,8.7,validator differs from label by more than 0.5
