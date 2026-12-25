@@ -27,7 +27,7 @@ from config.validation import validate_full_config
 from utils import get_data_splits
 from utils.preprocess import preprocess_for_training
 from utils.export_onnx import export_keras_to_onnx
-from utils.tflite_div import has_quantized_div, keep_div_in_float
+from utils.tflite_div import keep_div_in_float
 
 # Force UTF-8 output on Windows to support emojis
 if hasattr(sys.stdout, 'reconfigure'):
@@ -220,6 +220,7 @@ def main():
 
     target_backend = esp_ppq_target(args.target)
     quantized = False   # an .espdl file may be left from an earlier run
+    tflite_failed = ["TFLite suite"] if args.tflite else []    # until the suite has run
     tqt_cfg = params._TQT_DEFAULTS.get(args.target, params._TQT_DEFAULTS.get("esp32"))
     
     calib_npy_path = os.path.join(os.path.dirname(espdl_path), "calib_data_nchw.npy")
@@ -277,6 +278,8 @@ torch.set_num_threads(1)
 torch.set_num_interop_threads(1)
 
 quant_setting = QuantizationSettingFactory.espdl_setting()
+# The preset's "kl" clips activation ranges: v40 lost 1.3 points of test accuracy with it
+quant_setting.quantize_activation_setting.calib_algorithm = "percentile"
 quant_setting.tqt_optimization = True
 if quant_setting.tqt_optimization:
     s = quant_setting.tqt_optimization_setting
@@ -322,12 +325,15 @@ print("[Worker] ESP-DL Quantization finished successfully!")
         max_retries = 2
         for attempt in range(max_retries):
             try:
-                subprocess.check_call([sys.executable, worker_script], env=env, timeout=300) # 5 min timeout
+                start = time.monotonic()
+                subprocess.check_call([sys.executable, worker_script], env=env, timeout=params.TQT_TIMEOUT_S)
+                print(f"⏱️ TQT worker took {time.monotonic() - start:.0f} s")
                 quantized = True
                 break
             except subprocess.TimeoutExpired:
-                print(f"⚠️ TQT worker timed out (attempt {attempt+1}/{max_retries})")
-                if attempt == max_retries - 1: raise
+                # The same work with the same limit would time out again
+                print(f"⚠️ TQT worker timed out after {params.TQT_TIMEOUT_S} s (TQT_TIMEOUT_S)")
+                raise
             except subprocess.CalledProcessError as e:
                 print(f"⚠️ TQT worker failed (attempt {attempt+1}/{max_retries}): {e}")
                 if e.stdout:
@@ -338,7 +344,7 @@ print("[Worker] ESP-DL Quantization finished successfully!")
                 time.sleep(2)
         
         if args.tflite:
-            tflite_suite_export(onnx_path, calib_data, args, espdl_path)
+            tflite_failed = tflite_suite_export(onnx_path, calib_data, args, espdl_path)
 
     except Exception as e:
         print(f"❌ Quantization error: {e}")
@@ -348,13 +354,16 @@ print("[Worker] ESP-DL Quantization finished successfully!")
         for path in (calib_npy_path, worker_script):
             if os.path.exists(path): os.remove(path)
 
-    if quantized and os.path.exists(espdl_path):
-        print(f"✅ Export complete: {espdl_path}")
-        if args.organize:
-            organize_output_folder(os.path.dirname(espdl_path))
-    else:
+    if not (quantized and os.path.exists(espdl_path)):
         print(f"❌ Export FAILED: {espdl_path} was not written by this run")
         sys.exit(1)
+
+    if args.organize:
+        organize_output_folder(os.path.dirname(espdl_path))
+    if tflite_failed:
+        print(f"❌ Export FAILED: ESP-DL was written, but not {', '.join(tflite_failed)}")
+        sys.exit(1)
+    print(f"✅ Export complete: {espdl_path}")
 
 def copy_onnx2tf_output(output_dir, onnx_path, suffix, target_path):
     """Copy the one file onnx2tf wrote for this variant, e.g. <model>_float32.tflite.
@@ -370,6 +379,18 @@ def copy_onnx2tf_output(output_dir, onnx_path, suffix, target_path):
     print(f"   ✅ Saved: {os.path.basename(target_path)}")
     return True
 
+def remove_old_outputs(output_dir, names):
+    """Delete these files from the export folder, full_models/ and its sub-folders."""
+    full_models_dir = os.path.join(output_dir, "full_models")
+    folders = [output_dir, full_models_dir]
+    if os.path.isdir(full_models_dir):
+        folders += [entry.path for entry in os.scandir(full_models_dir) if entry.is_dir()]
+    for folder in folders:
+        for name in names:
+            path = os.path.join(folder, name)
+            if os.path.isfile(path):
+                os.remove(path)
+
 def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
     """Generates the full suite of TFLite variants.
     
@@ -377,7 +398,12 @@ def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
     onnx2tf performs its own full-integer quantization from the FP32 model;
     using the TQT-quantized ONNX (with Q/DQ nodes) as input breaks
     the conversion and produces un-quantized (float32-size) output.
+
+    Files of an earlier export are deleted first, so a failed conversion cannot
+    leave an old model behind. Returns the names of the files that were not written.
     """
+    if not os.path.isfile(onnx_path):
+        raise FileNotFoundError(onnx_path)    # before anything is deleted
     output_dir = os.path.dirname(espdl_path)
     # Normalize: if espdl is under full_models/, output to the export root
     output_dir = export_root_of(output_dir)
@@ -417,10 +443,24 @@ def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
     
     print(f"📦 Generating TFLite variant suite for {args.target} in {output_dir}...")
 
+    int_quant_target = os.path.join(output_dir, f"{model_base_name}_quantized_integer_quant_float32.tflite")
+    # The uint8 file has no chip suffix: it is shared across all chip targets
+    uint8_base = re.sub(r"_esp32(s3|p4)?$", "", model_base_name)
+    uint8_target = os.path.join(output_dir, f"{uint8_base}_quantized_integer_quant_uint8.tflite")
+    variant_targets = [os.path.join(output_dir, f"{model_base_name}_quantized{suffix}.tflite")
+                       for suffix, _ in variants]
+    onnx_stem = os.path.splitext(os.path.basename(onnx_path))[0]
+    remove_old_outputs(output_dir, [
+        *(os.path.basename(p) for p in (int_quant_target, uint8_target, *variant_targets)),
+        # what onnx2tf writes, and copy_onnx2tf_output reads
+        *(f"{onnx_stem}{suffix}.tflite" for suffix in ("_integer_quant", *(s for s, _ in variants))),
+    ])
+    failed = []
+
     # ── Step 1: Run integer_quant_float32 variant FIRST ────────────────
     # This creates saved_model/ which we need for the uint8 I/O variant.
-    int_quant_target = os.path.join(output_dir, f"{model_base_name}_quantized_integer_quant_float32.tflite")
     print(f"   🚀 Exporting: {os.path.basename(int_quant_target)}")
+    saved_model_written = False
     try:
         onnx2tf.convert(
             input_onnx_file_path=onnx_path,
@@ -431,9 +471,12 @@ def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
             overwrite_input_shape=["input", 1, params.INPUT_CHANNELS, params.INPUT_HEIGHT, params.INPUT_WIDTH],
             output_integer_quantized_tflite=True,
         )
-        copy_onnx2tf_output(output_dir, onnx_path, "_integer_quant", int_quant_target)
+        saved_model_written = True
+        if not copy_onnx2tf_output(output_dir, onnx_path, "_integer_quant", int_quant_target):
+            failed.append(os.path.basename(int_quant_target))
     except Exception as e:
         print(f"   ⚠️ _integer_quant_float32 failed: {e}")
+        failed.append(os.path.basename(int_quant_target))
 
     # ── Step 2: Generate uint8 I/O variant from saved_model ────────────
     # onnx2tf may output saved_model/ dir OR saved_model.pb + variables/ at root.
@@ -443,45 +486,34 @@ def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
         if os.path.exists(os.path.join(output_dir, "saved_model.pb")) and \
            os.path.exists(os.path.join(output_dir, "variables")):
             saved_model_dir = output_dir
-    if os.path.exists(saved_model_dir) and len(onnx2tf_calib) > 0:
-        # Strip chip suffix for the uint8 filename (shared across all chip targets)
-        uint8_base = model_base_name
-        for chip in ("_esp32", "_esp32s3", "_esp32p4"):
-            if uint8_base.endswith(chip):
-                uint8_base = uint8_base[: -len(chip)]
-                break
-        uint8_target = os.path.join(output_dir, f"{uint8_base}_quantized_integer_quant_uint8.tflite")
-        # An export made before DIV was kept in float must be rebuilt
-        stale = os.path.exists(uint8_target) and has_quantized_div(Path(uint8_target).read_bytes())
-        if stale:
-            print(f"   ♻️  Rebuilding (quantized DIV): {os.path.basename(uint8_target)}")
-        if stale or not os.path.exists(uint8_target):
-            print(f"   🚀 Exporting: {os.path.basename(uint8_target)} (uint8 I/O)")
-            try:
-                converter = tf.lite.TFLiteConverter.from_saved_model(str(saved_model_dir))
-                converter.optimizations = [tf.lite.Optimize.DEFAULT]
-                def rep_gen():
-                    for sample in onnx2tf_calib:
-                        yield [sample]
-                converter.representative_dataset = rep_gen
-                converter.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS]
-                converter.inference_input_type = tf.uint8
-                converter.inference_output_type = tf.uint8
-                converter.experimental_new_quantizer = True
-                uint8_tflite = converter.convert()
-                uint8_tflite = keep_div_in_float(converter, rep_gen, uint8_tflite)
-                with open(uint8_target, "wb") as f:
-                    f.write(uint8_tflite)
-                print(f"   ✅ Saved: {os.path.basename(uint8_target)} ({len(uint8_tflite)/1024:.1f} KB)")
-            except Exception as e:
-                print(f"   ⚠️ UINT8 variant failed: {e}")
-        else:
-            print(f"   ⏭️  Already exists: {os.path.basename(uint8_target)}")
+    if saved_model_written and os.path.exists(saved_model_dir):
+        print(f"   🚀 Exporting: {os.path.basename(uint8_target)} (uint8 I/O)")
+        try:
+            converter = tf.lite.TFLiteConverter.from_saved_model(str(saved_model_dir))
+            converter.optimizations = [tf.lite.Optimize.DEFAULT]
+            def rep_gen():
+                for sample in onnx2tf_calib:
+                    yield [sample]
+            converter.representative_dataset = rep_gen
+            converter.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS]
+            converter.inference_input_type = tf.uint8
+            converter.inference_output_type = tf.uint8
+            converter.experimental_new_quantizer = True
+            uint8_tflite = converter.convert()
+            uint8_tflite = keep_div_in_float(converter, rep_gen, uint8_tflite)
+            with open(uint8_target, "wb") as f:
+                f.write(uint8_tflite)
+            print(f"   ✅ Saved: {os.path.basename(uint8_target)} ({len(uint8_tflite)/1024:.1f} KB)")
+        except Exception as e:
+            print(f"   ⚠️ UINT8 variant failed: {e}")
+            failed.append(os.path.basename(uint8_target))
+    else:
+        print(f"   ⚠️ No saved_model to build {os.path.basename(uint8_target)} from")
+        failed.append(os.path.basename(uint8_target))
 
     # ── Step 3: Run remaining variants ────────────────────────────────
     # saved_model/ may be overwritten by these calls, but uint8 is done.
-    for suffix, flags in variants:
-        target_path = os.path.join(output_dir, f"{model_base_name}_quantized{suffix}.tflite")
+    for (suffix, flags), target_path in zip(variants, variant_targets):
         print(f"   🚀 Exporting: {os.path.basename(target_path)}")
         try:
             onnx2tf.convert(
@@ -493,14 +525,17 @@ def tflite_suite_export(onnx_path, calib_data, args, espdl_path):
                 overwrite_input_shape=["input", 1, params.INPUT_CHANNELS, params.INPUT_HEIGHT, params.INPUT_WIDTH],
                 **flags
             )
-            copy_onnx2tf_output(output_dir, onnx_path, suffix, target_path)
+            if not copy_onnx2tf_output(output_dir, onnx_path, suffix, target_path):
+                failed.append(os.path.basename(target_path))
         except Exception as e:
             print(f"   ⚠️ Variant {suffix} failed: {e}")
+            failed.append(os.path.basename(target_path))
 
     if os.path.exists(calib_npy_path): os.remove(calib_npy_path)
     for folder in ["saved_model", "tf_layers"]:
         p = os.path.join(output_dir, folder)
         if os.path.exists(p): shutil.rmtree(p)
+    return failed
 
 def export_root_of(directory):
     """Return the export folder for a folder that may be under full_models/."""

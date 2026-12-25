@@ -135,6 +135,10 @@ Only one of the two should be `True` at any time.
 
 The model architectures themselves never changed — only these flags.
 
+### Memory
+
+Plan the tensor arena separately: it comes on top of the file size, and the input tensor of an RGB model is three times that of a grayscale one. `exported_models/benchmark.py` estimates the arena.
+
 ---
 
 ## 🔧 TFLite Export: Key Settings

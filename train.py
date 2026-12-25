@@ -1354,6 +1354,7 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
             print("⏭️  Skipping comprehensive analysis (--no_analysis flag used)")
 
         # ── TQT / ESP-DL Quantitative Pipeline ──
+        export_errors = []  # raised with tflite_error, so the other targets are still tried
         if params.USE_TQT_PIPELINE:
             # Loop through all targets if requested
             targets = getattr(params, 'TQT_ALL_TARGETS', [params.TQT_TARGET]) if getattr(params, 'TQT_EXPORT_ALL_TARGETS', False) else [params.TQT_TARGET]
@@ -1412,10 +1413,13 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
                                 
                         except subprocess.CalledProcessError as e:
                             print(f"❌ TQT Pipeline failed for {target_soc} with exit code {e.returncode}")
+                            export_errors.append(f"the {target_soc} export failed with exit code {e.returncode}")
                         except Exception as e:
                             print(f"❌ TQT Pipeline error for {target_soc}: {e}")
+                            export_errors.append(f"the {target_soc} export failed: {e}")
                 else:
                     print("❌ TQT Pipeline aborted: Student ONNX export failed")
+                    export_errors.append("the ONNX export for TQT failed")
         
         
         # Every class score on validation, test and unseen images
@@ -1491,9 +1495,11 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
 
         finish_mlflow_run(active_run, training_dir, test_accuracy, tflite_accuracy)
 
-        if tflite_error:
-            raise RuntimeError(f"{tflite_error}. The trained model is saved in {training_dir}, "
-                               "but this run has no valid TFLite accuracy.")
+        errors = ([tflite_error] if tflite_error else []) + export_errors
+        if errors:
+            missing = "a valid TFLite accuracy" if tflite_error else "all of its deployment files"
+            raise RuntimeError(f"{'; '.join(errors)}. The trained model is saved in {training_dir}, "
+                               f"but this run does not have {missing}.")
         record.finish("completed")
 
         return model, history, training_dir

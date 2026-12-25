@@ -2,6 +2,8 @@
 import csv
 import json
 import os
+import subprocess
+import sys
 
 import cv2
 import numpy as np
@@ -14,7 +16,7 @@ from benchmark import data as bench_data
 from benchmark import results as bench_results
 from benchmark.predictor import TFLiteDigitPredictor
 from utils import multi_source_loader as loader
-from utils.predictions import FAILED, accuracy_summary, predicted_classes, tflite_scores
+from utils.predictions import FAILED, accuracy_summary, output_type, predicted_classes, tflite_scores
 from utils.run_record import RunRecord
 from utils.train_callbacks import PhaseLogger
 from utils.train_checkpoint import add_missing_log_columns
@@ -73,6 +75,31 @@ def test_images_and_split_do_not_follow_the_training_seed(small_data):
         source = "other" if "other" in name else "main"
         np.testing.assert_array_equal(image, cv2.imread(str(small_data / source / "images" / name)))
         assert int(name[0]) == label
+
+
+def test_train_only_source_is_never_evaluated(small_data, monkeypatch):
+    before = _fresh_split(0, small_data / "a")
+    guessed = {f"{i % 10}.0_zguess{i}x.png": (i % 10, 5000 + i) for i in range(60)}
+    guessed.update({f"{i % 10}.0_zsame{i}x.png": (i % 10, i) for i in range(300)})   # pixels of "main"
+    source = _write_source(small_data, "guessed", guessed, train_only=True)
+    monkeypatch.setattr(params, "DATA_SOURCES", params.DATA_SOURCES + [source])
+    after = _fresh_split(0, small_data / "b")
+
+    for split in ("val", "test"):
+        assert sorted(after[split]) == sorted(before[split])
+    trained = {n.split("/")[1].split("_")[1] for n in after["train"] if n.startswith("guessed/")}
+    held_out = {n.split("_")[1] for n in after["val"] + after["test"] if n.startswith("main/")}
+    assert {f"zguess{i}x.png" for i in range(60)} <= trained
+    assert held_out and not {n.replace("main", "zsame") for n in held_out} & trained
+
+
+def test_only_the_100_class_labels_of_the_public_sets_are_train_only():
+    code = "import config; print('RESULT', *(s['name'] for s in config.DATA_SOURCES if s.get('train_only')))"
+    for classes, expected in (("10", []), ("100", ["dryad_wordwheel", "scut_wmn", "ufpr_amr"])):
+        out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8",
+                             env={**os.environ, "DIGIT_NB_CLASSES": classes, "PYTHONIOENCODING": "utf-8"},
+                             cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), check=True).stdout
+        assert [line.split()[1:] for line in out.splitlines() if line.startswith("RESULT")] == [expected]
 
 
 def test_loading_data_leaves_the_global_seed_alone(small_data):
@@ -278,3 +305,30 @@ def test_failed_tflite_evaluation_fails_the_run(quick_training, monkeypatch):
     assert record["status"] == "failed" and "TFLite" in record["error"]
     assert "0.0000" not in [l.split()[-1] for l in (out / "training_config.txt").read_text(
         encoding="utf-8").splitlines() if "TFLite)" in l]
+
+
+def test_failed_deployment_export_fails_the_run(quick_training, monkeypatch):
+    real_run = train.subprocess.run
+
+    def run(cmd, *args, **kwargs):
+        if "quantize_espdl.py" in cmd:
+            raise train.subprocess.CalledProcessError(1, cmd)
+        return real_run(cmd, *args, **kwargs)
+
+    monkeypatch.setattr(params, "USE_TQT_PIPELINE", True)
+    monkeypatch.setattr(train, "export_keras_to_onnx", lambda *a, **k: True)
+    monkeypatch.setattr(train.subprocess, "run", run)
+    assert train.train_model(full_analysis=False) == (None, None, None)
+    record = json.loads((_only_run(quick_training) / "run.json").read_text(encoding="utf-8"))
+    assert record["status"] == "failed" and "export failed with exit code 1" in record["error"]
+
+
+def test_output_type_needs_rows_that_sum_to_one():
+    failed = [np.nan] * 10
+    one_hot = np.eye(10, dtype=np.float32)
+    assert output_type(one_hot) == "softmax"
+    assert output_type(np.vstack([one_hot, [failed]])) == "softmax"
+    assert output_type(np.full((3, 10), 0.2)) == "logits"      # in range, but sums to 2
+    assert output_type(np.full((3, 10), 0.1015625)) == "softmax"   # uint8 rounding
+    assert output_type([[4.0, -2.0], [1.0, 0.0]]) == "logits"
+    assert output_type([failed, failed]) == "unknown"

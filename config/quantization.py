@@ -170,6 +170,9 @@ TQT_NUM_BITS = 8
 TQT_TARGET = 'esp32'
 TQT_EXPORT_ALL_TARGETS = True
 TQT_ALL_TARGETS = ['esp32', 'esp32s3', 'esp32p4']
+# Wall-clock limit of one TQT worker. It runs on one CPU thread, so it gets much
+# slower when trainings share the machine. The limit only has to catch a hang.
+TQT_TIMEOUT_S = 3600
 
 def _detect_tqt_device():
     return "cpu"

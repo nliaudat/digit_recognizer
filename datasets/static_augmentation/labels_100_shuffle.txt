@@ -411,7 +411,7 @@
 1.3_29211f0eba6e52da054b02761baf9e16_000_aug_gn_sh_shr_inv.jpeg	13
 5.0_1747284812_000_aug_inv.jpeg	50
 4_ex_0_dig7_20220223-111430_000_aug_rot_shr.jpg	40
-8.6_0.417_4_0.711_1772134049_cz1_low_conf_000_aug_rot_sh.jpg	86
+4.0_0.417_4_0.711_1772134049_cz1_low_conf_000_aug_rot_sh.jpg	40
 0.1_0.1_main_dig8_20220601-103621_000_aug_gn_rot_zm_inv.jpeg	1
 0.5_NaN_digit8_571722_000_aug_zm_inv.jpeg	5
 5.0_5.0_main_dig8_20220620-075708_000_aug_inv.jpeg	50
@@ -10325,7 +10325,7 @@
 2.2_42ec3f6d5b65f80255344949427ea72b_000_aug_inv.jpeg	22
 9.8_94009fed211d638b04074d4538e9cc52_000_aug_br_sh_zm_inv.jpeg	98
 8.6_e1c1f319efcf40315dbb49c1aacc28ea_000_aug_9.0_conf_0.680_000_aug_qn.jpg	86
-8.6_0.417_4_0.711_1772134049_cz1_low_conf_4.0_conf_0.566_000_aug_inv.jpeg	86
+4.0_0.417_4_0.711_1772134049_cz1_low_conf_4.0_conf_0.566_000_aug_inv.jpeg	40
 2.2_e6084bc69ada2008eb0cd1336f87a425_000_aug_sh.jpg	22
 5.0_digit1_2020-04-17_18-41-34_000_aug_cj.jpg	50
 4.2_7375ddc6436d352b7d80cd5b69cf2a0d_000_aug_cj.jpg	42
@@ -60912,7 +60912,7 @@
 8.0_8_dig6_20220522-070158_000_aug_br.jpg	80
 3.0_0.181_3_0.879_1772342317_k5g_err_corr_000_aug_shr_inv.jpeg	30
 2_047a127c4283d339ca2595560d7b5861_000_aug_cj_rot_shr_inv.jpeg	20
-8.6_0.417_4_0.711_1772134049_cz1_low_conf_000_aug_rot_sh_inv.jpeg	86
+4.0_0.417_4_0.711_1772134049_cz1_low_conf_000_aug_rot_sh_inv.jpeg	40
 9.1_6d86d738983e852c45cf03a3eba16f10_000_aug_cj_sh_zm.jpg	91
 4.5_dig7_20220516-164712_000_aug_cj_sh.jpg	45
 5.5_10_dig7_20220530-045951_000_aug_cj_rot.jpg	55
@@ -65106,7 +65106,7 @@
 7.9_0.247_2_0.996_1772180370_ezy_err_corr_004_aug_gn_rot_sh_inv.jpeg	79
 3.4_3c4533dd84adc75d97027f21a1fa64e9_000_aug_inv.jpeg	34
 4.6_a931810ab73e670e01c8b882e8ad236f_000_aug_5.0_conf_0.734_000_aug_inv.jpeg	46
-8.6_0.417_4_0.711_1772134049_cz1_low_conf_4.0_conf_0.566_000_aug_cj_zm_inv.jpeg	86
+4.0_0.417_4_0.711_1772134049_cz1_low_conf_4.0_conf_0.566_000_aug_cj_zm_inv.jpeg	40
 0.7_1773607217_000_aug_cj_sh_inv.jpeg	7
 4.0_a2_000_aug_inv.jpeg	40
 0.3_fc27bdb770ba5025e8220c31698f7c2d_000_aug_gn_sh_zm.jpg	3
@@ -67195,7 +67195,7 @@
 6.2_0_dig7_20220521-153934_000_aug_inv.jpeg	62
 2.1_2_Ziffer_2_0147_000_aug_gn_rot_sh.jpg	21
 7.7_NaN_Ziffer_NaN_0389_7.0_conf_0.484_000_aug_inv.jpeg	77
-8.6_0.417_4_0.711_1772134049_cz1_low_conf_4.0_conf_0.566_000_aug_cj_zm.jpg	86
+4.0_0.417_4_0.711_1772134049_cz1_low_conf_4.0_conf_0.566_000_aug_cj_zm.jpg	40
 2.7_33789d5a9e23e83f3e144975fab9499f_000_aug_inv.jpeg	27
 2.0_0.894_1_0.645_1772436089_10x_err_corr_2.6_conf_0.894_000_aug_inv.jpeg	20
 5.8_9f0cc730f2c8414f79ff1f647d33f4a3_000_aug_5.9_conf_0.559_000_aug_sh_zm_inv.jpeg	58

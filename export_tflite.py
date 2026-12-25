@@ -6,8 +6,10 @@ Usage:
     python export_tflite.py --keras path/to/model.keras --model v33_super_student_10 --classes 10 --color rgb --dry-run
 """
 import argparse
+import io
 import os
 import sys
+import tempfile
 import traceback
 
 import numpy as np
@@ -59,104 +61,31 @@ def is_distiller_wrapper(keras_path: str) -> bool:
     return "istiller" in class_name
 
 
-def extract_student_weights(keras_path: str, student_model: tf.keras.Model) -> tf.keras.Model:
+def load_model_safe(keras_path: str, model_name: str, classes: int, color: str) -> tf.keras.Model:
+    """The trained model in a .keras file: a plain model, or a distiller's student.
+
+    Raises if the weights cannot all be loaded; never returns an untrained model.
     """
-    Manually extract student weights from a ProgressiveDistiller .keras file.
-    Uses h5py to dig into the H5 weight file.
-    """
-    with zipfile.ZipFile(keras_path, 'r') as zf:
-        with zf.open('model.weights.h5') as f:
-            with h5py.File(f, 'r') as h5:
-                weight_map = {}
-                def collect_weights(name, obj):
-                    if not isinstance(obj, h5py.Dataset):
-                        return
-                    parts = name.split('/')
-                    # Student weights are under:
-                    # layers/functional/layers/<layer_name>/vars/<idx>
-                    # Teacher is under layers/functional/layers/functional/...
-                    if (len(parts) >= 5 and
-                        parts[0] == 'layers' and
-                        parts[1] == 'functional' and
-                        parts[2] == 'layers' and
-                        parts[4] == 'vars'):
-                        # Skip teacher submodel
-                        if len(parts) > 6 and parts[3] == 'functional':
-                            return
-                        layer_name = parts[3]
-                        idx = int(parts[5])
-                        if layer_name not in weight_map:
-                            weight_map[layer_name] = {}
-                        weight_map[layer_name][idx] = obj[()]
-                h5.visititems(collect_weights)
+    if not is_distiller_wrapper(keras_path):
+        return tf.keras.models.load_model(keras_path, custom_objects=CUSTOM_OBJECTS, compile=False)
+    if not model_name:
+        raise ValueError("A distiller file needs --model: the architecture of its student")
 
-    # Sort weights by index and apply
-    set_count = 0
-    for layer in student_model.layers:
-        if layer.name in weight_map:
-            sorted_w = [weight_map[layer.name][i] for i in sorted(weight_map[layer.name].keys())]
-            try:
-                layer.set_weights(sorted_w)
-                set_count += 1
-            except Exception:
-                pass
-    print(f"   Set weights for {set_count} layers")
-    return student_model
-
-
-def load_model_safe(keras_path: str) -> tf.keras.Model:
-    """
-    Try loading with Keras first. Falls back to manual extraction
-    from the distiller wrapper's H5 file.
-    """
-    # Try standard Keras load
-    try:
-        m = tf.keras.models.load_model(keras_path, custom_objects=CUSTOM_OBJECTS, compile=False)
-        print(f"   ✅ Loaded via Keras: {m.name} ({m.count_params():,} params)")
-
-        # If distiller, try to extract student
-        if hasattr(m, 'layers'):
-            candidates = []
-            def _search(mod, depth=0):
-                if depth > 10:
-                    return
-                if hasattr(mod, 'layers') and len(mod.layers) > 1:
-                    try:
-                        if mod.output_shape is not None and len(mod.output_shape) == 2:
-                            candidates.append(mod)
-                    except (AttributeError, ValueError):
-                        pass
-                for layer in mod.layers:
-                    if hasattr(layer, 'layers') and len(layer.layers) > 1:
-                        _search(layer, depth + 1)
-            _search(m)
-            if candidates:
-                candidates.sort(key=lambda c: c.count_params())
-                student = candidates[0]
-                print(f"   🔍 Extracted student: {student.name} ({student.count_params():,} params)")
-                return student
-        return m
-    except Exception as e:
-        print(f"   ⚠️ Keras load failed: {e}")
-
-    # Fallback: manual extraction
-    print("   🔧 Falling back to manual weight extraction from H5...")
-    output_dir = os.path.dirname(keras_path)
-    model_name = os.path.splitext(os.path.basename(keras_path))[0]
-
-    # Check config for model info
+    # Keras cannot rebuild a distiller (its config holds neither model), so build the
+    # student and let Keras load its part of the file. It is the first model the
+    # distiller holds, saved as layers/functional.
+    import config as params
+    input_shape = (params.INPUT_HEIGHT, params.INPUT_WIDTH, 3 if color == "rgb" else 1)
+    student = create_model_by_name(model_name, num_classes=classes, input_shape=input_shape)
     with zipfile.ZipFile(keras_path) as z:
-        cfg = json.loads(z.read("config.json"))
-
-    # Build a generic student model
-    student = create_model_by_name(
-        f"digit_recognizer_v16",
-        num_classes=100,
-        input_shape=(32, 20, 3),
-    )
-    student.build((None, 32, 20, 3))
-    student = extract_student_weights(keras_path, student)
-    print(f"   ✅ Manual extraction complete: {student.name} ({student.count_params():,} params)")
+        weights = io.BytesIO(z.read("model.weights.h5"))
+    with tempfile.TemporaryDirectory() as tmp:
+        student_file = os.path.join(tmp, "student.weights.h5")
+        with h5py.File(weights, "r") as source, h5py.File(student_file, "w") as target:
+            group = source["layers/functional"]
+            for name in group:
+                group.copy(name, target)
+        student.load_weights(student_file)  # raises on any missing or mismatched weight
     return student
 
 
@@ -184,7 +113,8 @@ def main():
     model_name = model_name.replace("best_model", "model").replace(" ", "_")
 
     print(f"📦 Loading {keras_path}...")
-    m = load_model_safe(keras_path)
+    m = load_model_safe(keras_path, args.model, args.classes, args.color)
+    print(f"   ✅ Loaded {m.name} ({m.count_params():,} params)")
 
     from models._reparam import deploy_model
     m = deploy_model(m)
@@ -221,7 +151,8 @@ def main():
         (x_train, _), _, _ = get_data_splits()
         n = min(200, len(x_train))
         x = preprocess_for_training(x_train[:n]).astype("float32")
-        rep_ds = build_representative_dataset(x, n)
+        # x is already preprocessed: the default preprocess_fn would shift it a second time
+        rep_ds = build_representative_dataset(x, n, preprocess_fn=lambda v: v)
         int8 = FullIntegerStrategy(representative_dataset=rep_ds).convert(m)
         path = os.path.join(output_dir, f"{model_name}_full_integer_quant.tflite")
         open(path, "wb").write(int8)

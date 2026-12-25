@@ -6,7 +6,7 @@ This document explains the advanced training techniques implemented in the digit
 ## Table of Contents
 1. [Intelligent Focal Loss](#1-intelligent-focal-loss)
 2. [Dynamic Per-Class Weighting](#2-dynamic-per-class-weighting)
-3. [Quantization-Aware Training (QAT)](#3-quantization-aware-training-qat)
+3. [Quantization-Aware Training (QAT)](#3-quantization-strategies-qat-vs-tqt)
 4. [Knowledge Distillation](#4-knowledge-distillation)
 5. [Combined Strategy: Best Practices](#5-combined-strategy-best-practices)
 6. [Troubleshooting](#6-troubleshooting)

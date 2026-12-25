@@ -434,6 +434,9 @@ def get_data_splits():
     their images in other folders. Mixup images are left out too, because their file name
     gives only one of the two parents. get_last_split("unseen") returns the originals of
     the excluded sources. The rest of the split does not move.
+
+    Sources with 'train_only' (labels that are not certain) are never used for validation
+    or test. Like an augmented copy, such an image is dropped when its original is held out.
     """
     global _last_split
     excluded = list(getattr(params, 'EXCLUDE_SOURCES', []))
@@ -449,8 +452,9 @@ def get_data_splits():
     n = int(len(images) * params.TRAINING_PERCENTAGE)
     print(f"\nUsing {n} samples ({params.TRAINING_PERCENTAGE*100}% of available)")
 
+    train_only = [s['name'] for s in params.DATA_SOURCES if s.get('train_only')]
     train, val, test = split_indices(
-        images[:n], groups[:n], augmented[:n],
+        images[:n], groups[:n], augmented[:n] | np.isin(sources[:n], train_only),
         val_fraction=params.VALIDATION_SPLIT, seed=params.SHUFFLE_SEED,
     )
     splits = {"train": train, "val": val, "test": test, "test_all_sources": test}

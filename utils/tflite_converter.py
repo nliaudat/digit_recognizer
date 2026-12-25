@@ -298,7 +298,9 @@ def build_representative_dataset(x_train_raw: np.ndarray,
     Args:
         x_train_raw: Raw uint8 training images.
         num_samples: Number of calibration samples (default: QUANTIZE_NUM_SAMPLES).
-        preprocess_fn: Preprocessing function (default: preprocess_for_inference).
+        preprocess_fn: Preprocessing function (default: preprocess_for_training).
+            It must give what the float model is fed; preprocess_for_inference
+            gives what a quantized model is fed, which calibrates wrong ranges.
 
     Returns:
         A generator function suitable for converter.representative_dataset.
@@ -306,8 +308,8 @@ def build_representative_dataset(x_train_raw: np.ndarray,
     if num_samples is None:
         num_samples = getattr(params, 'QUANTIZE_NUM_SAMPLES', 200)
     if preprocess_fn is None:
-        from utils.preprocess import preprocess_for_inference
-        preprocess_fn = preprocess_for_inference
+        from utils.preprocess import preprocess_for_training
+        preprocess_fn = preprocess_for_training
 
     calibration_data = preprocess_fn(x_train_raw[:num_samples])
 
