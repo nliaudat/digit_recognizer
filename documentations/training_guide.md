@@ -21,7 +21,7 @@ If nothing is set, the scripts print a warning and use **100 classes and RGB**. 
 `DATASET_CACHE_DIR` sets the folder of the image cache (default `.dataset_cache`).
 
 ### Loss and class weights
-- **Intelligent focal loss** (`LOSS_TYPE = "IntelligentFocalLossController"`, the default): focuses more on difficult images as the accuracy passes the levels in `FOCAL_ACCURACY_THRESHOLDS`. `--no-focal-loss` turns it off.
+- **Intelligent focal loss** (`LOSS_TYPE = "IntelligentFocalLossController"`, used by the `adaptive` recipe): focuses more on difficult images as the accuracy passes the levels in `FOCAL_ACCURACY_THRESHOLDS`. `--no-focal-loss` turns it off.
 - **Alpha** follows the number of classes, and difficult classes get more weight during training. `--no-dynamic-weights` turns the second part off.
 - **Augmentation**: images augmented in advance, plus random changes to 30 % of the images in each epoch. See [Augmentation Strategy](augmentation_strategy.md).
 
@@ -57,10 +57,16 @@ You can override the `MODEL_ARCHITECTURE` dynamically using arguments, which all
   python train.py --model digit_recognizer_v16 --classes 10 --color rgb --exclude-source GWF_watermeter
   ```
 
-- `--extra-source NAME [NAME ...]`: Also train on `static_augmentation_off-centre` or `static_augmentation_blur`, or both. They are off by default. Validation and test images stay the same. Both sets are in the repository. Generate them again after changing the labels or images of a real dataset:
+- `--recipe {onecycle,adaptive}`: Loss, learning-rate schedule and epoch limit together.
+  - `onecycle`: cross-entropy, one learning-rate cycle, 60 epochs. **Default for 10 classes since 2026-12-25.** Same as `--no-focal-loss --no-dynamic-scheduler --lr-scheduler onecycle --epochs 60`.
+  - `adaptive`: the settings of `config/`, with the focal loss controller, the dynamic scheduler and up to 250 epochs. Default for 100 classes, where `onecycle` is not tested yet.
+
+  Over 3 seeds, both gave the same 10-class accuracy within 0.2 points (v16, v40, v46). Single options such as `--epochs` or `--lr-scheduler` override the recipe.
+- `--extra-source NAME [NAME ...]`: Choose the sets of off-centre and blurred training images: `static_augmentation_off-centre`, `static_augmentation_blur` or `none`. **With 10 classes both are used by default since 2026-12-25**, with 100 classes none. Validation and test images stay the same.
+
+  With both, v40 went from 76.5 to 82.4 % on UFPR-AMR when that set was left out of training (3 seeds). It did not improve on GWF (65.2 and 63.6 %). Both sets are in the repository. Generate them again after changing the labels or images of a real dataset:
   ```bash
   python datasets/tools/generate_offcentre_blur_datasets.py
-  python train.py --model digit_recognizer_v46 --classes 10 --color rgb --extra-source static_augmentation_off-centre static_augmentation_blur
   ```
 
 With 100 classes, `dryad_wordwheel`, `scut_wmn` and `ufpr_amr` are used for training only (`train_only` in `config/data_sources.py`). Their tenths were predicted by the v37 model or read by eye, so scores on them would not be a true accuracy.

@@ -122,7 +122,7 @@ DATA_SOURCES += [
     )
 ]
 
-# Used only when train.py is given their name with --extra-source.
+# train.py uses them for 10 classes; --extra-source chooses others, or none.
 # Made by datasets/tools/generate_offcentre_blur_datasets.py
 EXTRA_SOURCES = [
     {
