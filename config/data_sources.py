@@ -121,3 +121,17 @@ DATA_SOURCES += [
         ('ufpr_amr', 0.5, 0.5),          # electricity meters; non-commercial research licence
     )
 ]
+
+# Used only when train.py is given their name with --extra-source.
+# Made by datasets/tools/generate_offcentre_blur_datasets.py
+EXTRA_SOURCES = [
+    {
+        'name': name,
+        'type': 'label_file',
+        'labels': f'labels_{NB_CLASSES}_shuffle.txt',
+        'path': f'datasets/{name}',
+        'weight': 1.0,
+        'is_synthetic': True,
+    }
+    for name in ('static_augmentation_off-centre', 'static_augmentation_blur')
+]

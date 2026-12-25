@@ -162,6 +162,17 @@ def setup_tensorflow_logging(debug: bool = False):
 # --------------------------------------------------------------------------- #
 #  Deterministic seeding
 # --------------------------------------------------------------------------- #
+def add_extra_sources(names):
+    """Add these sets of params.EXTRA_SOURCES to the training data."""
+    sources = [s for s in params.EXTRA_SOURCES if s["name"] in names]
+    for source in sources:
+        labels = os.path.join(source["path"], source["labels"])
+        if not os.path.isfile(labels):
+            raise SystemExit(f"❌ {labels} is missing. Generate it first: "
+                             "python datasets/tools/generate_offcentre_blur_datasets.py")
+    params.DATA_SOURCES = params.DATA_SOURCES + sources
+
+
 def set_all_seeds(seed=params.TRAINING_SEED):
     random.seed(seed)
     np.random.seed(seed)
@@ -319,6 +330,12 @@ def parse_arguments():
         help="Keep these data sources, and all copies of their images, out of training.\n"
              "The model is then also scored on them, as meters it has never seen.\n"
              "Example: --exclude-source GWF_watermeter")
+
+    parser.add_argument("--extra-source", nargs="+", default=None, metavar="NAME",
+        choices=[s["name"] for s in params.EXTRA_SOURCES],
+        help="Also train on these optional sets (EXTRA_SOURCES in config/data_sources.py).\n"
+             "Validation and test images stay the same.\n"
+             "Example: --extra-source static_augmentation_off-centre static_augmentation_blur")
 
     # --- Repeated runs ---
     parser.add_argument("--seed", type=int, default=None,
@@ -664,6 +681,8 @@ def main():
         params.TRAINING_SEED = args.seed
     if args.exclude_source:
         params.EXCLUDE_SOURCES = args.exclude_source
+    if args.extra_source:
+        add_extra_sources(args.extra_source)
 
     if args.warmup_epochs is not None:
         params.LR_WARMUP_EPOCHS = args.warmup_epochs
@@ -913,7 +932,8 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
         # Load and preprocess data
         print("\nLoading dataset from multiple sources...")
         (x_train_raw, y_train_raw), (x_val_raw, y_val_raw), (x_test_raw, y_test_raw) = get_data_splits()
-        record.update(splits=describe_splits(), excluded_sources=params.EXCLUDE_SOURCES)
+        record.update(splits=describe_splits(), excluded_sources=params.EXCLUDE_SOURCES,
+                      sources=[s["name"] for s in params.DATA_SOURCES])
         
         print("🔄 Preprocessing images...")
         x_train = preprocess_for_training(x_train_raw)

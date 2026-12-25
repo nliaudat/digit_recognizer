@@ -57,6 +57,12 @@ You can override the `MODEL_ARCHITECTURE` dynamically using arguments, which all
   python train.py --model digit_recognizer_v16 --classes 10 --color rgb --exclude-source GWF_watermeter
   ```
 
+- `--extra-source NAME [NAME ...]`: Also train on `static_augmentation_off-centre` or `static_augmentation_blur`, or both. They are off by default. Validation and test images stay the same. Generate the sets first:
+  ```bash
+  python datasets/tools/generate_offcentre_blur_datasets.py
+  python train.py --model digit_recognizer_v46 --classes 10 --color rgb --extra-source static_augmentation_off-centre static_augmentation_blur
+  ```
+
 With 100 classes, `dryad_wordwheel`, `scut_wmn` and `ufpr_amr` are used for training only (`train_only` in `config/data_sources.py`). Their tenths were predicted by the v37 model or read by eye, so scores on them would not be a true accuracy.
 
 ### Output
