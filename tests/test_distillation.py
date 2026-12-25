@@ -1,9 +1,14 @@
 """Regression tests: what the student is trained towards, and how it is judged."""
 
+import json
+
 import numpy as np
 import pytest
 import tensorflow as tf
 
+import config as params
+import utils.train_distill_helper as helper
+from models.model_factory import create_model_by_name
 from utils.distiller import (
     AdaptiveEnsembleDistiller, Distiller, DistillationProgressCallback, EnsembleDistiller,
     MixedInputDistiller, ProgressiveDistiller,
@@ -110,3 +115,34 @@ def test_adaptive_ensemble_trains():
     y = np.zeros(130, "int32")
     h = distiller.fit(X, y, epochs=5, verbose=0, callbacks=[DistillationProgressCallback()]).history
     assert h["distill_loss"][-1] < h["distill_loss"][0]
+
+
+def test_failed_deployment_export_fails_the_distillation(tmp_path, monkeypatch):
+    for name, value in {"NB_CLASSES": 10, "INPUT_CHANNELS": 3, "TQT_EXPORT_ALL_TARGETS": False}.items():
+        monkeypatch.setattr(params, name, value)
+    shape = (params.INPUT_HEIGHT, params.INPUT_WIDTH, 3)
+    model = create_model_by_name("digit_recognizer_v3", num_classes=10, input_shape=shape)
+    x = RNG.random((64, *shape)).astype("float32")
+    y = model.predict(x, verbose=0).argmax(1)    # the teacher has to pass its sanity check
+    checkpoint = tmp_path / "teacher.keras"
+    model.save(checkpoint)
+
+    def quantize_fails(cmd, *args, **kwargs):
+        raise helper.subprocess.CalledProcessError(1, cmd)
+
+    monkeypatch.setattr(helper, "load_distillation_data", lambda **k: (x, y, x, y, x, y))
+    monkeypatch.setattr(helper, "load_teacher_from_checkpoint", lambda **k: model)
+    monkeypatch.setattr(helper, "train_student_distillation",
+                        lambda **k: (Distiller(model, model), None))
+    monkeypatch.setattr(helper, "export_keras_to_onnx", lambda *a, **k: True)
+    monkeypatch.setattr(helper, "validate_model_for_tqt", lambda path: True)
+    monkeypatch.setattr(helper.subprocess, "run", quantize_fails)
+
+    out = tmp_path / "out"
+    with pytest.raises(RuntimeError, match="export failed with exit code 1"):
+        helper.run_distillation_pipeline(
+            teacher_types=["v3"], teacher_checkpoints=[str(checkpoint)], student_variant="digit_recognizer_v3",
+            num_classes=10, color_mode="rgb", output_dir=str(out), use_tqt=True)
+    assert (out / "best_model.keras").exists()
+    saved = json.loads((out / "training_config.json").read_text(encoding="utf-8"))
+    assert len(saved["export_errors"]) == 1

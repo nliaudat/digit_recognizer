@@ -1118,6 +1118,7 @@ def run_distillation_pipeline(
     # ── 5. Export ─────────────────────────────────────────────────────────
     # Save student artifacts into the output_dir
     export_path = os.path.join(output_dir, student_variant)
+    export_errors = []  # raised once everything is saved, so the other targets are still tried
     if export_quantized:
         # ── TQT / ESP-DL Quantitative Pipeline ──
         # When TQT is active, it produces its own TFLite via onnx2tf.
@@ -1181,10 +1182,13 @@ def run_distillation_pipeline(
                         logger.info(f"✅ TQT Pipeline finished successfully for {target_soc}")
                     except subprocess.CalledProcessError as e:
                         logger.error(f"❌ TQT Pipeline failed for {target_soc} with exit code {e.returncode}")
+                        export_errors.append(f"the {target_soc} export failed with exit code {e.returncode}")
                     except Exception as e:
                         logger.error(f"❌ TQT Pipeline error for {target_soc}: {e}")
+                        export_errors.append(f"the {target_soc} export failed: {e}")
             else:
                 logger.error("❌ TQT Pipeline aborted: Student ONNX export failed")
+                export_errors.append("the ONNX export for TQT failed")
 
     else:
         student.save(f"{export_path}.keras")
@@ -1192,6 +1196,7 @@ def run_distillation_pipeline(
 
     # ── 6. Save results ───────────────────────────────────────────────────
     results = {
+        "export_errors": export_errors,
         "teacher": {
             "type":     teacher_type_str,
             "accuracy": teacher_metrics["accuracy"],
@@ -1289,4 +1294,7 @@ def run_distillation_pipeline(
         
     logger.info(f"Results saved → {results_path}")
     
+    if export_errors:
+        raise RuntimeError(f"{'; '.join(export_errors)}. The student is saved in {output_dir}, "
+                           "but it does not have all of its deployment files.")
     return results
