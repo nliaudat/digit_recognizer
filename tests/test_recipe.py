@@ -69,13 +69,6 @@ def test_extra_sets_are_on_for_10_classes_only(settings_of):
         assert settings_of.extra == expected
 
 
-def test_config_runner_keeps_the_settings_of_config():
-    config_runner = pytest.importorskip("config_runner")    # not in git
-    command = config_runner._build_cmd({"name": "x", "args": []}, "m", 10, "rgb", None)
-    assert command[command.index("--recipe") + 1] == "adaptive"
-    assert command[command.index("--extra-source") + 1] == "none"
-
-
 def test_a_resumed_run_keeps_its_settings(tmp_path):
     assert retrain_all._recipe_of(tmp_path) == "adaptive"
     assert retrain_all._extra_sources_of(tmp_path) == ["none"]
