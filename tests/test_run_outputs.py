@@ -307,6 +307,22 @@ def test_failed_tflite_evaluation_fails_the_run(quick_training, monkeypatch):
         encoding="utf-8").splitlines() if "TFLite)" in l]
 
 
+def test_failed_deployment_export_fails_the_run(quick_training, monkeypatch):
+    real_run = train.subprocess.run
+
+    def run(cmd, *args, **kwargs):
+        if "quantize_espdl.py" in cmd:
+            raise train.subprocess.CalledProcessError(1, cmd)
+        return real_run(cmd, *args, **kwargs)
+
+    monkeypatch.setattr(params, "USE_TQT_PIPELINE", True)
+    monkeypatch.setattr(train, "export_keras_to_onnx", lambda *a, **k: True)
+    monkeypatch.setattr(train.subprocess, "run", run)
+    assert train.train_model(full_analysis=False) == (None, None, None)
+    record = json.loads((_only_run(quick_training) / "run.json").read_text(encoding="utf-8"))
+    assert record["status"] == "failed" and "export failed with exit code 1" in record["error"]
+
+
 def test_output_type_needs_rows_that_sum_to_one():
     failed = [np.nan] * 10
     one_hot = np.eye(10, dtype=np.float32)
