@@ -11,8 +11,8 @@ The project uses a **dual augmentation strategy**:
 
 | Layer | Mechanism | Volume | When Applied |
 |---|---|---|---|
-| **Static** | Pre-generated images via `static_augmentation.py` (OpenCV/NumPy) | 70,632 images (~40% of training data) | Generated offline, loaded from disk |
-| **Static Mixup** | Pre-generated mixup variants via `static_mixup_augmentation.py` | 11,301 images (~6%) | Generated offline, loaded from disk |
+| **Static** | Pre-generated images via `generate_augmented_dataset.py` (OpenCV/NumPy) | 72,000 images | Generated offline, loaded from disk |
+| **Static Mixup** | Pre-generated mixup variants via `generate_augmented_dataset.py` | 11,300 images | Generated offline, loaded from disk |
 | **Inline** | `tf.keras.Sequential` pipeline in `utils/augmentation.py` (TensorFlow ops) | Applied with **p=0.3** per-image probability (~53k of 176k images/epoch) | Every epoch |
 
 ### Data Flow
@@ -20,8 +20,8 @@ The project uses a **dual augmentation strategy**:
 ```
 Multi-source loader (load_combined_dataset)
   ├── Real datasets (Tenth, real_integra, GWF, failed_predictions)
-  ├── Static augmentation (pre-augmented images, 70,632)
-  ├── Static mixup (pre-augmented mixup, 11,301)
+  ├── Static augmentation (pre-augmented images, 72,000)
+  ├── Static mixup (pre-augmented mixup, 11,300)
   │
   └── ~30% of images → inline pipeline (rotation, zoom, shift, brightness, contrast, noise)
       ~70% of images → pass through unchanged
@@ -55,7 +55,7 @@ The `_maybe_augment_one_image()` wrapper in `utils/augmentation.py` gates augmen
 | `AUGMENTATION_CONTRAST_RANGE` | `0.1` | ±10% (pre-contrast clip removed — now operates on full [0,1] range) |
 | `AUGMENTATION_HORIZONTAL_FLIP` | `False` | Correctly disabled |
 | `AUGMENTATION_VERTICAL_FLIP` | `False` | Correctly disabled |
-| `AUGMENTATION_POLARITY_INVERSION` | `False` | Disabled — fully covered by static's 100% mirror twin |
+| `AUGMENTATION_POLARITY_INVERSION` | `False` | Disabled — covered by the static set, half of it inverted |
 | `USE_MIXUP` | `False` | Covered by static_mixup dataset |
 | `USE_CUTMIX` | `False` | Not relevant for digit classification |
 | `USE_RANDOM_ERASING` | `False` | Not relevant for digit classification |
@@ -66,7 +66,7 @@ The `pre_contrast_clip` Lambda layer that clamped input to [0.1, 0.9] before con
 
 ### Polarity Inversion Disabled Inline
 
-`AUGMENTATION_POLARITY_INVERSION = False` because the static augmentation already provides 100% coverage via mirror inversion (every original and every augmented variant gets an inverted twin saved with `_inv` suffix). Inline polarity inversion would be redundant and add computational cost.
+`AUGMENTATION_POLARITY_INVERSION = False` because half of the static augmented images are already inverted. Inline polarity inversion would add computational cost for little gain.
 
 ### Gaussian Noise
 
@@ -93,45 +93,32 @@ Kept at σ=0.001 (negligible). The static dataset already provides noise at σ=0
 | Flashlight | ✅ | 0.3 | intensity=0.8 |
 | Polarity Inversion | ✅ | 0.5 | flip 1.0-x |
 
-### Mirror Inversion (Critical Feature)
+### Sources and Shares (`generate_augmented_dataset.py`)
 
-When `mirror_inversion=True` (always enabled), **every** original image and **every** augmented variant gets an inverted twin:
-
-```python
-# Line 904 — every augmented image gets an inverted twin
-inverted_augmented = self.apply_polarity_inversion(augmented)
-self.save_augmented_image(inverted_augmented, ..., is_inverted=True)
-
-# Line 978 — every original also gets an inverted twin
-futures.append(executor.submit(self._save_inverted_original, img, label, path))
+```
+python datasets/tools/generate_augmented_dataset.py                # both sets
+python datasets/tools/generate_augmented_dataset.py --only static  # or mixup
 ```
 
-This effectively **doubles** the static dataset output and ensures 100% polarity coverage.
+- **Sources:** every real dataset of `config/data_sources.py` except `failed_predictions_*`. A new dataset is picked up from there; one without a 10-class label file stops the run.
+- **Share:** labelled images x weight, computed separately for `labels_10` and `labels_100`, because the weights differ.
+- **Size:** 72,000 images (`--total`). A source with fewer images than its share gets several copies of each; a larger one gets one copy of a random part.
+- **Inversion:** half of the copies are polarity-inverted.
+- **Labels:** taken from the label files of the originals, not from the file names.
+- **Seed:** the same seed gives the same images.
 
-### Per-Source Multipliers
-
-| Source | Multiplier | Notes |
-|---|---|---|
-| Tenth-of-step-of-a-meter-digit | 1x | Standard |
-| real_integra | **2x** | Gets extra augmentation passes (diverse variations) |
-| real_integra_bad_predictions | 1x | Standard |
-| failed_predictions | 1x | Standard |
+Settings come from `augmentation_params_<source>.json`, or from the `real_integra` file for a source without one. The multiplier in these files is not used by this script.
 
 ---
 
-## 4. Static Mixup (`datasets/tools/static_mixup_augmentation.py`)
-
-### Default Configuration
+## 4. Static Mixup (`generate_augmented_dataset.py --only mixup`)
 
 | Parameter | Value |
 |---|---|
+| Images | 11,300, shared like the static set |
 | Alpha | 0.2 |
-| Max label distance | 0.1 (only adjacent classes can mix) |
-| Circular labels | True (9.9 ↔ 0.0) |
-| Input source | Tenth-of-step-of-a-meter-digit only |
-| Adaptive tiers: <90% acc | 15× variants |
-| 90-95% acc | 5× variants |
-| >95% acc | 0× variants (base) |
+| Partner | Same source, reading at most one tenth away (9.9 and 0.0 are neighbours); same digit if there is no 100-class label |
+| Label | That of the image with the larger share |
 
 ---
 
@@ -163,23 +150,17 @@ These are documented for future improvement. None are critical, but addressing t
 
 ### static_augmentation.py
 
-| # | Caveat | Location | Severity |
-|---|---|---|---|
-| 1 | **Stochastic zero-augmentation.** At most 2 spatial + 1 color augmentation per pass, each with sub-1.0 probabilities. Some passes apply **zero** augmentations and are silently skipped (line 898). With `multiplier=1`, some originals produce no usable augmented output. | Lines 847-898 | **Medium** — silent sample loss |
-| 2 | **Per-source multipliers inconsistent.** `real_integra.json` uses `multiplier=2`, others use `1`. Combined with caveat #1, effective yield < 2x. | JSON configs | **Low** |
-| 3 | **Float→uint8 truncation.** `(image * 255).astype(np.uint8)` truncates (not rounds) fractional parts. | Line 941 | **Low** — imperceptible at JPEG Q=95 |
-| 4 | **`random.seed()` in every function.** Uses system time entropy, reducing randomness quality in threaded execution. | All augmentation functions | **Low** |
-| 5 | **Contrast in BGR space.** Per-channel mean on BGR, not perceptual luminance. | Lines 560-581 | **Very Low** |
+| # | Caveat | Severity |
+|---|---|---|
+| 1 | **Float→uint8 truncation.** `(image * 255).astype(np.uint8)` truncates fractional parts. | **Low** |
+| 2 | **Contrast in BGR space.** Per-channel mean on BGR, not perceptual luminance. | **Very Low** |
 
-### static_mixup_augmentation.py
+### Static mixup
 
-| # | Caveat | Location | Severity |
-|---|---|---|---|
-| 6 | **Only applied to Tenth dataset.** Other sources (real_integra, GWF, failed_predictions) get **zero mixup variants**. | Line 49 | **Medium** — missed opportunity |
-| 7 | **No polarity inversion on mixup outputs.** The entire `static_augmentation_mixup` dataset contains only light-on-dark digits. | No inversion call | **Medium** — inverted mixup never seen |
-| 8 | **Extreme adaptive tier multipliers.** Low-accuracy classes (<90%) get **15×** variants, causing synthetic class imbalance in the mixup dataset. | Line 66 | **Medium** — synthetic imbalance |
-| 9 | **Label distance 0.1 is very tight.** Only adjacent classes can mix. With β(0.2, 0.2), most mixed labels are ~90%/10% weighted, reducing regularization benefit. | Line 57 | **Low** |
-| 10 | **No validation of compatibility before generation.** Rare classes with no close neighbors produce zero mixup variants. | Lines 452-454 | **Low** |
+| # | Caveat | Severity |
+|---|---|---|
+| 3 | **No polarity inversion on mixup outputs.** | **Medium** |
+| 4 | **The second image of a blend may be a validation or test image.** The file name gives only the first. | **Medium** |
 
 ---
 

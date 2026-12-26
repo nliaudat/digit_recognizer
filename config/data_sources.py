@@ -27,7 +27,7 @@ else:
 del _config_mod
 
 # ---------------------------------------------------------------------------
-# Data source weights — effective image counts, 10 classes (audited 2026-12-23)
+# Data source weights — effective image counts, 10 classes (audited 2026-12-26)
 #
 # Dataset                        Raw     Weight   Effective   Category
 # ------------------------------ ------- -------- ----------- --------------------
@@ -35,14 +35,14 @@ del _config_mod
 # real_integra_bad_predictions     1 867   x 5.0     9 335     Real / own meter, corrected
 # real_integra                     1 873   x 3.0     5 619     Real / own meter
 # failed_predictions_10              977   x 5.0     4 885     Real / corrected
-# static_augmentation             72 182   x 1.0    72 182     Synthetic
-# static_augmentation_mixup       11 291   x 0.8     9 032     Synthetic
+# static_augmentation             72 000   x 1.0    72 000     Synthetic
+# static_augmentation_mixup       11 298   x 0.8     9 038     Synthetic
 # GWF_watermeter                     832   x 4.0     3 328     Real
 # dryad_wordwheel                 19 872   x 0.75   14 904     Real / other meters
 # scut_wmn                        16 548   x 0.5     8 274     Real / other meters
 # ufpr_amr                         6 131   x 0.5     3 065     Real / other meters
 # ------------------------------ ------- -------- ----------- --------------------
-# TOTAL (10 classes)                               164 560     about half synthetic
+# TOTAL (10 classes)                               164 384     about half synthetic
 #
 # Weights below 1 take a random subset; no new source is repeated.
 # 100 classes: the three public sets have no true tenth. Their labels_100 were
@@ -122,7 +122,7 @@ DATA_SOURCES += [
     )
 ]
 
-# train.py uses them for 10 classes; --extra-source chooses others, or none.
+# train.py uses them by default; --extra-source chooses others, or none.
 # Made by datasets/tools/generate_offcentre_blur_datasets.py
 EXTRA_SOURCES = [
     {

@@ -476,10 +476,6 @@ class SingleShotAugmentor:
     
     def apply_rotation(self, image, angle=None):
         """Apply random rotation"""
-        # Reset random seed for this function
-        random.seed()
-        np.random.seed()
-        
         if angle is None:
             angle = random.uniform(-AUG_ROTATION_RANGE, AUG_ROTATION_RANGE)
         
@@ -498,10 +494,6 @@ class SingleShotAugmentor:
     
     def apply_rotation_hard(self, image):
         """Apply hard rotation up to ±45° for rotational confusion robustness (e.g. 6/9)."""
-        # Reset random seed for this function
-        random.seed()
-        np.random.seed()
-        
         # Use globals().get() so a missing config key (e.g. older JSON) doesn't cause NameError
         rotation_range = globals().get("AUG_ROTATION_HARD_RANGE", 45.0)
         angle = random.uniform(-rotation_range, rotation_range)
@@ -519,10 +511,6 @@ class SingleShotAugmentor:
     
     def apply_zoom(self, image, zoom_factor=None):
         """Apply random zoom"""
-        # Reset random seed for this function
-        random.seed()
-        np.random.seed()
-        
         if zoom_factor is None:
             zoom_factor = random.uniform(1 - AUG_ZOOM_RANGE, 1 + AUG_ZOOM_RANGE)
         
@@ -550,10 +538,6 @@ class SingleShotAugmentor:
     
     def apply_shift(self, image, shift_x=None, shift_y=None):
         """Apply random translation"""
-        # Reset random seed for this function
-        random.seed()
-        np.random.seed()
-        
         if shift_x is None:
             shift_x = random.uniform(-AUG_WIDTH_SHIFT_RANGE, AUG_WIDTH_SHIFT_RANGE)
         if shift_y is None:
@@ -571,10 +555,6 @@ class SingleShotAugmentor:
     
     def apply_shear(self, image, shear=None):
         """Apply random shearing"""
-        # Reset random seed for this function
-        random.seed()
-        np.random.seed()
-        
         if shear is None:
             shear = random.uniform(-AUG_SHEAR_RANGE, AUG_SHEAR_RANGE)
         
@@ -586,10 +566,6 @@ class SingleShotAugmentor:
     
     def adjust_brightness(self, image, factor=None):
         """Adjust image brightness"""
-        # Reset random seed for this function
-        random.seed()
-        np.random.seed()
-        
         if factor is None:
             factor = random.uniform(AUG_BRIGHTNESS_RANGE[0], AUG_BRIGHTNESS_RANGE[1])
         
@@ -599,10 +575,6 @@ class SingleShotAugmentor:
     
     def adjust_contrast(self, image, factor=None):
         """Adjust image contrast"""
-        # Reset random seed for this function
-        random.seed()
-        np.random.seed()
-        
         if factor is None:
             factor = random.uniform(AUG_CONTRAST_RANGE[0], AUG_CONTRAST_RANGE[1])
         
@@ -622,10 +594,6 @@ class SingleShotAugmentor:
     
     def apply_color_jitter(self, image):
         """Apply random color jittering"""
-        # Reset random seed for this function
-        random.seed()
-        np.random.seed()
-        
         image = self.ensure_correct_shape(image)
         
         if len(image.shape) == 2 or (len(image.shape) == 3 and image.shape[2] == 1):
@@ -647,10 +615,6 @@ class SingleShotAugmentor:
     
     def add_gaussian_noise(self, image):
         """Add Gaussian noise to image"""
-        # Reset random seed for this function
-        random.seed()
-        np.random.seed()
-        
         image = self.ensure_correct_shape(image)
         noise = np.random.normal(0, AUG_GAUSSIAN_NOISE_STD, image.shape)
         noisy_image = np.clip(image + noise, 0, 1)
@@ -658,10 +622,6 @@ class SingleShotAugmentor:
     
     def apply_random_erasing(self, image):
         """Apply random erasing/cutout"""
-        # Reset random seed for this function
-        random.seed()
-        np.random.seed()
-        
         if not AUG_USE_RANDOM_ERASING:
             return image
         
@@ -688,10 +648,6 @@ class SingleShotAugmentor:
     
     def apply_random_crop(self, image):
         """Apply random cropping"""
-        # Reset random seed for this function
-        random.seed()
-        np.random.seed()
-        
         if not AUG_RANDOM_CROP:
             return image
         
@@ -708,10 +664,6 @@ class SingleShotAugmentor:
     
     def apply_perspective_transform(self, image):
         """Apply perspective transformation"""
-        # Reset random seed for this function
-        random.seed()
-        np.random.seed()
-        
         if not AUG_PERSPECTIVE_TRANSFORM:
             return image
         
@@ -726,10 +678,6 @@ class SingleShotAugmentor:
     
     def apply_flashlight_disturbance(self, image):
         """Apply flashlight disturbance - bright white spot overexposing the image"""
-        # Reset random seed for this function
-        random.seed()
-        np.random.seed()
-        
         if not AUG_FLASHLIGHT_DISTURBANCE:
             return image
         
@@ -812,10 +760,6 @@ class SingleShotAugmentor:
     
     def apply_polarity_inversion(self, image):
         """Apply 'Real' polarity inversion - stretches contrast then inverts (1.0 - x)"""
-        # Reset random seed for this function
-        random.seed()
-        np.random.seed()
-        
         image = self.ensure_correct_shape(image)
         
         # Contrast Stretching: Map min to 0.0 and max to 1.0 before inverting
@@ -833,10 +777,6 @@ class SingleShotAugmentor:
     def apply_quantization_noise(self, image):
         """Simulate INT8 quantization noise by adding uniform noise in half-step range [-1/510, 1/510].
         Helps prepare models for QAT by familiarizing them with quantization artifacts."""
-        # Reset random seed for this function
-        random.seed()
-        np.random.seed()
-        
         image = self.ensure_correct_shape(image)
         # Half of one quantization step for [0,1] range with 255 levels: 1/255/2 ≈ 0.002
         noise = np.random.uniform(-0.002, 0.002, image.shape).astype(np.float32)
@@ -875,10 +815,6 @@ class SingleShotAugmentor:
     
     def augment_single_image(self, image, label, original_path, augmentation_id, selected_augs=None):
         """Apply conservative augmentation to a single image"""
-        # Initialize random seed for this specific augmentation
-        random.seed()  # Use system time for true randomness
-        np.random.seed()  # Reset numpy random seed
-        
         image = self.ensure_correct_shape(image)
         augmented = image.copy()
         
