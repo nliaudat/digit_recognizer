@@ -88,7 +88,7 @@ from utils.train_analyse import (
 from utils.train_callbacks import create_callbacks
 from utils.train_checkpoint import TFLiteCheckpoint
 from utils.train_cleaning import (
-    cleanup_multiple_training_runs, cleanup_training_directory
+    cleanup_multiple_training_runs, cleanup_run_leftovers, cleanup_training_directory
 )
 from utils.train_helpers import (
     print_training_summary, save_model_summary_to_file, save_training_config,
@@ -281,8 +281,8 @@ def parse_arguments():
     parser.add_argument(
         "--no_cleanup",
         action="store_true",
-        help="Skip deletion of intermediate checkpoint files after training.\n"
-             "Keeps the saved_model checkpoints on disk (requires more storage space)."
+        help="Skip the deletion after training. Keeps the checkpoints and, for a successful run,\n"
+             "the optimizer state, predictions_*.npz, TensorBoard logs, assets/ and variables/."
     )
     parser.add_argument(
         "--no_analysis",
@@ -1543,6 +1543,11 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
             missing = "a valid TFLite accuracy" if tflite_error else "all of its deployment files"
             raise RuntimeError(f"{'; '.join(errors)}. The trained model is saved in {training_dir}, "
                                f"but this run does not have {missing}.")
+
+        # Only a successful run gets here: a failed or interrupted one keeps everything
+        if not debug and not no_cleanup:
+            deleted, space_freed = cleanup_run_leftovers(training_dir)
+            print(f"🧹 Removed {deleted} leftover files and folders ({space_freed/1024/1024:.1f} MB)")
         record.finish("completed")
 
         return model, history, training_dir

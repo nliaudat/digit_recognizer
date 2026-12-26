@@ -81,6 +81,8 @@ Models are heavily processed and exported to the `exported_models/` directory, s
 - `run.json`: seeds, code version, all settings, library versions, GPU, split sizes and hashes, best epoch, duration, and exact accuracy of the float and TFLite models. It is written at the start, so an interrupted run keeps its settings. `status` is `running`, `completed`, `failed` or `interrupted`.
 - `predictions_val.npz`, `predictions_test.npz` and, with `--exclude-source`, `predictions_unseen.npz`: name, source, true label and every class score of each image (format in `utils/predictions.py`).
 
+When a run completes, `train.py` deletes `training_state.json`, `training_state_optimizer.npy`, the `predictions_*.npz` files and the `tensorboard_logs/`, `assets/` and `variables/` folders, along with the checkpoints. Use `--no_cleanup` to keep them, for example to compare models image by image or to resume with the optimizer state. Failed and interrupted runs keep everything.
+
 If the TFLite model cannot be evaluated, the run ends as `failed`, with its files kept, instead of recording an accuracy of 0.
 
 ## 3. Fine-Tuning Models (`fine-tune.py`)
