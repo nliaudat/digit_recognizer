@@ -1,0 +1,42 @@
+TRAINING CONFIGURATION AND RESULTS
+==================================================
+
+📅 Training Information:
+   Timestamp: 2026-12-26 06:14:44
+   Duration: 9:27:36.277619
+
+🔧 Model Configuration:
+   Architecture: digit_recognizer_v16
+   Input shape: (32, 20, 3)
+   Number of classes: 10
+   Total parameters: 76,026
+
+🧠 Learning Mode & Parameters:
+   Loss Type: sparse_categorical_crossentropy
+   Optimizer: nadam
+   Label Smoothing: 0.01
+   Learning Rate: 0.001
+   LR Scheduler: onecycle
+   L1/L2 Reg: 0.0/1e-05
+   Dropout: 0.2
+   Batch Norm: True
+   Dynamic Weights: True
+
+⚙️  Training Context:
+   Epochs: 60
+   Batch size: 32
+   Data augmentation: True
+   Grayscale: False
+
+🎯 Quantization Settings:
+   Quantization enabled: True
+   QAT enabled: False
+   ESP-DL enabled: True
+
+📊 Results:
+   Best validation accuracy: 0.9764
+   Test accuracy (Keras): 0.9750
+   Test accuracy (TFLite): 0.9751
+   Keras model size: 1393.7 KB
+   TFLite model size: 129.9 KB
+   Size reduction: 90.7%
