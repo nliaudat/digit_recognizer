@@ -62,9 +62,9 @@ You can override the `MODEL_ARCHITECTURE` dynamically using arguments, which all
   - `adaptive`: the settings of `config/`, with the focal loss controller, the dynamic scheduler and up to 250 epochs. Default for 100 classes, where `onecycle` is not tested yet.
 
   Over 3 seeds, both gave the same 10-class accuracy within 0.2 points (v16, v40, v46). Single options such as `--epochs` or `--lr-scheduler` override the recipe.
-- `--extra-source NAME [NAME ...]`: Choose the sets of off-centre and blurred training images: `static_augmentation_off-centre`, `static_augmentation_blur` or `none`. **With 10 classes both are used by default since 2026-12-25**, with 100 classes none. Validation and test images stay the same.
+- `--extra-source NAME [NAME ...]`: Choose the sets of off-centre and blurred training images: `static_augmentation_off-centre`, `static_augmentation_blur` or `none`. **Both are used by default**, with 10 classes since 2026-12-25 and with 100 since 2026-12-26. Validation and test images stay the same.
 
-  With both, v40 went from 76.5 to 82.4 % on UFPR-AMR when that set was left out of training (3 seeds). It did not improve on GWF (65.2 and 63.6 %). Both sets are in the repository. Generate them again after changing the labels or images of a real dataset:
+  With both, the 10-class v40 went from 76.5 to 82.4 % on UFPR-AMR when that set was left out of training (3 seeds). It did not improve on GWF (65.2 and 63.6 %). Both sets are in the repository. Generate them again after changing the labels or images of a real dataset:
   ```bash
   python datasets/tools/generate_offcentre_blur_datasets.py
   ```

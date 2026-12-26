@@ -1,4 +1,4 @@
-"""Defaults of train.py: the recipe and the extra image sets for 10 classes, config/ alone for 100."""
+"""Defaults of train.py: the recipe depends on the classes, the extra image sets are always on."""
 import json
 import os
 
@@ -58,13 +58,14 @@ def test_the_long_form_is_the_same_and_single_options_win(settings_of):
                        "--lr-scheduler", "cosine") == ("focal_loss", False, "cosine", 5)
 
 
-def test_extra_sets_are_on_for_10_classes_only(settings_of):
+def test_extra_sets_are_on_by_default(settings_of):
     both = ["static_augmentation_off-centre", "static_augmentation_blur"]
     for options, expected in ((["--classes", "10"], both),
-                              (["--classes", "100"], []),
+                              (["--classes", "100"], both),
+                              (["--classes", "100", "--extra-source", "none"], []),
                               (["--classes", "10", "--extra-source", "none"], []),
                               (["--classes", "10", "--extra-source", both[1]], both[1:]),
-                              (["--classes", "100", "--extra-source", *both], both)):
+                              (["--classes", "100", "--extra-source", both[0]], both[:1])):
         settings_of(*options)
         assert settings_of.extra == expected
 

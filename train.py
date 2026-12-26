@@ -162,10 +162,10 @@ def setup_tensorflow_logging(debug: bool = False):
 # --------------------------------------------------------------------------- #
 #  Deterministic seeding
 # --------------------------------------------------------------------------- #
-def add_extra_sources(names, nb_classes=None):
-    """Add these sets of params.EXTRA_SOURCES to the training data. None: all for 10 classes, else none."""
+def add_extra_sources(names):
+    """Add these sets of params.EXTRA_SOURCES to the training data. None: all of them."""
     if names is None:
-        names = [s["name"] for s in params.EXTRA_SOURCES] if nb_classes == 10 else []
+        names = [s["name"] for s in params.EXTRA_SOURCES]
     sources = [s for s in params.EXTRA_SOURCES if s["name"] in names]
     for source in sources:
         labels = os.path.join(source["path"], source["labels"])
@@ -357,7 +357,7 @@ def parse_arguments():
     parser.add_argument("--extra-source", nargs="+", default=None, metavar="NAME",
         choices=[s["name"] for s in params.EXTRA_SOURCES] + ["none"],
         help="Off-centre and blurred training images (EXTRA_SOURCES in config/data_sources.py).\n"
-             "Default: both for 10 classes, none for 100. Validation and test images stay the same.\n"
+             "Default: both. Validation and test images stay the same.\n"
              "Example: --extra-source none, or --extra-source static_augmentation_blur")
 
     # --- Repeated runs ---
@@ -705,7 +705,7 @@ def main():
         params.TRAINING_SEED = args.seed
     if args.exclude_source:
         params.EXCLUDE_SOURCES = args.exclude_source
-    add_extra_sources(args.extra_source, args.classes or params.NB_CLASSES)
+    add_extra_sources(args.extra_source)
 
     if args.warmup_epochs is not None:
         params.LR_WARMUP_EPOCHS = args.warmup_epochs
