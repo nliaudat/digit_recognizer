@@ -1,5 +1,6 @@
 # train_cleaning.py
 import os
+import glob
 import shutil
 import argparse
 from datetime import datetime, timedelta
@@ -77,6 +78,38 @@ def cleanup_training_directory(output_dir, debug=False):
         print(f"💾 PRESERVING essential files: {preserve_files}")
     
     return files_deleted, space_freed
+
+def cleanup_run_leftovers(output_dir):
+    """
+    Delete what a completed training no longer needs: the optimizer state for
+    --resume, the saved predictions, the TensorBoard logs and the SavedModel
+    folders. Only for successful runs: an interrupted one needs its state.
+    Returns (number of files and folders deleted, bytes freed).
+    """
+    paths = [os.path.join(output_dir, name) for name in
+             ("training_state.json", "training_state_optimizer.npy",
+              "assets", "variables", "tensorboard_logs")]
+    paths += glob.glob(os.path.join(glob.escape(output_dir), "predictions_*.npz"))
+
+    deleted = 0
+    space_freed = 0
+    for path in paths:
+        if not os.path.exists(path):
+            continue
+        try:
+            if os.path.isdir(path):
+                size = sum(os.path.getsize(os.path.join(folder, f))
+                           for folder, _, files in os.walk(path) for f in files)
+                shutil.rmtree(path)
+            else:
+                size = os.path.getsize(path)
+                os.remove(path)
+            deleted += 1
+            space_freed += size
+        except OSError as e:
+            print(f"⚠️  Failed to delete {path}: {e}")
+
+    return deleted, space_freed
 
 def cleanup_multiple_training_runs(results_dict, debug=False):
     """

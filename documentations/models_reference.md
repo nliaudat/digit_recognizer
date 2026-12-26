@@ -1,18 +1,61 @@
 # Model reference
 
-Specifics and measured results of every model in `models/`, as of 2026-12-23. Input is 32×20 pixels, 1 or 3 channels. Output is 10 classes (digits 0–9) or 100 classes (0.0–9.9).
+Specifics and measured results of every model in `models/`, as of 2026-12-26. Input is 32×20 pixels, 1 or 3 channels. Output is 10 classes (digits 0–9) or 100 classes (0.0–9.9).
 
 ## Read this before comparing numbers
 
-- **Accuracies are not held-out scores.** The benchmark evaluates every image of every data source, training images included (see [huggingface_publishing.md](huggingface_publishing.md)). No model has been measured on an ESP32 in these tables; inferences per second are on the PC.
-- **Three kinds of result, not comparable with each other:**
-  - *July 2026*: RGB, TQT, 111,646 images (10 classes) or 115,055 (100). Source: `exported_models/*/test_results/model_comparison.csv`.
+- **December 2026 runs** are the files in [`exported_models/`](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models). Their accuracy is held out: each original image, with its copies, is on one side of the split ([`grouped_split.py`](../utils/grouped_split.py)). The pictures still come from the meters seen in training. Source: `run.json` in each run folder.
+- **Older results are not held-out scores** and are higher for that reason: the benchmark evaluated every image of every data source, training images included. Their run folders are no longer in the repository (see the git history).
+  - *July 2026*: RGB, TQT, 111,646 images (10 classes) or 115,055 (100). Source: `model_comparison.csv`; the [100-class one](../exported_models/100cls_RGB/test_results/model_comparison.csv) is still in the repository.
   - *April 2026*: grayscale and RGB, QAT or logits, 57,207 or 60,614 images. Source: `digit-recognizer-paper/softmax_vs_logits/model_studied/`.
-  - *December 2026*: the training data gained new sources on 2026-12-23. No benchmark has been run on it yet.
+- No model has been measured on an ESP32 in these tables; inferences per second are on the PC.
 - **Run** gives the training method, the output head (from the folder name) and the date stamp (MMDD_HHMM).
 - **Real only %** is float32 accuracy on the non-synthetic images.
 - **Parameters** below are Keras totals built from the current source. The `Parameters` column of the benchmark CSVs is several times larger because it adds up the elements of the TFLite tensors it can read, not only weights; do not use it.
 - The benchmark CSVs label some softmax exports as "logits". The folder name is used here.
+
+## Summary: December 2026, 10 classes
+
+RGB, TQT, softmax, uint8 TFLite, 9,841 held-out images. One training run per model, so differences of a few tenths may be chance.
+
+| Model | Size KB | Test % |
+|---|---|---|
+| [v43](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/10cls_RGB/digit_recognizer_v43_10cls_RGB_TQT_SOFTMAX_1225_2022_2) | 137.5 | 98.00 |
+| [v46](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/10cls_RGB/digit_recognizer_v46_10cls_RGB_TQT_SOFTMAX_1225_2023) | 94.9 | 97.85 |
+| [v16](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/10cls_RGB/digit_recognizer_v16_10cls_RGB_TQT_SOFTMAX_1225_2027) | 128.0 | 97.55 |
+| [v24](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/10cls_RGB/digit_recognizer_v24_10cls_RGB_TQT_SOFTMAX_1225_2027) | 68.9 | 96.92 |
+| [v40](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/10cls_RGB/digit_recognizer_v40_10cls_RGB_TQT_SOFTMAX_1225_2025) | 50.4 | 96.86 |
+| [v23](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/10cls_RGB/digit_recognizer_v23_10cls_RGB_TQT_SOFTMAX_1224_1547) | 61.7 | 96.72 * |
+| [v3](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/10cls_RGB/digit_recognizer_v3_10cls_RGB_TQT_SOFTMAX_1224_1548) | 37.3 | 95.78 * |
+
+\* Trained on 2026-12-24, without the off-centre and blurred training sets, and tested on the split of that day: same size, not exactly the same pictures.
+
+## Summary: December 2026, 100 classes
+
+Same export, 5,537 held-out images. "Within 0.1" also counts an answer one step away. All four used the `onecycle` recipe for up to 60 epochs, without the off-centre and blurred sets.
+
+| Model | Size KB | Exact % | Within 0.1 % |
+|---|---|---|---|
+| [v46](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v46_100cls_RGB_TQT_SOFTMAX_1225_2032) | 105.8 | 80.96 | 98.01 |
+| [v24](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v24_100cls_RGB_TQT_SOFTMAX_1225_2032) | 434.5 | 80.60 | 98.01 |
+| [v16](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v16_100cls_RGB_TQT_SOFTMAX_1225_2030) | 138.9 | 80.15 | 97.78 |
+| [v40](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v40_100cls_RGB_TQT_SOFTMAX_1225_2032) | 57.1 | 78.69 | 97.15 |
+
+The [v37 teacher](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v37_teacher_100cls_RGB_TQT_SOFTMAX_0709_1625) (PC only, 6.8 MB) is also in the folder. It is a July run with a different split, so its figure is not listed here.
+
+## Which to use
+
+| Need | Model | Why (December 2026) |
+|---|---|---|
+| Best accuracy, 10 classes, on ESP32 | v43 | 98.0 % at 137.5 KB |
+| Accuracy for the size | v46 | 97.8 % at 94.9 KB |
+| Small, 10 classes | v40 | 96.9 % at 50.4 KB |
+| Smallest | v3 | 95.8 % at 37.3 KB |
+| 100 classes | v46 | 81.0 % exact, 98.0 % within 0.1, at 105.8 KB |
+| Grayscale | v16 or v19 (10 classes) | 98.4 % in April (not held out); nothing newer |
+| Distillation teacher | v37 | best July accuracy |
+
+None of the December files has been run on a chip.
 
 ## Summary: July 2026, 10 classes (best run per model)
 
@@ -49,26 +92,9 @@ Specifics and measured results of every model in `models/`, as of 2026-12-23. In
 
 v41 and v42 rank by their broken uint8 exports; their float32 accuracy is 93.12 % and 94.20 %.
 
-## Which to use
-
-| Need | Model | Why |
-|---|---|---|
-| Best accuracy, 10 classes, on ESP32 | v16 (logits) | 99.41 % uint8 at 127.7 KB |
-| Small and fast, 10 classes | v40 | 99.05 % at 51.5 KB, 4385 inf/s |
-| Smallest | v3 | 97.23 % at 37.0 KB |
-| 100 classes | v16 (logits) | 96.05 % at 138.6 KB; v24 reaches 96.95 % at 434 KB |
-| Grayscale | v16 or v19 (10 classes) | 98.4 % in April; nothing newer |
-| Distillation teacher | v37 | 99.62 % (10), 97.94 % (100) uint8 |
-
-### Why v16, v40 and v3
-
-Figures: TQT logits exports, 10 classes, RGB, July 2026.
-
-- **v16, most accurate of the three:** 99.41 % uint8, and only 0.01 point lost to quantization. Also the largest (127.7 KB) and slowest (2175 inf/s).
-- **v40, best balance:** 99.05 % at 51.5 KB, about 40 % of the size of v16, and the fastest (4385 inf/s). It replaced v24 (98.73 %, 68.7 KB, 2295 inf/s) as the default choice.
-- **v3, smallest:** 97.23 % at 37.0 KB and 3346 inf/s, for boards where every KB counts.
-
 ## Overview: accuracy and size by classes and colour
+
+Results from before December 2026, not held out.
 
 Each cell is accuracy / file size. RGB figures are uint8 accuracy of the logits exports after TQT. The grayscale columns come from the February 2026 summary.
 
@@ -402,7 +428,7 @@ July 2026 benchmark (RGB, TQT): no result.
 - Luminance, then a custom layer: inverts the image if its mean is below 0.5 and stretches it to min–max. Same scaled backbone as v23, plus dropout 0.25.
 - The normalization divides inside the graph (TFLite `DIV`).
 
-The July 10-class uint8 export in `exported_models/` divides by zero on 620 of 111,646 images, hence the float32/uint8 gap. The file on Hugging Face keeps `DIV` in float and scores 99.23 %; `quantize_espdl.py` now does the same.
+The July 10-class uint8 export divides by zero on 620 of 111,646 images, hence the float32/uint8 gap. The file on Hugging Face keeps `DIV` in float and scores 99.23 %; `quantize_espdl.py` now does the same.
 
 **July 2026 benchmark (RGB, TQT)**
 
@@ -635,7 +661,7 @@ April 2026 benchmark: no result.
 
 - Trainable luminance 1×1 conv → sigmoid binarization with learnable threshold and sharpness (1–15) → repeated to 3 channels → stem 8 → blocks 16, 16, 24, 32, 48 → 1×1 classifier.
 
-The 10-class July exports match the current source. **The 100-class exports do not**: they have 411,873 parameters and a scaled v24-style backbone (428 KB). The 10-class softmax export is published on Hugging Face.
+The 10-class July exports match the current source. **The 100-class July exports do not**: they have 411,873 parameters and a scaled v24-style backbone (428 KB). The 10-class softmax export is published on Hugging Face.
 
 **July 2026 benchmark (RGB, TQT)**
 
@@ -692,6 +718,33 @@ The uint8 export is broken (7.01 %). Float32 is 94.20 %.
 
 April 2026 benchmark: no result.
 
+### v43: position-aware IoT model
+
+**Source:** [`models/digit_recognizer_v43.py`](../models/digit_recognizer_v43.py)
+
+**Parameters:** RGB, 10 classes: 80,786.
+
+- Conv(16) → 6 inverted residuals (24, 24, 40, 40, 48, 48) → 1×1 Conv(96) → depthwise convolution over the whole 8×5 map → Dense.
+- One weight per position instead of average pooling, because where the digit sits matters.
+
+December 2026: 98.00 % at 137.5 KB (10 classes). No 100-class run in `exported_models/`.
+
+### v44: large 100-class model for a PC
+
+**Source:** [`models/digit_recognizer_v44.py`](../models/digit_recognizer_v44.py)
+
+- PC only. Residual stages of 64, 128 and 256 channels with squeeze-and-excitation and SiLU → 1×1 Conv(128) → Flatten → Dense(512).
+
+No benchmark result.
+
+### v45: v16 with a stretched grey input
+
+**Source:** [`models/digit_recognizer_v45.py`](../models/digit_recognizer_v45.py)
+
+- Luminance, then a per-image min-max stretch, then the v16 layers. The stretch has a `DIV`, which `quantize_espdl.py` keeps in float in the uint8 export.
+
+No benchmark result.
+
 ### v46: universal inverted bottlenecks
 
 **Source:** [`models/digit_recognizer_v46.py`](../models/digit_recognizer_v46.py)
@@ -702,7 +755,9 @@ April 2026 benchmark: no result.
 - Head of v43: one weight per position instead of average pooling.
 - Same TFLite operators as v43. At 10 classes the uint8 and 8-bit ESP-DL files are each about 95 KB. None has run on a chip yet.
 
-Not trained fully or benchmarked yet. The figures below only compare the models with each other. They come from a short comparison on 2026-12-23: 10 epochs on 50,000 images, cross-entropy, 8,000 validation images, float models.
+December 2026: 97.85 % at 94.9 KB (10 classes); 80.96 % exact at 105.8 KB (100 classes, 64,012 parameters).
+
+Before the full training, a comparison of the models with each other gave the figures below. They come from a short comparison on 2026-12-23: 10 epochs on 50,000 images, cross-entropy, 8,000 validation images, float models.
 
 | Model | Seed 0 | Seed 1 | Mean % |
 |---|---|---|---|
@@ -729,15 +784,6 @@ Not trained fully or benchmarked yet. The figures below only compare the models 
 | 100 | Gray | standard | 228.2 | 83.63 | 3103 |
 | 100 | RGB | standard | 228.8 | 83.81 | 2698 |
 
-## December 2026 training runs (not benchmarked)
-
-Two 10-class RGB logits runs from 2026-12-23. The figures are the training validation accuracy, which is not comparable with the tables above.
-
-| Run | Epochs logged | Best validation accuracy | Note |
-|---|---|---|---|
-| `v24 ... LOGITS_1223_1305` | 38 | 96.46 % (epoch 28) | TFLite and float TFLite only, no per-chip TQT files |
-| `v16 ... LOGITS_1223_1325` | 3 | 95.35 % (epoch 2) | very short run |
-
 ## Rejected models
 
 Kept in [`models/_tested_but_rejected/`](../models/_tested_but_rejected/). No current results.
@@ -758,5 +804,6 @@ Kept in [`models/_tested_but_rejected/`](../models/_tested_but_rejected/). No cu
 
 - No results found for v33, v34 or v36.
 - v27, v28 and v29 have April results only.
-- Current v39 (both tasks) and current v40 (100 classes) have no results.
+- Current v39 (both tasks) has no results.
+- v44 and v45 have no results.
 - The grayscale columns of the [overview](#overview-accuracy-and-size-by-classes-and-colour) come from the February 2026 summary and are higher or lower than the April figures here.

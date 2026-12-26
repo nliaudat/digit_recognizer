@@ -251,7 +251,7 @@ from .quantization import _TQT_DEFAULTS
 from .validation import validate_hyperparameters, validate_quantization_parameters, validate_full_config
 
 # Override DATA_SOURCES with the one from data_sources module
-from .data_sources import DATA_SOURCES
+from .data_sources import DATA_SOURCES, EXTRA_SOURCES
 
 # --------------------------------------------------------------------------- #
 #  Validation

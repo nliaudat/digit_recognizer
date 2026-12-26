@@ -88,7 +88,7 @@ from utils.train_analyse import (
 from utils.train_callbacks import create_callbacks
 from utils.train_checkpoint import TFLiteCheckpoint
 from utils.train_cleaning import (
-    cleanup_multiple_training_runs, cleanup_training_directory
+    cleanup_multiple_training_runs, cleanup_run_leftovers, cleanup_training_directory
 )
 from utils.train_helpers import (
     print_training_summary, save_model_summary_to_file, save_training_config,
@@ -162,6 +162,35 @@ def setup_tensorflow_logging(debug: bool = False):
 # --------------------------------------------------------------------------- #
 #  Deterministic seeding
 # --------------------------------------------------------------------------- #
+def add_extra_sources(names):
+    """Add these sets of params.EXTRA_SOURCES to the training data. None: all of them."""
+    if names is None:
+        names = [s["name"] for s in params.EXTRA_SOURCES]
+    sources = [s for s in params.EXTRA_SOURCES if s["name"] in names]
+    for source in sources:
+        labels = os.path.join(source["path"], source["labels"])
+        if not os.path.isfile(labels):
+            raise SystemExit(f"❌ {labels} is missing. Generate it first: "
+                             "python datasets/tools/generate_offcentre_blur_datasets.py")
+    params.DATA_SOURCES = params.DATA_SOURCES + sources
+
+
+def apply_recipe(recipe, nb_classes):
+    """Set the loss, the learning-rate schedule and the epoch limit. Later options override them.
+
+    onecycle: plain cross-entropy, one learning-rate cycle, 60 epochs. Default for 10 classes.
+    adaptive: the settings of config/, with the focal loss controller and the dynamic scheduler.
+    """
+    recipe = recipe or ("onecycle" if nb_classes == 10 else "adaptive")
+    if recipe == "onecycle":
+        params.LOSS_TYPE = "sparse_categorical_crossentropy"
+        params.USE_DYNAMIC_SCHEDULER = False
+        params.LR_SCHEDULER_TYPE = "onecycle"
+        params.EPOCHS = 60
+    print(f"🧾 Training recipe: {recipe}")
+    return recipe
+
+
 def set_all_seeds(seed=params.TRAINING_SEED):
     random.seed(seed)
     np.random.seed(seed)
@@ -252,8 +281,8 @@ def parse_arguments():
     parser.add_argument(
         "--no_cleanup",
         action="store_true",
-        help="Skip deletion of intermediate checkpoint files after training.\n"
-             "Keeps the saved_model checkpoints on disk (requires more storage space)."
+        help="Skip the deletion after training. Keeps the checkpoints and, for a successful run,\n"
+             "the optimizer state, predictions_*.npz, TensorBoard logs, assets/ and variables/."
     )
     parser.add_argument(
         "--no_analysis",
@@ -269,10 +298,15 @@ def parse_arguments():
     parser.add_argument("--warmup-epochs", type=int, default=None, help="Override learning rate warmup epochs.")
     parser.add_argument("--weight-decay", type=float, default=None, help="Override weight decay parameter.")
     parser.add_argument("--label-smoothing", type=float, default=None, help="Override label smoothing factor.")
+    parser.add_argument("--recipe", choices=["onecycle", "adaptive"], default=None,
+                        help="Loss, learning-rate schedule and epoch limit. Single options override it.\n"
+                             "  - onecycle: cross-entropy, one learning-rate cycle, 60 epochs (default for 10 classes)\n"
+                             "  - adaptive: focal loss controller, dynamic scheduler, up to 250 epochs\n"
+                             "              (the settings of config/; default for 100 classes)")
     parser.add_argument("--loss_type", type=str, default=None, 
                         help="Override the loss function type.\n"
                              "Possibilities:\n"
-                             "  - IntelligentFocalLossController: Adaptive Focal Loss (Default)\n"
+                             "  - IntelligentFocalLossController: Adaptive Focal Loss (recipe adaptive)\n"
                              "  - focal_loss: Standard Focal Loss with fixed gamma\n"
                              "  - sparse_categorical_crossentropy: Standard CrossEntropy for integer labels\n"
                              "  - categorical_crossentropy: Standard CrossEntropy for one-hot labels")
@@ -319,6 +353,12 @@ def parse_arguments():
         help="Keep these data sources, and all copies of their images, out of training.\n"
              "The model is then also scored on them, as meters it has never seen.\n"
              "Example: --exclude-source GWF_watermeter")
+
+    parser.add_argument("--extra-source", nargs="+", default=None, metavar="NAME",
+        choices=[s["name"] for s in params.EXTRA_SOURCES] + ["none"],
+        help="Off-centre and blurred training images (EXTRA_SOURCES in config/data_sources.py).\n"
+             "Default: both. Validation and test images stay the same.\n"
+             "Example: --extra-source none, or --extra-source static_augmentation_blur")
 
     # --- Repeated runs ---
     parser.add_argument("--seed", type=int, default=None,
@@ -619,6 +659,7 @@ def main():
         import config as _cfg
         _cfg.models.MODEL_ARCHITECTURE = args.model
         _cfg.MODEL_ARCHITECTURE = args.model
+    apply_recipe(args.recipe, args.classes or params.NB_CLASSES)    # before the options that override it
     if args.epochs is not None:
         params.EPOCHS = args.epochs
     if args.batch is not None:
@@ -664,6 +705,7 @@ def main():
         params.TRAINING_SEED = args.seed
     if args.exclude_source:
         params.EXCLUDE_SOURCES = args.exclude_source
+    add_extra_sources(args.extra_source)
 
     if args.warmup_epochs is not None:
         params.LR_WARMUP_EPOCHS = args.warmup_epochs
@@ -913,7 +955,8 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
         # Load and preprocess data
         print("\nLoading dataset from multiple sources...")
         (x_train_raw, y_train_raw), (x_val_raw, y_val_raw), (x_test_raw, y_test_raw) = get_data_splits()
-        record.update(splits=describe_splits(), excluded_sources=params.EXCLUDE_SOURCES)
+        record.update(splits=describe_splits(), excluded_sources=params.EXCLUDE_SOURCES,
+                      sources=[s["name"] for s in params.DATA_SOURCES])
         
         print("🔄 Preprocessing images...")
         x_train = preprocess_for_training(x_train_raw)
@@ -1500,6 +1543,11 @@ def train_model(debug: bool = False, best_hps=None, no_cleanup: bool = False, fu
             missing = "a valid TFLite accuracy" if tflite_error else "all of its deployment files"
             raise RuntimeError(f"{'; '.join(errors)}. The trained model is saved in {training_dir}, "
                                f"but this run does not have {missing}.")
+
+        # Only a successful run gets here: a failed or interrupted one keeps everything
+        if not debug and not no_cleanup:
+            deleted, space_freed = cleanup_run_leftovers(training_dir)
+            print(f"🧹 Removed {deleted} leftover files and folders ({space_freed/1024/1024:.1f} MB)")
         record.finish("completed")
 
         return model, history, training_dir

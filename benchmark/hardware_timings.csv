@@ -1,0 +1,7 @@
+Architecture,Classes,Color,Board,Inference_Time_ms
+digit_recognizer_v24,10,RGB,ESP32-S3,270
+digit_recognizer_v43,10,RGB,ESP32-S3,420
+digit_recognizer_v24,10,RGB,ESP32,2200
+digit_recognizer_v46,10,RGB,ESP32,3100
+digit_recognizer_v40,10,RGB,ESP32,890
+digit_recognizer_v43,10,RGB,ESP32,3820

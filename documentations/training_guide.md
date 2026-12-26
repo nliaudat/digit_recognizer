@@ -21,7 +21,7 @@ If nothing is set, the scripts print a warning and use **100 classes and RGB**. 
 `DATASET_CACHE_DIR` sets the folder of the image cache (default `.dataset_cache`).
 
 ### Loss and class weights
-- **Intelligent focal loss** (`LOSS_TYPE = "IntelligentFocalLossController"`, the default): focuses more on difficult images as the accuracy passes the levels in `FOCAL_ACCURACY_THRESHOLDS`. `--no-focal-loss` turns it off.
+- **Intelligent focal loss** (`LOSS_TYPE = "IntelligentFocalLossController"`, used by the `adaptive` recipe): focuses more on difficult images as the accuracy passes the levels in `FOCAL_ACCURACY_THRESHOLDS`. `--no-focal-loss` turns it off.
 - **Alpha** follows the number of classes, and difficult classes get more weight during training. `--no-dynamic-weights` turns the second part off.
 - **Augmentation**: images augmented in advance, plus random changes to 30 % of the images in each epoch. See [Augmentation Strategy](augmentation_strategy.md).
 
@@ -57,17 +57,32 @@ You can override the `MODEL_ARCHITECTURE` dynamically using arguments, which all
   python train.py --model digit_recognizer_v16 --classes 10 --color rgb --exclude-source GWF_watermeter
   ```
 
+- `--recipe {onecycle,adaptive}`: Loss, learning-rate schedule and epoch limit together.
+  - `onecycle`: cross-entropy, one learning-rate cycle, 60 epochs. **Default for 10 classes since 2026-12-25.** Same as `--no-focal-loss --no-dynamic-scheduler --lr-scheduler onecycle --epochs 60`.
+  - `adaptive`: the settings of `config/`, with the focal loss controller, the dynamic scheduler and up to 250 epochs. Default for 100 classes, where `onecycle` has not been compared with it yet.
+
+  Over 3 seeds, both gave the same 10-class accuracy within 0.2 points (v16, v40, v46). Single options such as `--epochs` or `--lr-scheduler` override the recipe.
+- `--extra-source NAME [NAME ...]`: Choose the sets of off-centre and blurred training images: `static_augmentation_off-centre`, `static_augmentation_blur` or `none`. **Both are used by default**, with 10 classes since 2026-12-25 and with 100 since 2026-12-26. Validation and test images stay the same.
+
+  With both, the 10-class v40 went from 76.5 to 82.4 % on UFPR-AMR when that set was left out of training (3 seeds). It did not improve on GWF (65.2 and 63.6 %). Both sets are in the repository. Generate them again after changing the labels or images of a real dataset:
+  ```bash
+  python datasets/tools/generate_offcentre_blur_datasets.py
+  ```
+
 With 100 classes, `dryad_wordwheel`, `scut_wmn` and `ufpr_amr` are used for training only (`train_only` in `config/data_sources.py`). Their tenths were predicted by the v37 model or read by eye, so scores on them would not be a true accuracy.
 
 ### Output
 Models are heavily processed and exported to the `exported_models/` directory, saving:
 - `best_model.keras`
-- `<model>_quantized.tflite`
-- `<model>_float.tflite`
+- `<model>_quantized_integer_quant_uint8.tflite`
+- `<model>_float32.tflite`
+- With TQT, the ESP-DL files (see [Model files](model_files.md)).
 - A visual training history plot.
 - `training_log.csv`: one row per epoch, with the loss and learning-rate phase it was trained with (`focal_gamma`, `loss_phase`, `lr_phase`).
 - `run.json`: seeds, code version, all settings, library versions, GPU, split sizes and hashes, best epoch, duration, and exact accuracy of the float and TFLite models. It is written at the start, so an interrupted run keeps its settings. `status` is `running`, `completed`, `failed` or `interrupted`.
 - `predictions_val.npz`, `predictions_test.npz` and, with `--exclude-source`, `predictions_unseen.npz`: name, source, true label and every class score of each image (format in `utils/predictions.py`).
+
+When a run completes, `train.py` deletes `training_state.json`, `training_state_optimizer.npy`, the `predictions_*.npz` files and the `tensorboard_logs/`, `assets/` and `variables/` folders, along with the checkpoints. Use `--no_cleanup` to keep them, for example to compare models image by image or to resume with the optimizer state. Failed and interrupted runs keep everything.
 
 If the TFLite model cannot be evaluated, the run ends as `failed`, with its files kept, instead of recording an accuracy of 0.
 

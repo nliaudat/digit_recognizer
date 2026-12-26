@@ -52,6 +52,8 @@ Accuracy columns in `model_comparison.csv`:
 
 The ESP32 simulation adds no noise to the pixels unless you pass `--sensor-noise`, which adds the same noise in every run.
 
+**Times measured on real boards:** add them to `benchmark/hardware_timings.csv`, one line per model and board (architecture, classes, color, board, milliseconds). The report then shows one column per board in its detailed results.
+
 It outputs a highly detailed Summary Table directly in your terminal comparing all architectures.
 
 ### Output Visualizations

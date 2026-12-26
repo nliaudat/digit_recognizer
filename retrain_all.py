@@ -19,6 +19,7 @@ Usage:
 
 import argparse
 import csv
+import json
 import os
 import re
 import subprocess
@@ -172,6 +173,26 @@ def _discover_runs(base_dir: Path, classes_filter=None, color_filter=None) -> li
     return runs
 
 
+def _recipe_of(run_dir: Path) -> str:
+    """The recipe a run was started with. Runs without run.json are older than onecycle."""
+    try:
+        settings = json.loads((Path(run_dir) / 'run.json').read_text(encoding='utf-8'))['settings']
+    except (OSError, ValueError, KeyError):
+        return 'adaptive'
+    plain = settings.get('LR_SCHEDULER_TYPE') == 'onecycle' and not settings.get('USE_DYNAMIC_SCHEDULER')
+    return 'onecycle' if plain else 'adaptive'
+
+
+def _extra_sources_of(run_dir: Path) -> list[str]:
+    """The optional image sets a run was trained with."""
+    try:
+        used = json.loads((Path(run_dir) / 'run.json').read_text(encoding='utf-8'))['sources']
+    except (OSError, ValueError, KeyError):
+        used = []
+    names = ('static_augmentation_off-centre', 'static_augmentation_blur')
+    return [name for name in names if name in used] or ['none']
+
+
 def _build_cmd(run: dict, args) -> list[str]:
     """Build the train.py subprocess command for one run."""
     cmd = [
@@ -179,6 +200,8 @@ def _build_cmd(run: dict, args) -> list[str]:
         '--train', run['model_name'],
         '--resume', str(run['keras_path']),
         '--initial-epoch', str(run['initial_epoch']),
+        '--recipe', _recipe_of(run['run_dir']),
+        '--extra-source', *_extra_sources_of(run['run_dir']),
     ]
     if args.epochs is not None:
         cmd.extend(['--epochs', str(args.epochs)])

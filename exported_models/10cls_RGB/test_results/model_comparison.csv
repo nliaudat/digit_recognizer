@@ -1,24 +1,8 @@
-Model,Directory,Type,Parameters,Size_KB,Float32_Accuracy,Float32_Accuracy_RealOnly,Uint8_Accuracy,Inference_Time_ms,Inferences_per_second,Tested_Images
-digit_recognizer_v37_teacher_quantized_integer_quant_uint8.tflite,digit_recognizer_v37_teacher_10cls_RGB_TQT_SOFTMAX_0709_1625,softmax (quant),7100000,6705,0.9962,0.9984,0.9962,5.85,171,111646
-digit_recognizer_v16_quantized_integer_quant_uint8.tflite,digit_recognizer_v16_10cls_RGB_TQT_LOGITS_0710_1848,logits (quant),262500,127.7,0.9621,0.9258,0.9618,1.03,973.0,154197
-digit_recognizer_v35_quantized_integer_quant_uint8.tflite,digit_recognizer_v35_10cls_RGB_TQT_SOFTMAX_0703_1605,softmax (quant),582100,372.9,0.9927,0.9985,0.9926,0.88,1139,111646
-digit_recognizer_v24_quantized_integer_quant_uint8.tflite,digit_recognizer_v24_10cls_RGB_TQT_LOGITS_0710_1850,logits (quant),158100,68.7,0.9925,0.9974,0.9873,0.44,2295,111646
-digit_recognizer_v39_quantized_integer_quant_uint8.tflite,digit_recognizer_v39_10cls_RGB_TQT_SOFTMAX_0707_1630,softmax (quant),365700,134.4,0.9922,0.9981,0.9923,0.6,1657,111646
-digit_recognizer_v39_quantized_integer_quant_uint8.tflite,digit_recognizer_v39_10cls_RGB_TQT_LOGITS_0710_1646,logits (quant),365700,134.1,0.9919,0.9981,0.9917,0.55,1813,111646
-digit_recognizer_v38_quantized_integer_quant_uint8.tflite,digit_recognizer_v38_10cls_RGB_TQT_LOGITS_0710_1645,logits (quant),368000,121,0.9913,0.998,0.9911,0.5,1998,111646
-digit_recognizer_v38_quantized_integer_quant_uint8.tflite,digit_recognizer_v38_10cls_RGB_TQT_SOFTMAX_0707_1629,softmax (quant),368100,121.2,0.9913,0.9978,0.9911,0.56,1801,111646
-digit_recognizer_v40_quantized_integer_quant_uint8.tflite,digit_recognizer_v40_10cls_RGB_TQT_LOGITS_0711_1043,logits (quant),105800,51.5,0.9906,0.9966,0.9905,0.23,4385,111646
-digit_recognizer_v40_quantized_integer_quant_uint8.tflite,digit_recognizer_v40_10cls_RGB_TQT_SOFTMAX_0712_1723,softmax (quant),105600,50.4,0.9906,0.9966,0.9903,0.17,5763,111646
-v24_quantized_integer_quant_uint8.tflite,distilled_v24_10cls_RGB_TQT_SOFTMAX_0714_2028,softmax (quant),158100,68.9,0.9899,0.9955,0.9845,2.3,435,111646
-digit_recognizer_v16_quantized_integer_quant_uint8.tflite,digit_recognizer_v16_10cls_RGB_TQT_SOFTMAX_0610_2030,softmax (quant),262500,128.1,0.9862,0.9984,0.9861,0.42,2394,111646
-digit_recognizer_v23_quantized_integer_quant_uint8.tflite,digit_recognizer_v23_10cls_RGB_TQT_LOGITS_0710_1702,logits (quant),145900,61.4,0.9856,0.9971,0.9855,0.3,3301,111646
-digit_recognizer_v24_quantized_integer_quant_uint8.tflite,digit_recognizer_v24_10cls_RGB_TQT_SOFTMAX_0607_1316,softmax (quant),158100,69,0.9848,0.9977,0.9795,0.35,2825,111646
-v23_quantized_integer_quant_uint8.tflite,distilled_v23_10cls_RGB_TQT_SOFTMAX_0715_1818,softmax (quant),145900,61.7,0.9805,0.9943,0.9804,0.32,3122,111646
-digit_recognizer_v23_quantized_integer_quant_uint8.tflite,digit_recognizer_v23_10cls_RGB_TQT_SOFTMAX_0703_1353,softmax (quant),145900,61.7,0.9781,0.9974,0.9779,0.36,2776,111646
-v40_quantized_integer_quant_uint8.tflite,distilled_v40_10cls_RGB_TQT_SOFTMAX_0714_1829,softmax (quant),105600,50.4,0.9731,0.9859,0.972,1.1,907,111646
-digit_recognizer_v3_quantized_integer_quant_uint8.tflite,digit_recognizer_v3_10cls_RGB_TQT_LOGITS_0710_1702,logits (quant),95300,37,0.9729,0.9936,0.9723,0.3,3346,111646
-digit_recognizer_v3_quantized_integer_quant_uint8.tflite,digit_recognizer_v3_10cls_RGB_TQT_SOFTMAX_0607_1315,softmax (quant),95300,37.4,0.9705,0.9952,0.9699,0.23,4424,111646
-v16_quantized_integer_quant_uint8.tflite,distilled_v16_10cls_RGB_TQT_SOFTMAX_0715_1818,softmax (quant),262500,128.0,0.992,0.9972,0.9919,1.57,639.0,111646
-digit_recognizer_v43_quantized_integer_quant_uint8.tflite,digit_recognizer_v43_10cls_RGB_TQT_SOFTMAX_1223_1505,softmax (quant),252400,137.5,0.982,0.9839,0.9819,0.96,1044.0,154197
-digit_recognizer_v40_quantized_integer_quant_uint8.tflite,digit_recognizer_v40_10cls_RGB_TQT_SOFTMAX_1223_1623,softmax (quant),105600,50.4,0.978,0.9764,0.9777,0.22,4626.0,154197
-digit_recognizer_v24_quantized_integer_quant_uint8.tflite,digit_recognizer_v24_10cls_RGB_TQT_SOFTMAX_1223_1622,softmax (quant),159400,68.9,0.9794,0.9796,0.9792,0.38,2613.0,154197
+Model,Directory,Type,Parameters,Size_KB,Float32_Accuracy,Float32_Accuracy_RealOnly,Uint8_Accuracy,Inference_Time_ms,Inferences_per_second,Tested_Images,Split,Same_Split_As_Training,Float32_Exact,Float32_Within_Tenth,Float32_Failed_Inferences,Uint8_Exact,Uint8_Within_Tenth,Uint8_Failed_Inferences
+digit_recognizer_v43_quantized_integer_quant_uint8.tflite,digit_recognizer_v43_10cls_RGB_TQT_SOFTMAX_1225_2022_2,softmax (quant),252400,137.5,0.9801,0.9884,0.9802,0.84,1190.0,154022,all,,0.9801392008933789,0.9801392008933789,0,0.9801586786303256,0.9801586786303256,0
+digit_recognizer_v46_quantized_integer_quant_uint8.tflite,digit_recognizer_v46_10cls_RGB_TQT_SOFTMAX_1225_2023,softmax (quant),194300,94.9,0.9789,0.9881,0.9788,0.71,1408.0,154022,all,,0.9788731479918453,0.9788731479918453,0,0.978834192517952,0.978834192517952,0
+digit_recognizer_v16_quantized_integer_quant_uint8.tflite,digit_recognizer_v16_10cls_RGB_TQT_SOFTMAX_1225_2027,softmax (quant),262500,128.0,0.9776,0.987,0.9777,1.01,991.0,154022,all,,0.9775811247743829,0.9775811247743829,0,0.9777044837750452,0.9777044837750452,0
+digit_recognizer_v24_quantized_integer_quant_uint8.tflite,digit_recognizer_v24_10cls_RGB_TQT_SOFTMAX_1225_2027,softmax (quant),159400,68.9,0.9702,0.9816,0.9703,0.31,3256.0,154022,all,,0.9702380179454883,0.9702380179454883,0,0.9702769734193817,0.9702769734193817,0
+digit_recognizer_v40_quantized_integer_quant_uint8.tflite,digit_recognizer_v40_10cls_RGB_TQT_SOFTMAX_1225_2025,softmax (quant),105600,50.4,0.9696,0.9819,0.9694,0.17,5733.0,154022,all,,0.969562789731337,0.969562789731337,0,0.9694004752567815,0.9694004752567815,0
+digit_recognizer_v23_quantized_integer_quant_uint8.tflite,digit_recognizer_v23_10cls_RGB_TQT_SOFTMAX_1224_1547,softmax (quant),145900,61.7,0.9612,0.9767,0.9611,0.3,3285.0,154022,all,,0.9611678851073223,0.9611678851073223,0,0.9611159444754646,0.9611159444754646,0
+digit_recognizer_v3_quantized_integer_quant_uint8.tflite,digit_recognizer_v3_10cls_RGB_TQT_SOFTMAX_1224_1548,softmax (quant),95300,37.3,0.9493,0.9715,0.9491,0.22,4478.0,154022,all,,0.9493124358857825,0.9493124358857825,0,0.9490916882003869,0.9490916882003869,0

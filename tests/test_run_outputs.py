@@ -215,7 +215,7 @@ def _only_run(folder):
 @pytest.mark.parametrize("logits", [False, True], ids=["softmax", "logits"])
 def test_training_then_held_out_benchmark(quick_training, monkeypatch, logits):
     monkeypatch.setattr(params, "USE_LOGITS", logits)
-    model, _, out = train.train_model(full_analysis=False)
+    model, _, out = train.train_model(full_analysis=False, no_cleanup=True)
     assert model is not None
     out = _only_run(quick_training)
     assert ("LOGITS" if logits else "SOFTMAX") in out.name
@@ -266,6 +266,17 @@ def _tflite(model, path):
     converter.inference_input_type = converter.inference_output_type = tf.uint8
     path.write_bytes(converter.convert())
     return str(path)
+
+
+def test_completed_run_removes_leftovers(quick_training):
+    model, _, _ = train.train_model(full_analysis=False)
+    assert model is not None
+    out = _only_run(quick_training)
+    for name in ("training_state.json", "training_state_optimizer.npy", "assets", "variables",
+                 "tensorboard_logs"):
+        assert not (out / name).exists(), name
+    assert not list(out.glob("predictions_*.npz"))
+    assert (out / "best_model.keras").exists() and (out / "training_log.csv").exists()
 
 
 def test_softmax_and_logits_are_a_fair_pair(quick_training, monkeypatch):

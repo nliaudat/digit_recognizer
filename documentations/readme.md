@@ -3,9 +3,10 @@
 Start with the [main readme](../readme.md) for a first prediction.
 
 ## Use a model
+- [Download the trained models](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models)
 - [Model reference](models_reference.md): every model, its results, and which one to choose. Also RGB against grayscale.
 - [Model files](model_files.md): which exported file goes on which chip.
-- [Published models](huggingface_publishing.md): what is on Hugging Face, and why.
+- [Hugging Face](huggingface_publishing.md): the July 2026 models and the dataset published there.
 
 ## Train and export
 - [Training guide](training_guide.md): settings, training, fine-tuning, retraining on bad predictions, tuning.
