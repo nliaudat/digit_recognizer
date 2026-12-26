@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "optimizer_weights_file": "training_state_optimizer.npy",
+  "controller_states": {}
+}
