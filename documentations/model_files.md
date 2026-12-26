@@ -7,6 +7,13 @@ name, for example `digit_recognizer_v43`.
 - `10cls_RGB`, `10cls_GRAY`: whole digits, 0-9.
 - `100cls_RGB`, `100cls_GRAY`: digits with tenths, 0.0-9.9. Class `n` means `n / 10`.
 
+## Download
+
+The trained models are in [`exported_models/`](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models)
+of this repository. Open the folder of your class count, then the folder of the run.
+A run folder name ends with the date and time of the training, so it changes when a
+model is trained again.
+
 ## For the ESP32 (TensorFlow Lite Micro)
 
 **Use `full_models/tflite_micro/<model>_quantized_integer_quant_uint8.tflite`.**

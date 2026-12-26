@@ -6,19 +6,20 @@
 
 You give a model the picture of one digit. It answers with the digit and a score for each possible answer. The models are small (50 to 140 KB) and work with TensorFlow Lite Micro and ESP-DL.
 
-**[Download the trained models](https://huggingface.co/nliaudat/digit-recognizer)** · **[Read the documentation](documentations/readme.md)**
+**[Download the trained models](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models)** · **[Read the documentation](documentations/readme.md)**
 
 ## Which model should I use?
 
 | I want | Model | File size | Accuracy* |
 |---|---|---|---|
-| A good start: small and fast | [`10cls/v40`](https://huggingface.co/nliaudat/digit-recognizer/tree/main/10cls/v40) | 50 KB | 99.0% |
-| The best accuracy | [`10cls/v16`](https://huggingface.co/nliaudat/digit-recognizer/tree/main/10cls/v16) | 128 KB | 99.4% |
-| Tenths too, when a digit is between two numbers (0.0 to 9.9) | [`100cls/v16`](https://huggingface.co/nliaudat/digit-recognizer/tree/main/100cls/v16) | 139 KB | 96.1% |
+| A good start: small and fast | [`10cls v40`](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/10cls_RGB/digit_recognizer_v40_10cls_RGB_TQT_SOFTMAX_1225_2025) | 50 KB | 96.9% |
+| The best accuracy | [`10cls v43`](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/10cls_RGB/digit_recognizer_v43_10cls_RGB_TQT_SOFTMAX_1225_2022_2) | 137 KB | 98.0% |
+| Nearly the best, at a smaller size | [`10cls v46`](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/10cls_RGB/digit_recognizer_v46_10cls_RGB_TQT_SOFTMAX_1225_2023) | 95 KB | 97.8% |
+| Tenths too, when a digit is between two numbers (0.0 to 9.9) | [`100cls v46`](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v46_100cls_RGB_TQT_SOFTMAX_1225_2032) | 106 KB | 81.0% exact, 98.0% within 0.1 |
 
-\* Measured on a PC over the project's whole image collection, training images included. **Expect less on a meter the model has never seen.**
+\* Measured on a PC on pictures kept out of training, but from the same collection of meters. **Expect less on a meter the model has never seen.**
 
-All models and results are in the [model reference](documentations/models_reference.md).
+All files are in [`exported_models/`](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models), one folder per training run. All models and results are in the [model reference](documentations/models_reference.md).
 
 ## Try it on your computer
 
@@ -30,7 +31,7 @@ You need Python 3.12 and a picture of a single digit, cropped like the boxes abo
    pip install tensorflow==2.20.0 opencv-python==4.10.0.84 numpy==1.26.4
    ```
 
-2. Download the [v40 model file](https://huggingface.co/nliaudat/digit-recognizer/resolve/main/10cls/v40/digit_recognizer_v40_quantized_integer_quant_uint8.tflite) into the same folder as your picture.
+2. Download the [v40 model file](https://github.com/nliaudat/digit_recognizer/raw/main/exported_models/10cls_RGB/digit_recognizer_v40_10cls_RGB_TQT_SOFTMAX_1225_2025/digit_recognizer_v40_quantized_integer_quant_uint8.tflite) into the same folder as your picture.
 
 3. Save this as `read_digit.py` and run `python read_digit.py`:
 

@@ -59,7 +59,7 @@ You can override the `MODEL_ARCHITECTURE` dynamically using arguments, which all
 
 - `--recipe {onecycle,adaptive}`: Loss, learning-rate schedule and epoch limit together.
   - `onecycle`: cross-entropy, one learning-rate cycle, 60 epochs. **Default for 10 classes since 2026-12-25.** Same as `--no-focal-loss --no-dynamic-scheduler --lr-scheduler onecycle --epochs 60`.
-  - `adaptive`: the settings of `config/`, with the focal loss controller, the dynamic scheduler and up to 250 epochs. Default for 100 classes, where `onecycle` is not tested yet.
+  - `adaptive`: the settings of `config/`, with the focal loss controller, the dynamic scheduler and up to 250 epochs. Default for 100 classes, where `onecycle` has not been compared with it yet.
 
   Over 3 seeds, both gave the same 10-class accuracy within 0.2 points (v16, v40, v46). Single options such as `--epochs` or `--lr-scheduler` override the recipe.
 - `--extra-source NAME [NAME ...]`: Choose the sets of off-centre and blurred training images: `static_augmentation_off-centre`, `static_augmentation_blur` or `none`. **Both are used by default**, with 10 classes since 2026-12-25 and with 100 since 2026-12-26. Validation and test images stay the same.
@@ -74,8 +74,9 @@ With 100 classes, `dryad_wordwheel`, `scut_wmn` and `ufpr_amr` are used for trai
 ### Output
 Models are heavily processed and exported to the `exported_models/` directory, saving:
 - `best_model.keras`
-- `<model>_quantized.tflite`
-- `<model>_float.tflite`
+- `<model>_quantized_integer_quant_uint8.tflite`
+- `<model>_float32.tflite`
+- With TQT, the ESP-DL files (see [Model files](model_files.md)).
 - A visual training history plot.
 - `training_log.csv`: one row per epoch, with the loss and learning-rate phase it was trained with (`focal_gamma`, `loss_phase`, `lr_phase`).
 - `run.json`: seeds, code version, all settings, library versions, GPU, split sizes and hashes, best epoch, duration, and exact accuracy of the float and TFLite models. It is written at the start, so an interrupted run keeps its settings. `status` is `running`, `completed`, `failed` or `interrupted`.

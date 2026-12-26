@@ -2,7 +2,11 @@
 
 Published 2026-12-22, public: https://huggingface.co/nliaudat/digit-recognizer
 
-The model card on the Hub is the reference for users. This file records the choices behind it.
+The model card on the Hub describes the files there. This file records the choices behind it.
+
+**The current models are downloaded from [`exported_models/`](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models)
+on GitHub, not from the Hub.** The Hub still holds the July 2026 runs. Their folders are no
+longer in `exported_models/`; they remain in the git history. Sections 1 and 2 describe those runs.
 
 ## 1. Which models
 
@@ -29,9 +33,10 @@ Leave out:
 - v37 teacher: 6.7 MB, not an ESP32 model.
 - Distilled v16/v23/v24/v40: none is the best choice at its size.
 
-## 2. Accuracy is not held-out
+## 2. Accuracy of the July runs is not held-out
 
-The model card says so. The reasons:
+The model card says so. Runs made since December 2026 use a split that keeps each original
+image on one side (`utils/grouped_split.py`). The reasons for the July runs:
 
 - `benchmark/data.py` evaluates on every image of every data source, training images included.
 - `utils/multi_source_loader.py` upsamples by weight (repeats with replacement) **before**
