@@ -144,10 +144,13 @@ def write_image(path, image):
         raise OSError(f"cannot write {path}")
 
 
-def generate(kind, datasets=DATASETS, output_root=DATASETS, weights=None, total=None, seed=42):
-    """Write one set, in place of an earlier version of it. Returns {classes: {source: images}}."""
+def build(target, kind, start_source, datasets=DATASETS, weights=None, total=0, seed=42):
+    """Write one set, in place of an earlier version of it. Returns {classes: {source: images}}.
+
+    start_source(source, names, labels, rng) returns make(name, image, made), which gives
+    (pattern of the file name, new image) or None if it can make nothing from this image.
+    """
     weights = weights or source_weights()
-    total = TOTALS[kind] if total is None else total
     datasets = Path(datasets)
     labels = {s: {c: read_labels(datasets / s / f"labels_{c}.txt") for c in CLASSES} for s in weights[10]}
     missing = [s for s in weights[10] if not labels[s][10]]
@@ -155,8 +158,7 @@ def generate(kind, datasets=DATASETS, output_root=DATASETS, weights=None, total=
         raise FileNotFoundError(f"No 10-class labels in {datasets} for: {', '.join(missing)}")
     quota = quotas(labels, weights, total)
 
-    augment = Augmenter() if kind == "static" else None
-    target = Path(output_root) / FOLDERS[kind]
+    target = Path(target)
     building = target.with_name(target.name + "_building")
     if building.exists():
         shutil.rmtree(building)
@@ -170,10 +172,7 @@ def generate(kind, datasets=DATASETS, output_root=DATASETS, weights=None, total=
         random.seed(f"{source_seed}")                  # the augmentations use the global generators
         np.random.seed(source_seed)
         names = sorted(set(labels[source][10]) | set(labels[source][100]))
-        if augment:
-            augment.use(source)
-        else:
-            partners = partner_finder(names, labels[source])
+        make = start_source(source, names, labels[source], rng)
         need = {c: quota[c][source] for c in CLASSES}
         made, numbered = 0, Counter()                  # a.jpg and a.png must not get one name
         while any(need.values()):                      # every original once before any a second time
@@ -187,22 +186,12 @@ def generate(kind, datasets=DATASETS, output_root=DATASETS, weights=None, total=
                 if image is None:
                     print(f"⚠️  {source}: cannot read {name}, skipped")
                     continue
+                new = make(name, image, made)
+                if new is None:
+                    continue
+                pattern, result = new
                 stem = name.rsplit(".", 1)[0]
-                if augment:
-                    new_name = f"{stem}_{numbered[stem]:03d}_aug.jpg"
-                    result = augment(image, invert=made % 2 == 1)
-                else:
-                    others = partners(name)
-                    if not others:
-                        continue
-                    other = cv2.imread(str(datasets / source / "images" / others[rng.integers(len(others))]))
-                    if other is None:
-                        continue
-                    share = rng.beta(MIXUP_ALPHA, MIXUP_ALPHA)
-                    share = max(share, 1 - share)      # the label is that of the stronger image
-                    new_name = f"{stem}_mixup_{numbered[stem]:03d}.jpg"
-                    result = cv2.addWeighted(cv2.resize(image, (20, 32)), share,
-                                             cv2.resize(other, (20, 32)), 1 - share, 0)
+                new_name = pattern.format(stem=stem, number=numbered[stem])
                 write_image(building / "images" / new_name, result)
                 made += 1
                 numbered[stem] += 1
@@ -223,6 +212,35 @@ def generate(kind, datasets=DATASETS, output_root=DATASETS, weights=None, total=
     os.replace(building, target)
     print(f"✅ {target}: {len(rows[10])} with a 10-class label, {len(rows[100])} with a 100-class label")
     return counts
+
+
+def generate(kind, datasets=DATASETS, output_root=DATASETS, weights=None, total=None, seed=42):
+    """Write static_augmentation or static_augmentation_mixup."""
+    augment = Augmenter() if kind == "static" else None
+
+    def augmented(source, names, labels, rng):
+        augment.use(source)
+        return lambda name, image, made: ("{stem}_{number:03d}_aug.jpg", augment(image, invert=made % 2 == 1))
+
+    def mixed(source, names, labels, rng):
+        partners = partner_finder(names, labels)
+
+        def make(name, image, made):
+            others = partners(name)
+            if not others:
+                return None
+            other = cv2.imread(str(Path(datasets) / source / "images" / others[rng.integers(len(others))]))
+            if other is None:
+                return None
+            share = rng.beta(MIXUP_ALPHA, MIXUP_ALPHA)
+            share = max(share, 1 - share)              # the label is that of the stronger image
+            return "{stem}_mixup_{number:03d}.jpg", cv2.addWeighted(
+                cv2.resize(image, (20, 32)), share, cv2.resize(other, (20, 32)), 1 - share, 0)
+
+        return make
+
+    return build(Path(output_root) / FOLDERS[kind], kind, augmented if augment else mixed,
+                 datasets, weights, TOTALS[kind] if total is None else total, seed)
 
 
 def main(kinds=tuple(TOTALS)):

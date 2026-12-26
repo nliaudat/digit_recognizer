@@ -111,6 +111,10 @@ Settings come from `augmentation_params_<source>.json`, or from the `real_integr
 
 ---
 
+`generate_offcentre_blur_datasets.py` makes the off-centre and blurred sets, 14,500 images each, from the same sources with the same shares.
+
+---
+
 ## 4. Static Mixup (`generate_augmented_dataset.py --only mixup`)
 
 | Parameter | Value |

@@ -36,13 +36,15 @@ def meter(tmp_path):
 
 def _generate(root, out, **options):
     out.mkdir(exist_ok=True)
-    return {kind: tool.generate(kind, datasets=root, output_root=out, sources=("meter",), **options) for kind in tool.KINDS}
+    weights = {10: {"meter": 1.0}, 100: {"meter": 1.0}}
+    return {kind: tool.generate(kind, datasets=root, output_root=out, weights=weights, **options) for kind in tool.KINDS}
 
 
 def test_labels_names_and_repeatability(meter):
     root, ten, hundred = meter
-    assert _generate(root, root / "a", per_source=120) == {"off-centre": 120, "blur": 120}
-    _generate(root, root / "b", per_source=120)
+    counts = _generate(root, root / "a", total=120)
+    assert counts == {kind: {10: {"meter": 120}, 100: {"meter": 120}} for kind in tool.KINDS}
+    _generate(root, root / "b", total=120)
     for kind, (tag, _) in tool.KINDS.items():
         a, b = (root / x / f"static_augmentation_{kind}" for x in "ab")
         for classes, truth in ((10, ten), (100, hundred)):
@@ -54,7 +56,7 @@ def test_labels_names_and_repeatability(meter):
                 assert is_augmented(name) and group_key(name) == group_key(original)
                 assert (a / "images" / name).read_bytes() == (b / "images" / name).read_bytes()
                 assert cv2.imread(str(a / "images" / name)).shape == (32, 20, 3)
-        assert len(os.listdir(a / "images")) == len(tool.read_labels(a / "labels_10.txt")) == 120
+        assert len(tool.read_labels(a / "labels_10.txt")) == len(tool.read_labels(a / "labels_100.txt")) == 120
 
 
 def test_a_digit_moves_sideways_and_stays_at_its_height():
@@ -71,7 +73,7 @@ def test_a_digit_moves_sideways_and_stays_at_its_height():
 
 def test_extra_sets_only_add_training_images(meter, monkeypatch):
     root, *_ = meter
-    _generate(root, root)
+    _generate(root, root, total=200)
     monkeypatch.chdir(root)
     source = {"type": "label_file", "labels": "labels_10.txt", "weight": 1.0}
     for name, value in {
