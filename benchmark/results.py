@@ -1087,6 +1087,32 @@ def generate_iot_recommendation_section(f, df):
                 f"Trade-off: {smallest_adequate['Float32_Accuracy']:.3f} accuracy\n\n")
 
 
+HARDWARE_TIMINGS_CSV = os.path.join(os.path.dirname(__file__), "hardware_timings.csv")
+
+
+def measured_timings(df):
+    """Board inference times for the models in df.
+
+    Returns the boards that have at least one time, and {df index: {board: ms}}.
+    A time belongs to a model when its architecture, class count and color mode
+    match the start of the model's directory name.
+    """
+    timings = {index: {} for index in df.index}
+    boards = []
+    if 'Directory' not in df.columns or not os.path.exists(HARDWARE_TIMINGS_CSV):
+        return boards, timings
+
+    with open(HARDWARE_TIMINGS_CSV, newline='', encoding='utf-8') as f:
+        for entry in csv.DictReader(f):
+            prefix = f"{entry['Architecture']}_{entry['Classes']}cls_{entry['Color']}_"
+            for index, directory in df['Directory'].items():
+                if str(directory).startswith(prefix):
+                    timings[index][entry['Board']] = entry['Inference_Time_ms']
+                    if entry['Board'] not in boards:
+                        boards.append(entry['Board'])
+    return sorted(boards), timings
+
+
 def generate_markdown_report(csv_path, graph_paths, results, quantized_only=True,
                              use_all_datasets=True, test_images_count=0,
                              output_dir=None, simulate_esp32=False):
@@ -1156,14 +1182,22 @@ def generate_markdown_report(csv_path, graph_paths, results, quantized_only=True
 
         # Detailed Results
         f.write("## 📋 Detailed Results\n\n")
-        f.write("| Model | Size (KB) | Float32 Acc | Inf/s | Parameters | IoT Score |\n")
-        f.write("|-------|-----------|-------------|-------|------------|-----------|\n")
         scored_df = iot_analysis['all_scores']
-        for _, row in scored_df.iterrows():
+        boards, timings = measured_timings(df.loc[scored_df.index])
+        f.write("| Model | Size (KB) | Float32 Acc | Inf/s | Parameters | IoT Score |"
+                + "".join(f" {board} (ms) |" for board in boards) + "\n")
+        f.write("|-------|-----------|-------------|-------|------------|-----------|"
+                + "".join("---|" for _ in boards) + "\n")
+        for index, row in scored_df.iterrows():
             parameters = row.get('Parameters', 'N/A')
             f.write(f"| {row['Model']} | {row['Size_KB']:.1f} | {row['Float32_Accuracy']:.3f} | "
-                    f"{row['Inferences_per_second']:.0f} | {parameters} | {row['iot_score']:.3f} |\n")
+                    f"{row['Inferences_per_second']:.0f} | {parameters} | {row['iot_score']:.3f} |"
+                    + "".join(f" {timings[index].get(board, '—')} |" for board in boards) + "\n")
         f.write("\n")
+        if boards:
+            f.write("The board columns are inference times measured on real hardware "
+                    "(`benchmark/hardware_timings.csv`); — means not measured. "
+                    "Inf/s is measured on the PC and the IoT Score does not use the board times.\n\n")
 
         generate_iot_recommendation_section(f, df)
         f.write("---\n")

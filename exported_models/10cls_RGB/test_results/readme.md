@@ -39,15 +39,17 @@
 
 ## 📋 Detailed Results
 
-| Model | Size (KB) | Float32 Acc | Inf/s | Parameters | IoT Score |
-|-------|-----------|-------------|-------|------------|-----------|
-| digit_recognizer_v3_quantized_integer_quant_uint8.tflite | 37.3 | 0.949 | 4478 | 95300 | 0.941 |
-| digit_recognizer_v40_quantized_integer_quant_uint8.tflite | 50.4 | 0.970 | 5733 | 105600 | 0.917 |
-| digit_recognizer_v23_quantized_integer_quant_uint8.tflite | 61.7 | 0.961 | 3285 | 145900 | 0.786 |
-| digit_recognizer_v24_quantized_integer_quant_uint8.tflite | 68.9 | 0.970 | 3256 | 159400 | 0.771 |
-| digit_recognizer_v46_quantized_integer_quant_uint8.tflite | 94.9 | 0.979 | 1408 | 194300 | 0.666 |
-| digit_recognizer_v43_quantized_integer_quant_uint8.tflite | 137.5 | 0.980 | 1190 | 252400 | 0.623 |
-| digit_recognizer_v16_quantized_integer_quant_uint8.tflite | 128.0 | 0.978 | 991 | 262500 | 0.621 |
+| Model | Size (KB) | Float32 Acc | Inf/s | Parameters | IoT Score | ESP32 (ms) | ESP32-S3 (ms) |
+|-------|-----------|-------------|-------|------------|-----------|---|---|
+| digit_recognizer_v3_quantized_integer_quant_uint8.tflite | 37.3 | 0.949 | 4478 | 95300 | 0.941 | — | — |
+| digit_recognizer_v40_quantized_integer_quant_uint8.tflite | 50.4 | 0.970 | 5733 | 105600 | 0.917 | 890 | — |
+| digit_recognizer_v23_quantized_integer_quant_uint8.tflite | 61.7 | 0.961 | 3285 | 145900 | 0.786 | — | — |
+| digit_recognizer_v24_quantized_integer_quant_uint8.tflite | 68.9 | 0.970 | 3256 | 159400 | 0.771 | 2200 | 270 |
+| digit_recognizer_v46_quantized_integer_quant_uint8.tflite | 94.9 | 0.979 | 1408 | 194300 | 0.666 | 3100 | — |
+| digit_recognizer_v43_quantized_integer_quant_uint8.tflite | 137.5 | 0.980 | 1190 | 252400 | 0.623 | — | 420 |
+| digit_recognizer_v16_quantized_integer_quant_uint8.tflite | 128.0 | 0.978 | 991 | 262500 | 0.621 | — | — |
+
+The board columns are inference times measured on real hardware (`benchmark/hardware_timings.csv`); — means not measured. Inf/s is measured on the PC and the IoT Score does not use the board times.
 
 ## 💡 IoT-Specific Recommendations
 
