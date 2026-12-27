@@ -73,8 +73,9 @@ the configuration.
 
 ## Limits
 
-- **v24 does not work with that component.** Its normalization stays in float, so
-  the exported model has a float input, and the component needs int8 or int16.
+- **Old v24 files do not work with that component.** v24 files made with
+  `esp-ppq` 1.2.11 have a float input, and the component needs int8 or int16.
+  `esp-ppq` 1.3.18 gives an int8 input: export them again.
 - **Accuracy:** `bench_predict.py` does not measure `.espdl` files. Check the
   readings on your board.
 - **Boards:** the list of chips above comes from the libraries. It is not a list
