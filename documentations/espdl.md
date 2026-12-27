@@ -73,9 +73,13 @@ the configuration.
 
 ## Limits
 
-- **Old v24 files do not work with that component.** v24 files made with
-  `esp-ppq` 1.2.11 have a float input, and the component needs int8 or int16.
-  `esp-ppq` 1.3.18 gives an int8 input: export them again.
+- **v24 does not work with that component**, and exporting it again does not help.
+  The component needs an int8 or int16 input with the channels last. Files made
+  with `esp-ppq` 1.2.11 have a float input. `esp-ppq` 1.3.18 gives an int8 input, but
+  its shape is `1 x 3 x 32 x 20` (channels first), which the component refuses.
+- **Exporting v24 for other firmware:** `--keras` fails, because Keras does not load
+  the `Lambda` layer in its `best_model.keras`. Start from the ONNX file of the run:
+  replace `--keras ...` with `--onnx path/to/digit_recognizer_v24.onnx --skip_onnx_export`.
 - **Accuracy:** `bench_predict.py` does not measure `.espdl` files. Check the
   readings on your board.
 - **Boards:** the list of chips above comes from the libraries. It is not a list

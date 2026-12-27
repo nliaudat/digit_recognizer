@@ -34,12 +34,14 @@ RGB, TQT, softmax, uint8 TFLite, 9,841 held-out images. One training run per mod
 
 Same export, 5,537 held-out images. "Within 0.1" also counts an answer one step away. All four used the `onecycle` recipe for up to 60 epochs, without the off-centre and blurred sets.
 
-| Model | Size KB | Exact % | Within 0.1 % |
-|---|---|---|---|
-| [v46](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v46_100cls_RGB_TQT_SOFTMAX_1225_2032) | 105.8 | 80.96 | 98.01 |
-| [v24](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v24_100cls_RGB_TQT_SOFTMAX_1225_2032) | 434.5 | 80.60 | 98.01 |
-| [v16](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v16_100cls_RGB_TQT_SOFTMAX_1225_2030) | 138.9 | 80.15 | 97.78 |
-| [v40](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v40_100cls_RGB_TQT_SOFTMAX_1225_2032) | 57.1 | 78.69 | 97.15 |
+Each figure is the mean of three training runs (seeds 1, 2 and 3). v24 and v46 are level: the gap between them is smaller than the spread between runs of the same model.
+
+| Model | Size KB | Exact %, mean | Exact %, lowest to highest | Within 0.1 %, mean | Run of each seed |
+|---|---|---|---|---|---|
+| v24 | 434.5 | 80.94 | 80.60 to 81.27 | 98.05 | [1](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v24_100cls_RGB_TQT_SOFTMAX_1225_2032), [2](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v24_100cls_RGB_TQT_SOFTMAX_1226_0918), [3](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v24_100cls_RGB_TQT_SOFTMAX_1226_0918_2) |
+| v46 | 105.8 | 80.78 | 80.17 to 81.22 | 98.06 | [1](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v46_100cls_RGB_TQT_SOFTMAX_1225_2032), [2](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v46_100cls_RGB_TQT_SOFTMAX_1226_0917), [3](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v46_100cls_RGB_TQT_SOFTMAX_1226_0917_2) |
+| v16 | 138.9 | 80.34 | 80.08 to 80.80 | 97.77 | [1](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v16_100cls_RGB_TQT_SOFTMAX_1225_2030), [2](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v16_100cls_RGB_TQT_SOFTMAX_1226_0916), [3](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v16_100cls_RGB_TQT_SOFTMAX_1226_0917) |
+| v40 | 57.1 | 79.03 | 78.69 to 79.39 | 97.28 | [1](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v40_100cls_RGB_TQT_SOFTMAX_1225_2032), [2](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v40_100cls_RGB_TQT_SOFTMAX_1226_0917), [3](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v40_100cls_RGB_TQT_SOFTMAX_1226_0918) |
 
 The [v37 teacher](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v37_teacher_100cls_RGB_TQT_SOFTMAX_0709_1625) (PC only, 6.8 MB) is also in the folder. It is a July run with a different split, so its figure is not listed here.
 
@@ -51,7 +53,7 @@ The [v37 teacher](https://github.com/nliaudat/digit_recognizer/tree/main/exporte
 | Accuracy for the size | v46 | 97.8 % at 94.9 KB |
 | Small, 10 classes | v40 | 96.9 % at 50.4 KB |
 | Smallest | v3 | 95.8 % at 37.3 KB |
-| 100 classes | v46 | 81.0 % exact, 98.0 % within 0.1, at 105.8 KB |
+| 100 classes | v46 | 80.8 % exact, 98.1 % within 0.1 (mean of three runs), at 105.8 KB: level with v24 at a quarter of the size |
 | Grayscale | v16 or v19 (10 classes) | 98.4 % in April (not held out); nothing newer |
 | Distillation teacher | v37 | best July accuracy |
 
@@ -755,7 +757,7 @@ No benchmark result.
 - Head of v43: one weight per position instead of average pooling.
 - Same TFLite operators as v43. At 10 classes the uint8 and 8-bit ESP-DL files are each about 95 KB. None has run on a chip yet.
 
-December 2026: 97.85 % at 94.9 KB (10 classes); 80.96 % exact at 105.8 KB (100 classes, 64,012 parameters).
+December 2026: 97.85 % at 94.9 KB (10 classes); 80.78 % exact at 105.8 KB (100 classes, mean of three runs, 64,012 parameters).
 
 Before the full training, a comparison of the models with each other gave the figures below. They come from a short comparison on 2026-12-23: 10 epochs on 50,000 images, cross-entropy, 8,000 validation images, float models.
 
