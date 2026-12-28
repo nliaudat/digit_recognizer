@@ -771,6 +771,17 @@ Before the full training, a comparison of the models with each other gave the fi
 
 **An earlier v46** (commits `0606b679a` to `0d827b0c3`) had extra depthwise branches in training, folded at export. They did not help and were removed. Do not mix its runs with those of the current v46: their `model_summary.txt` lists `RepDepthwiseConv2D` layers, and their `.keras` files no longer load. In between, the current design was called v47.
 
+### v48: position-aware teacher
+
+**Source:** [`models/digit_recognizer_v48_teacher.py`](../models/digit_recognizer_v48_teacher.py)
+
+**Parameters:** RGB 5,117,146 (10 classes), 5,163,316 (100). Grayscale 5,115,994 (10), 5,162,164 (100).
+
+- PC only. The blocks of v37, with the feature map kept at 8×5 instead of 4×3.
+- Head of v43: one weight per position instead of average pooling.
+
+No benchmark result. Whether it is a better teacher than v37 is not known.
+
 ### original_haverland: reference baseline
 
 **Source:** [`models/original_haverland.py`](../models/original_haverland.py), [`models/cnn32.py`](../models/cnn32.py)
