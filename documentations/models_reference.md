@@ -55,7 +55,7 @@ The [v37 teacher](https://github.com/nliaudat/digit_recognizer/tree/main/exporte
 | Smallest | v3 | 95.8 % at 37.3 KB |
 | 100 classes | v46 | 80.8 % exact, 98.1 % within 0.1 (mean of three runs), at 105.8 KB: level with v24 at a quarter of the size |
 | Grayscale | v16 or v19 (10 classes) | 98.4 % in April (not held out); nothing newer |
-| Distillation teacher | v37 | best July accuracy |
+| Distillation teacher | v37, after retraining | Best July accuracy, but that score is not held out and there is no 10-class run on the current split. Retrain it and compare it with v43 (98.0 %) first. [v48](#v48-position-aware-teacher) is an untested alternative. |
 
 None of the December files has been run on a chip.
 
@@ -807,5 +807,5 @@ Kept in [`models/_tested_but_rejected/`](../models/_tested_but_rejected/). No cu
 - No results found for v33, v34 or v36.
 - v27, v28 and v29 have April results only.
 - Current v39 (both tasks) has no results.
-- v44 and v45 have no results.
+- v44, v45 and v48 have no results.
 - The grayscale columns of the [overview](#overview-accuracy-and-size-by-classes-and-colour) come from the February 2026 summary and are higher or lower than the April figures here.
