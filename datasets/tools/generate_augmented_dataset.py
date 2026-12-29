@@ -78,7 +78,8 @@ def quotas(labels, weights, total):
     """{classes: {source: number of images}}, proportional to labelled images x weight."""
     result = {}
     for classes in CLASSES:
-        effective = {s: len(labels[s][classes]) * w for s, w in weights[classes].items()}
+        # a source of one class count only gets no images for the other
+        effective = {s: len(labels[s][classes]) * weights[classes].get(s, 0) for s in labels}
         whole = sum(effective.values())
         result[classes] = {s: round(total * e / whole) if whole else 0 for s, e in effective.items()}
     return result

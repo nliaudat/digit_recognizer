@@ -11,6 +11,9 @@ def test_copies_share_a_group():
     assert group_key("1.0_742bd222_000_aug_sh.jpg") == group_key("1.0_742bd222.jpg")
     assert group_key("3.0_dryad6_train1126_w1.jpg") == group_key("0.0_dryad6_train1126_w0.jpg")
     assert group_key("5.0_ufpr_train-0_1089_w3.jpg") == "ufpr_train-0_1089"
+    # public_meters: pub = photos that belong together, p = one photo, w = wheel
+    assert group_key("3.0_pub00012_p00034_w1.png") == group_key("7.0_pub00012_p00035_w10_000_aug.jpg") == "pub00012"
+    assert group_key("3.0_pub00012_p00034_w1.png") != group_key("3.0_pub00013_p00036_w1.png")
     assert is_augmented("a_000_aug_cj.jpg") and is_augmented("a_mixup_1.jpg")
     assert not is_augmented("3.0_scut_00002_w1.jpg")
 

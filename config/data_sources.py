@@ -41,8 +41,9 @@ del _config_mod
 # dryad_wordwheel                 19 872   x 0.75   14 904     Real / other meters
 # scut_wmn                        16 548   x 0.5     8 274     Real / other meters
 # ufpr_amr                         6 131   x 0.5     3 065     Real / other meters
+# public_meters                   72 287   x 0.5    36 143     Real / other meters
 # ------------------------------ ------- -------- ----------- --------------------
-# TOTAL (10 classes)                               164 384     about half synthetic
+# TOTAL (10 classes)                               200 527     about 40 % synthetic
 #
 # Weights below 1 take a random subset; no new source is repeated.
 # 100 classes: the three public sets have no true tenth. Their labels_100 were
@@ -121,6 +122,17 @@ DATA_SOURCES += [
         ('ufpr_amr', 0.5, 0.5),          # electricity meters; non-commercial research licence
     )
 ]
+
+# 72 287 wheels of ten public meter sets, one version of each photo (see its README.txt).
+# Whole digits only, so 10 classes only.
+if NB_CLASSES == 10:
+    DATA_SOURCES.append({
+        'name': 'public_meters',
+        'type': 'label_file',
+        'labels': 'labels_10_shuffle.txt',
+        'path': 'datasets/public_meters',
+        'weight': 0.5,  # many blurred wheels, some wrong labels
+    })
 
 # train.py uses them by default; --extra-source chooses others, or none.
 # Made by datasets/tools/generate_offcentre_blur_datasets.py

@@ -43,6 +43,8 @@ Each figure is the mean of three training runs (seeds 1, 2 and 3). v24 and v46 a
 | v16 | 138.9 | 80.34 | 80.08 to 80.80 | 97.77 | [1](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v16_100cls_RGB_TQT_SOFTMAX_1225_2030), [2](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v16_100cls_RGB_TQT_SOFTMAX_1226_0916), [3](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v16_100cls_RGB_TQT_SOFTMAX_1226_0917) |
 | v40 | 57.1 | 79.03 | 78.69 to 79.39 | 97.28 | [1](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v40_100cls_RGB_TQT_SOFTMAX_1225_2032), [2](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v40_100cls_RGB_TQT_SOFTMAX_1226_0917), [3](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v40_100cls_RGB_TQT_SOFTMAX_1226_0918) |
 
+v43 is not in this table. Its two runs so far ([seed 1](../exported_models/100cls_RGB/digit_recognizer_v43_100cls_RGB_TQT_SOFTMAX_1228_1257), [seed 3](../exported_models/100cls_RGB/digit_recognizer_v43_100cls_RGB_TQT_SOFTMAX_1228_1259_2)) also trained on the off-centre and blurred sets (156,598 training images against 130,813) and were tested on 5,538 images, so their figures cannot be ranked against the ones above: 81.16 % exact (81.13 to 81.18), 98.10 % within 0.1, 148.4 KB.
+
 The [v37 teacher](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v37_teacher_100cls_RGB_TQT_SOFTMAX_0709_1625) (PC only, 6.8 MB) is also in the folder. It is a July run with a different split, so its figure is not listed here.
 
 ## Which to use
@@ -729,7 +731,7 @@ April 2026 benchmark: no result.
 - Conv(16) → 6 inverted residuals (24, 24, 40, 40, 48, 48) → 1×1 Conv(96) → depthwise convolution over the whole 8×5 map → Dense.
 - One weight per position instead of average pooling, because where the digit sits matters.
 
-December 2026: 98.00 % at 137.5 KB (10 classes). No 100-class run in `exported_models/`.
+December 2026: 98.00 % at 137.5 KB (10 classes); 81.16 % exact at 148.4 KB (100 classes, mean of seeds 1 and 3, 89,516 parameters). The 100-class runs had more training data than those of the other models: see [the 100-class summary](#summary-december-2026-100-classes).
 
 ### v44: large 100-class model for a PC
 

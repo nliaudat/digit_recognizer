@@ -19,7 +19,7 @@ import re
 import numpy as np
 
 _AUGMENTED = re.compile(r"_\d{3}_aug|_aug_|_mixup_")
-_WINDOW = re.compile(r"(dryad\d_train\d+|scut_\d+|ufpr_(?:train|valid)-[\d_]+?)_w\d")
+_WINDOW = re.compile(r"(dryad\d_train\d+|scut_\d+|ufpr_(?:train|valid)-[\d_]+?|pub\d+(?=_p\d+))(?:_p\d+)?_w\d")
 _TIME = re.compile(r"\d{8}-\d{6}|(?<![\d.])1[5-9]\d{8}(?!\d)")
 
 
