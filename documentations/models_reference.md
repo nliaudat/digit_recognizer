@@ -33,6 +33,8 @@ RGB, TQT, softmax, uint8 TFLite, 9,841 held-out images. One training run per mod
 
 † Trained on 127,311 images against 128,430 for the runs without a mark, and tested on 9,843 pictures, not exactly the same ones.
 
+A [later v43 run](../exported_models/10cls_RGB/digit_recognizer_v43_10cls_RGB_TQT_SOFTMAX_1229_1351) also trained on the `public_meters` set (150,882 training images) and scores 97.61 % at 137.0 KB on 16,855 pictures. The test set is different, so it is not in this table and its figure cannot be compared with those above.
+
 ## Summary: December 2026, 100 classes
 
 Same export, 5,537 held-out images. "Within 0.1" also counts an answer one step away. All four used the `onecycle` recipe for up to 60 epochs, without the off-centre and blurred sets.
@@ -736,7 +738,7 @@ April 2026 benchmark: no result.
 - Conv(16) → 6 inverted residuals (24, 24, 40, 40, 48, 48) → 1×1 Conv(96) → depthwise convolution over the whole 8×5 map → Dense.
 - One weight per position instead of average pooling, because where the digit sits matters.
 
-December 2026: 98.00 % at 137.5 KB (10 classes); 81.00 % exact at 148.4 KB (100 classes, mean of three runs, 89,516 parameters). The 100-class runs had more training data than those of the other models: see [the 100-class summary](#summary-december-2026-100-classes).
+December 2026: 98.00 % at 137.5 KB (10 classes; 97.61 % on the larger test set that includes `public_meters`); 81.00 % exact at 148.4 KB (100 classes, mean of three runs, 89,516 parameters). The 100-class runs had more training data than those of the other models: see [the 100-class summary](#summary-december-2026-100-classes).
 
 ### v44: large 100-class model for a PC
 
