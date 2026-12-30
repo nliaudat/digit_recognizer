@@ -8,8 +8,8 @@ It does **not** relicense the images: each set keeps the licence of its source.
 | Folder | Source | Licence | Recorded in |
 |---|---|---|---|
 | `Tenth-of-step-of-a-meter-digit` | haverland, [archived repository](https://web.archive.org/web/20260418144420/https://github.com/haverland/Tenth-of-step-of-a-meter-digit) (the original is offline) | Apache-2.0 | archived page, 2026-04-18 |
-| `GWF_watermeter` | the author of this repository | own data | author |
-| `real_integra`, `real_integra_bad_predictions` | the author's own meter | own data | `config/data_sources.py` |
+| `GWF_watermeter` | the author of this repository | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit `nliaudat` | author |
+| `real_integra`, `real_integra_bad_predictions` | the author's own meter | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit `nliaudat` | author |
 | `dryad_wordwheel` | [doi:10.5061/dryad.7d7wm3860](https://datadryad.org/dataset/doi:10.5061/dryad.7d7wm3860) | CC0 | [Dryad terms](https://datadryad.org/terms); the record page does not state it |
 | `scut_wmn` | [SCUT-WMN](https://github.com/HCIILAB/Water-Meter-Number-DataSet) | **non-commercial research only** | source README |
 | `ufpr_amr` | [UFPR-AMR](https://web.inf.ufpr.br/vri/?p=1566) | **non-commercial research only** | `ufpr_amr/README.txt` |

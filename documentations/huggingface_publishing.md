@@ -83,7 +83,7 @@ Published 2026-12-22, public: https://huggingface.co/datasets/nliaudat/digit-met
   Augmented and mixup images are left out.
 - All six were included, author's decision, haverland images and copies of them among them.
 - The card declares the licence `other` (mixed), updated 2026-12-30: Apache-2.0 for the haverland
-  images, no reuse rights for the author's own images.
+  images, CC BY 4.0 for the author's own images (credit `nliaudat`).
 - **Open:** one picture is labelled 8.6 in `real_integra` and 4.0 in
   `real_integra_bad_predictions` (it shows a 4). Some files have no label.
 
