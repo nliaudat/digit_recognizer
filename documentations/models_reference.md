@@ -20,8 +20,9 @@ RGB, TQT, softmax, uint8 TFLite, 9,841 held-out images. One training run per mod
 
 | Model | Size KB | Test % |
 |---|---|---|
+| v48 teacher (PC only) | 5672.7 | 98.19 † |
 | [v43](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/10cls_RGB/digit_recognizer_v43_10cls_RGB_TQT_SOFTMAX_1225_2022_2) | 137.5 | 98.00 |
-| [v37 teacher](../exported_models/10cls_RGB/digit_recognizer_v37_teacher_10cls_RGB_TQT_SOFTMAX_1228_1412) (PC only) | 6705.0 | 97.85 † |
+| [v37 teacher](https://github.com/nliaudat/digit_recognizer/tree/04cdef416b/exported_models/10cls_RGB/digit_recognizer_v37_teacher_10cls_RGB_TQT_SOFTMAX_1228_1412) (PC only) | 6705.0 | 97.85 † |
 | [v46](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/10cls_RGB/digit_recognizer_v46_10cls_RGB_TQT_SOFTMAX_1225_2023) | 94.9 | 97.85 |
 | [v16](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/10cls_RGB/digit_recognizer_v16_10cls_RGB_TQT_SOFTMAX_1225_2027) | 128.0 | 97.55 |
 | [v24](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/10cls_RGB/digit_recognizer_v24_10cls_RGB_TQT_SOFTMAX_1225_2027) | 68.9 | 96.92 |
@@ -62,7 +63,7 @@ The [v37 teacher](https://github.com/nliaudat/digit_recognizer/tree/main/exporte
 | Smallest | v3 | 95.8 % at 37.3 KB |
 | 100 classes | v46 | 80.8 % exact, 98.1 % within 0.1 (mean of three runs), at 105.8 KB: level with v24 at a quarter of the size |
 | Grayscale | v16 or v19 (10 classes) | 98.4 % in April (not held out); nothing newer |
-| Distillation teacher | No clear choice | v37, retrained in December, scores 97.9 % at 10 classes: no better than v43 (98.0 %, 137.5 KB). [v48](#v48-position-aware-teacher) is untested. |
+| Distillation teacher | v48, to be tried | 98.2 % at 10 classes, against 97.9 % for v37 on the same pictures and 98.0 % for v43. No student has been distilled from it yet. [v48](#v48-position-aware-teacher) |
 
 None of the December files has been run on a chip.
 
@@ -789,7 +790,7 @@ Before the full training, a comparison of the models with each other gave the fi
 - PC only. The blocks of v37, with the feature map kept at 8×5 instead of 4×3.
 - Head of v43: one weight per position instead of average pooling.
 
-No benchmark result. Whether it is a better teacher than v37 is not known.
+December 2026: 98.19 % at 5672.7 KB (10 classes, one run), against 97.85 % for v37 on the same pictures. No 100-class run. Whether it is a better teacher than v37 is not known.
 
 ### original_haverland: reference baseline
 
@@ -827,5 +828,5 @@ Kept in [`models/_tested_but_rejected/`](../models/_tested_but_rejected/). No cu
 - No results found for v33, v34 or v36.
 - v27, v28 and v29 have April results only.
 - Current v39 (both tasks) has no results.
-- v44, v45 and v48 have no results.
+- v44 and v45 have no results.
 - The grayscale columns of the [overview](#overview-accuracy-and-size-by-classes-and-colour) come from the February 2026 summary and are higher or lower than the April figures here.
