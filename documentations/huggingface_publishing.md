@@ -50,7 +50,8 @@ Then replace the figures on the card.
 
 ## 3. Licence and data
 
-- Weights are published under Apache-2.0, like the code.
+- The model card on the Hub declares the current files for non-commercial research use only; earlier
+  revisions were published under Apache-2.0 (checked 2026-12-30).
 - `haverland/Tenth-of-step-of-a-meter-digit`, the main real data source, was Apache-2.0
   ([archived repository](https://web.archive.org/web/20260418144420/https://github.com/haverland/Tenth-of-step-of-a-meter-digit);
   the original is offline).
@@ -81,8 +82,8 @@ Published 2026-12-22, public: https://huggingface.co/datasets/nliaudat/digit-met
 - The six real sources, 32,573 files (32,149 distinct images), one Parquet file per source.
   Augmented and mixup images are left out.
 - All six were included, author's decision, haverland images and copies of them among them.
-- The card declares the licence `unknown` and grants no reuse rights. The sources are now known
-  (section 3); the card has not been updated.
+- The card declares the licence `other` (mixed), updated 2026-12-30: Apache-2.0 for the haverland
+  images, no reuse rights for the author's own images.
 - **Open:** one picture is labelled 8.6 in `real_integra` and 4.0 in
   `real_integra_bad_predictions` (it shows a 4). Some files have no label.
 
