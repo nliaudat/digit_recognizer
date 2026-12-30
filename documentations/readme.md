@@ -11,6 +11,7 @@ Start with the [main readme](../readme.md) for a first prediction.
 ## Train and export
 - [Training guide](training_guide.md): settings, training, fine-tuning, retraining on bad predictions, tuning.
 - [Quantization guide](TFLite_Quantization_Guide.md): TQT, QAT and PTQ, uint8 against int8, settings per chip.
+- [ESP-DL export](espdl.md): making `.espdl` files, which file for which chip, limits.
 - [Augmentation strategy](augmentation_strategy.md): how the training images are varied.
 - [Knowledge distillation](distillation.md): training a small model with a larger one.
 

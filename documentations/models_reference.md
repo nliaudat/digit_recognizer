@@ -20,7 +20,9 @@ RGB, TQT, softmax, uint8 TFLite, 9,841 held-out images. One training run per mod
 
 | Model | Size KB | Test % |
 |---|---|---|
+| v48 teacher (PC only) | 5672.7 | 98.19 † |
 | [v43](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/10cls_RGB/digit_recognizer_v43_10cls_RGB_TQT_SOFTMAX_1225_2022_2) | 137.5 | 98.00 |
+| [v37 teacher](https://github.com/nliaudat/digit_recognizer/tree/04cdef416b/exported_models/10cls_RGB/digit_recognizer_v37_teacher_10cls_RGB_TQT_SOFTMAX_1228_1412) (PC only) | 6705.0 | 97.85 † |
 | [v46](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/10cls_RGB/digit_recognizer_v46_10cls_RGB_TQT_SOFTMAX_1225_2023) | 94.9 | 97.85 |
 | [v16](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/10cls_RGB/digit_recognizer_v16_10cls_RGB_TQT_SOFTMAX_1225_2027) | 128.0 | 97.55 |
 | [v24](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/10cls_RGB/digit_recognizer_v24_10cls_RGB_TQT_SOFTMAX_1225_2027) | 68.9 | 96.92 |
@@ -30,16 +32,24 @@ RGB, TQT, softmax, uint8 TFLite, 9,841 held-out images. One training run per mod
 
 \* Trained on 2026-12-24, without the off-centre and blurred training sets, and tested on the split of that day: same size, not exactly the same pictures.
 
+† Trained on 127,311 images against 128,430 for the runs without a mark, and tested on 9,843 pictures, not exactly the same ones.
+
+A [later v43 run](../exported_models/10cls_RGB/digit_recognizer_v43_10cls_RGB_TQT_SOFTMAX_1229_1351) also trained on the `public_meters` set (150,882 training images) and scores 97.61 % at 137.0 KB on 16,855 pictures. The test set is different, so it is not in this table and its figure cannot be compared with those above.
+
 ## Summary: December 2026, 100 classes
 
 Same export, 5,537 held-out images. "Within 0.1" also counts an answer one step away. All four used the `onecycle` recipe for up to 60 epochs, without the off-centre and blurred sets.
 
-| Model | Size KB | Exact % | Within 0.1 % |
-|---|---|---|---|
-| [v46](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v46_100cls_RGB_TQT_SOFTMAX_1225_2032) | 105.8 | 80.96 | 98.01 |
-| [v24](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v24_100cls_RGB_TQT_SOFTMAX_1225_2032) | 434.5 | 80.60 | 98.01 |
-| [v16](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v16_100cls_RGB_TQT_SOFTMAX_1225_2030) | 138.9 | 80.15 | 97.78 |
-| [v40](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v40_100cls_RGB_TQT_SOFTMAX_1225_2032) | 57.1 | 78.69 | 97.15 |
+Each figure is the mean of three training runs (seeds 1, 2 and 3). v24 and v46 are level: the gap between them is smaller than the spread between runs of the same model.
+
+| Model | Size KB | Exact %, mean | Exact %, lowest to highest | Within 0.1 %, mean | Run of each seed |
+|---|---|---|---|---|---|
+| v24 | 434.5 | 80.94 | 80.60 to 81.27 | 98.05 | [1](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v24_100cls_RGB_TQT_SOFTMAX_1225_2032), [2](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v24_100cls_RGB_TQT_SOFTMAX_1226_0918), [3](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v24_100cls_RGB_TQT_SOFTMAX_1226_0918_2) |
+| v46 | 105.8 | 80.78 | 80.17 to 81.22 | 98.06 | [1](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v46_100cls_RGB_TQT_SOFTMAX_1225_2032), [2](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v46_100cls_RGB_TQT_SOFTMAX_1226_0917), [3](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v46_100cls_RGB_TQT_SOFTMAX_1226_0917_2) |
+| v16 | 138.9 | 80.34 | 80.08 to 80.80 | 97.77 | [1](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v16_100cls_RGB_TQT_SOFTMAX_1225_2030), [2](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v16_100cls_RGB_TQT_SOFTMAX_1226_0916), [3](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v16_100cls_RGB_TQT_SOFTMAX_1226_0917) |
+| v40 | 57.1 | 79.03 | 78.69 to 79.39 | 97.28 | [1](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v40_100cls_RGB_TQT_SOFTMAX_1225_2032), [2](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v40_100cls_RGB_TQT_SOFTMAX_1226_0917), [3](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v40_100cls_RGB_TQT_SOFTMAX_1226_0918) |
+
+v43 is not in this table. Its three runs ([seed 1](../exported_models/100cls_RGB/digit_recognizer_v43_100cls_RGB_TQT_SOFTMAX_1228_1257), [seed 2](../exported_models/100cls_RGB/digit_recognizer_v43_100cls_RGB_TQT_SOFTMAX_1228_1259), [seed 3](../exported_models/100cls_RGB/digit_recognizer_v43_100cls_RGB_TQT_SOFTMAX_1228_1259_2)) also trained on the off-centre and blurred sets (156,598 training images against 130,813) and were tested on 5,538 images, so their figures cannot be ranked against the ones above: 81.00 % exact (80.70 to 81.18), 98.05 % within 0.1, 148.4 KB.
 
 The [v37 teacher](https://github.com/nliaudat/digit_recognizer/tree/main/exported_models/100cls_RGB/digit_recognizer_v37_teacher_100cls_RGB_TQT_SOFTMAX_0709_1625) (PC only, 6.8 MB) is also in the folder. It is a July run with a different split, so its figure is not listed here.
 
@@ -51,9 +61,9 @@ The [v37 teacher](https://github.com/nliaudat/digit_recognizer/tree/main/exporte
 | Accuracy for the size | v46 | 97.8 % at 94.9 KB |
 | Small, 10 classes | v40 | 96.9 % at 50.4 KB |
 | Smallest | v3 | 95.8 % at 37.3 KB |
-| 100 classes | v46 | 81.0 % exact, 98.0 % within 0.1, at 105.8 KB |
+| 100 classes | v46 | 80.8 % exact, 98.1 % within 0.1 (mean of three runs), at 105.8 KB: level with v24 at a quarter of the size |
 | Grayscale | v16 or v19 (10 classes) | 98.4 % in April (not held out); nothing newer |
-| Distillation teacher | v37 | best July accuracy |
+| Distillation teacher | v48, to be tried | 98.2 % at 10 classes, against 97.9 % for v37 on the same pictures and 98.0 % for v43. No student has been distilled from it yet. [v48](#v48-position-aware-teacher) |
 
 None of the December files has been run on a chip.
 
@@ -612,6 +622,8 @@ Best accuracy of the July benchmark in both tasks, but 6.6–6.8 MB.
 
 April 2026 benchmark: no result.
 
+December 2026: 97.85 % at 6705 KB (10 classes, one run). No 100-class run.
+
 ### v38: RepVGG style
 
 **Source:** [`models/digit_recognizer_v38.py`](../models/digit_recognizer_v38.py)
@@ -727,7 +739,7 @@ April 2026 benchmark: no result.
 - Conv(16) → 6 inverted residuals (24, 24, 40, 40, 48, 48) → 1×1 Conv(96) → depthwise convolution over the whole 8×5 map → Dense.
 - One weight per position instead of average pooling, because where the digit sits matters.
 
-December 2026: 98.00 % at 137.5 KB (10 classes). No 100-class run in `exported_models/`.
+December 2026: 98.00 % at 137.5 KB (10 classes; 97.61 % on the larger test set that includes `public_meters`); 81.00 % exact at 148.4 KB (100 classes, mean of three runs, 89,516 parameters). The 100-class runs had more training data than those of the other models: see [the 100-class summary](#summary-december-2026-100-classes).
 
 ### v44: large 100-class model for a PC
 
@@ -755,7 +767,7 @@ No benchmark result.
 - Head of v43: one weight per position instead of average pooling.
 - Same TFLite operators as v43. At 10 classes the uint8 and 8-bit ESP-DL files are each about 95 KB. None has run on a chip yet.
 
-December 2026: 97.85 % at 94.9 KB (10 classes); 80.96 % exact at 105.8 KB (100 classes, 64,012 parameters).
+December 2026: 97.85 % at 94.9 KB (10 classes); 80.78 % exact at 105.8 KB (100 classes, mean of three runs, 64,012 parameters).
 
 Before the full training, a comparison of the models with each other gave the figures below. They come from a short comparison on 2026-12-23: 10 epochs on 50,000 images, cross-entropy, 8,000 validation images, float models.
 
@@ -768,6 +780,17 @@ Before the full training, a comparison of the models with each other gave the fi
 | v24 | 92.27 | 93.61 | 92.94 |
 
 **An earlier v46** (commits `0606b679a` to `0d827b0c3`) had extra depthwise branches in training, folded at export. They did not help and were removed. Do not mix its runs with those of the current v46: their `model_summary.txt` lists `RepDepthwiseConv2D` layers, and their `.keras` files no longer load. In between, the current design was called v47.
+
+### v48: position-aware teacher
+
+**Source:** [`models/digit_recognizer_v48_teacher.py`](../models/digit_recognizer_v48_teacher.py)
+
+**Parameters:** RGB 5,117,146 (10 classes), 5,163,316 (100). Grayscale 5,115,994 (10), 5,162,164 (100).
+
+- PC only. The blocks of v37, with the feature map kept at 8×5 instead of 4×3.
+- Head of v43: one weight per position instead of average pooling.
+
+December 2026: 98.19 % at 5672.7 KB (10 classes, one run), against 97.85 % for v37 on the same pictures. No 100-class run. Whether it is a better teacher than v37 is not known.
 
 ### original_haverland: reference baseline
 

@@ -86,3 +86,11 @@ def test_same_seed_same_images(originals):
     a, b = (root / x / "static_augmentation" / "images" for x in "ab")
     assert sorted(os.listdir(a)) == sorted(os.listdir(b))
     assert all((a / n).read_bytes() == (b / n).read_bytes() for n in os.listdir(a))
+
+
+def test_source_for_10_classes_only(originals):
+    root, _ = originals
+    (root / "light" / "labels_100.txt").unlink()
+    weights = {10: WEIGHTS[10], 100: {"heavy": 1.0}}
+    counts = tool.generate("static", datasets=root, output_root=root / "out", weights=weights, total=200)
+    assert counts == {10: {"heavy": 150, "light": 50}, 100: {"heavy": 200, "light": 0}}

@@ -235,7 +235,10 @@ import os
 import torch
 import numpy as np
 import onnx.helper
-import onnx.mapping
+try:
+    import onnx.mapping  # removed in onnx 1.19
+except ImportError:
+    pass
 from esp_ppq.api import espdl_quantize_onnx
 from esp_ppq import QuantizationSettingFactory
 import faulthandler
@@ -268,7 +271,7 @@ class OnnxCompatibilityWrapper:
     def values(self):
         return self.mapping.values()
 
-if callable(onnx.helper.tensor_dtype_to_np_dtype):
+if hasattr(onnx, "mapping") and callable(onnx.helper.tensor_dtype_to_np_dtype):
     onnx.helper.tensor_dtype_to_np_dtype = OnnxCompatibilityWrapper(
         onnx.helper.tensor_dtype_to_np_dtype, 
         onnx.mapping.TENSOR_TYPE_TO_NP_TYPE

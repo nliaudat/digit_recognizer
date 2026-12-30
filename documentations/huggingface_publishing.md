@@ -50,10 +50,13 @@ Then replace the figures on the card.
 
 ## 3. Licence and data
 
-- Weights are published under Apache-2.0, like the code.
-- **Open:** the licence of `haverland/Tenth-of-step-of-a-meter-digit`, the main real data source,
-  is unconfirmed (the repository returns 404). Published anyway, author's decision.
-- **Open:** origin and licence of `real_integra` and `GWF_watermeter` are not recorded.
+- The model card on the Hub declares the current files for non-commercial research use only; earlier
+  revisions were published under Apache-2.0 (checked 2026-12-30).
+- `haverland/Tenth-of-step-of-a-meter-digit`, the main real data source, was Apache-2.0
+  ([archived repository](https://web.archive.org/web/20260418144420/https://github.com/haverland/Tenth-of-step-of-a-meter-digit);
+  the original is offline).
+- `real_integra` and `GWF_watermeter` are the author's own data.
+- The licences of all sources are in [datasets/LICENSES.md](../datasets/LICENSES.md).
 - The dataset is published too, see section 6.
 
 ## 4. Not tested
@@ -79,7 +82,8 @@ Published 2026-12-22, public: https://huggingface.co/datasets/nliaudat/digit-met
 - The six real sources, 32,573 files (32,149 distinct images), one Parquet file per source.
   Augmented and mixup images are left out.
 - All six were included, author's decision, haverland images and copies of them among them.
-- The card declares the licence `unknown` and grants no reuse rights.
+- The card declares the licence `other` (mixed), updated 2026-12-30: Apache-2.0 for the haverland
+  images, CC BY 4.0 for the author's own images (credit `nliaudat`).
 - **Open:** one picture is labelled 8.6 in `real_integra` and 4.0 in
   `real_integra_bad_predictions` (it shows a 4). Some files have no label.
 
